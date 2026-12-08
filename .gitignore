@@ -1,3 +1,5 @@
+docs/*
+reference/*
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
 # dependencies
@@ -46,3 +48,34 @@ next-env.d.ts
 .eslintcache
 .turbo
 .swc
+
+# project runtime data, secrets, binaries
+.local/
+
+# build output, generated code
+node_modules
+dist
+dist-*
+packages/contracts/artifacts
+packages/contracts/cache
+packages/contracts/types
+packages/shared/src/abi/*
+!packages/shared/src/abi/.gitkeep
+apps/web/test-results
+
+# docs, not in code-only commit
+*.md
+# licences must ship with fonts and model
+!apps/web/src/assets/fonts/LICENSES.md
+!apps/web/src/assets/models/CREDITS.md
+docs-check/
+
+# tests and test tooling
+apps/api/tests/
+apps/api/vitest.config.ts
+apps/web/tests/
+packages/contracts/test/
+packages/contracts/contracts/test-helpers/
+
+# raw assets, processed copies in apps/web/src/assets
+source_materials/

@@ -11,7 +11,7 @@ import {
 import type { OrderDto } from "@group4/shared";
 import { session } from "@/features/auth";
 import { chainClock } from "@/shared/chain";
-import { useSubmit } from "@/shared/composables";
+import { useRunning, useSubmit } from "@/shared/composables";
 import { formatTime } from "@/shared/format";
 import {
   AppButton,
@@ -33,8 +33,9 @@ const props = defineProps<{
   primary: boolean;
   enabled: boolean;
   reason: string;
+  // awaited: busy until the page shows the result
+  onChanged?: () => unknown;
 }>();
-const emit = defineEmits<{ changed: [] }>();
 
 const price = ref<string | null>(null);
 const delivery = ref<number>(DURATION_DEFAULTS.deliverySeconds);
@@ -42,7 +43,8 @@ const review = ref<number>(DURATION_DEFAULTS.reviewSeconds);
 const arbitration = ref<number>(DURATION_DEFAULTS.arbitrationSeconds);
 const fundingWindow = ref<number>(DURATION_DEFAULTS.fundingWindowSeconds);
 const arbitrator = ref(props.order.acceptedArbitrators[0] ?? "");
-const { submitting, error, submit } = useSubmit();
+const { error, submit } = useSubmit();
+const { running, run } = useRunning<"SEND">();
 
 const template = computed(() => templateForMode(props.order.licenceMode));
 const arbitratorOptions = computed(() =>
@@ -73,28 +75,30 @@ const blockedReason = computed(() => {
   if (!props.enabled) return props.reason;
   if (!hasIdentity.value) return "Declare your legal identity first";
   if (!valid.value) return "Fill in a price and durations within the allowed ranges";
-  return submitting.value ? "Sending" : "";
+  return "";
 });
 
-async function send(): Promise<void> {
+function send(): void {
   if (blockedReason.value !== "" || price.value === null) return;
-  // chain time, server checks latest block
-  const now = Math.max(chainClock.value.time, props.order.chainTime);
-  const result = await submit((key) =>
-    ordersApi.createOffer(
-      props.order.id,
-      {
-        priceWei: price.value ?? "",
-        deliveryDuration: delivery.value,
-        reviewDuration: review.value,
-        arbitrationDuration: arbitration.value,
-        fundingExpiry: now + fundingWindow.value,
-        arbitrator: arbitrator.value,
-      },
-      key
-    )
-  );
-  if (result !== null) emit("changed");
+  void run("SEND", async () => {
+    // chain time, server checks latest block
+    const now = Math.max(chainClock.value.time, props.order.chainTime);
+    const result = await submit((key) =>
+      ordersApi.createOffer(
+        props.order.id,
+        {
+          priceWei: price.value ?? "",
+          deliveryDuration: delivery.value,
+          reviewDuration: review.value,
+          arbitrationDuration: arbitration.value,
+          fundingExpiry: now + fundingWindow.value,
+          arbitrator: arbitrator.value,
+        },
+        key
+      )
+    );
+    if (result !== null) await props.onChanged?.();
+  });
 }
 </script>
 
@@ -180,6 +184,7 @@ async function send(): Promise<void> {
         <AppButton
           :kind="primary ? 'primary' : 'secondary'"
           type="submit"
+          :busy="running !== null"
           :disabled="blockedReason !== ''"
           :reason="blockedReason"
           data-testid="create-offer"

@@ -181,10 +181,8 @@ async function leave(): Promise<void> {
     </div>
     <div v-else-if="!chainClock.reachable" class="banner">
       <NoticeBox tone="warn" title="[ NODE UNREACHABLE ] The blockchain node does not answer">
-        <p>
           States and deadlines on this page may be out of date. Transactions cannot be sent until the node is
           back.
-        </p>
       </NoticeBox>
     </div>
 

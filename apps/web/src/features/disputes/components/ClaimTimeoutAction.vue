@@ -2,20 +2,28 @@
 import type { OrderActionState } from "@group4/shared";
 import { currentWallet } from "@/features/auth";
 import { useTransaction } from "@/shared/chain";
-import { waitForIndexed } from "@/shared/composables";
+import { useRunning, waitForIndexed } from "@/shared/composables";
 import { AppButton, TransactionProgress } from "@/shared/ui";
 import { disputesApi } from "../api/disputes-api";
 import { claimArbitrationTimeoutTransaction } from "../chain/dispute-transactions";
 
-const props = defineProps<{ orderId: string; orderKey: string; action: OrderActionState }>();
-const emit = defineEmits<{ changed: [] }>();
+const props = defineProps<{
+  orderId: string;
+  orderKey: string;
+  action: OrderActionState;
+  // awaited: busy until the page shows the result
+  onChanged?: () => unknown;
+}>();
 const tx = useTransaction();
+const { running, run } = useRunning<"CLAIM">();
 
-async function claim(): Promise<void> {
-  const mined = await tx.run(claimArbitrationTimeoutTransaction(currentWallet.value, props.orderKey));
-  if (mined === null) return;
-  await waitForIndexed(mined.blockNumber, () => disputesApi.order(props.orderId));
-  emit("changed");
+function claim(): void {
+  void run("CLAIM", async () => {
+    const mined = await tx.run(claimArbitrationTimeoutTransaction(currentWallet.value, props.orderKey));
+    if (mined === null) return;
+    await waitForIndexed(mined.blockNumber, () => disputesApi.order(props.orderId));
+    await props.onChanged?.();
+  });
 }
 </script>
 
@@ -27,14 +35,15 @@ async function claim(): Promise<void> {
     </p>
     <AppButton
       kind="secondary"
-      :disabled="!action.enabled || tx.busy.value"
-      :reason="tx.busy.value ? 'Waiting for the transaction' : action.reason"
+      :busy="running !== null"
+      :disabled="!action.enabled"
+      :reason="action.reason"
       data-testid="claim-arbitration-timeout"
       @click="claim"
     >
       Claim arbitration timeout
     </AppButton>
-    <TransactionProgress :state="tx.state.value" />
+    <TransactionProgress :state="tx.state.value" :busy="running !== null" />
   </div>
 </template>
 

@@ -55,13 +55,13 @@ const RELIEF_DEPTH = 0.045;
 // stops grazing facets smearing
 const RELIEF_MIN_FACING = 0.4;
 // real displacement, so edges and grazing faces are rough; model units, black to white
-const DISPLACE_DEPTH = 0.04;
+const DISPLACE_DEPTH = 0.055;
 // model units, about 58k triangles
 const DISPLACE_EDGE = 0.02;
 // model units, the model's bevels are narrower
 const DISPLACE_MERGE = 0.01;
 // factor of stone colour
-const CREVICE_SHADE = 0.5;
+const CREVICE_SHADE = 0.3;
 const RIDGE_SHADE = 1.15;
 // roughness map black and white, glints stay small
 const ROUGHNESS_MIN = 0.25;
@@ -85,10 +85,10 @@ const CELL_STAGGER = 0.9;
 const CELL_FADE = 0.15;
 // per side of the border
 const CELL_LINE_PIXELS = 0.5;
-const CELL_LINE_GLOW = 0.1;
-const CELL_FILL_GLOW = 0.005;
+const CELL_LINE_GLOW = 0.2;
+const CELL_FILL_GLOW = 0.002;
 // extra relief in lit cube, 1 doubles
-const CELL_RELIEF = 0.8;
+const CELL_RELIEF = 0.5;
 // rounding for welding corners
 const WELD_PRECISION = 1000;
 

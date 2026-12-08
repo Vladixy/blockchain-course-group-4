@@ -28,9 +28,10 @@ async function goOn(): Promise<void> {
 
 async function signIn(): Promise<void> {
   busy.value = true;
-  error.value = "";
+  // the last error stays until this attempt ends, so a retry does not collapse and reopen it
   try {
     await login();
+    error.value = "";
     await goOn();
   } catch (caught) {
     error.value = isUserRejection(caught)
@@ -76,12 +77,7 @@ async function signIn(): Promise<void> {
           <p>Install MetaMask, import a demo account from the README, and reload.</p>
         </NoticeBox>
         <template v-else>
-          <AppButton
-            kind="primary"
-            :disabled="busy"
-            reason="Waiting for the wallet"
-            data-testid="login"
-            @click="signIn"
+          <AppButton kind="primary" :busy="busy" data-testid="login" @click="signIn"
             >Connect wallet and sign in</AppButton
           >
         </template>

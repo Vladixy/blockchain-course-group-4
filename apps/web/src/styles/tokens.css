@@ -1,3 +1,18 @@
+/* button busy motion, registered so they can transition and animate */
+/* 0 at rest, 1 busy: transitions both ways, so ending early eases back from wherever it got */
+@property --busy {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+/* 0..1 breathing while busy, scaled by --busy */
+@property --busy-wave {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
 :root {
   /* colour: first two from reference, rest derived */
   --color-text: #b6bac5;
@@ -153,6 +168,9 @@
   --duration-reveal: 280ms;
   --duration-press: 90ms;
   --duration-busy: 1.4s;
+  /* a near-instant wait shows only the first lean (about a tenth of the way), then eases back */
+  --duration-busy-ease: 420ms;
+  --ease-busy: ease;
   --ease-control: cubic-bezier(0.22, 0.8, 0.26, 1);
   --ease-settle: cubic-bezier(0.3, 1.45, 0.5, 1);
   --button-press-scale: 0.965;
@@ -265,6 +283,7 @@
     --duration-reveal: 0ms;
     --duration-press: 0ms;
     --duration-busy: 0s;
+    --duration-busy-ease: 0ms;
     --button-press-scale: 1;
     --bracket-shift: 0px;
     --sidebar-duration: 0ms;

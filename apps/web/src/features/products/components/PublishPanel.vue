@@ -5,7 +5,7 @@ import type { FinalizeProductDto, ProductDto } from "@group4/shared";
 import { currentWallet } from "@/features/auth";
 import { errorMessage } from "@/shared/api/client";
 import { useTransaction } from "@/shared/chain";
-import { useSubmit, waitForIndexed } from "@/shared/composables";
+import { useRunning, useSubmit, waitForIndexed } from "@/shared/composables";
 import { runtimeConfig } from "@/shared/config/runtime-config";
 import { formatPercentBps } from "@/shared/format";
 import {
@@ -27,9 +27,9 @@ const emit = defineEmits<{ published: [product: ProductDto] }>();
 
 const finalized = ref<FinalizeProductDto | null>(null);
 const notice = ref("");
-const waiting = ref(false);
-const { submitting, error, submit } = useSubmit();
+const { error, submit } = useSubmit();
 const tx = useTransaction();
+const { running, run } = useRunning<"FINALIZE" | "PUBLISH">();
 const config = runtimeConfig;
 
 const problems = computed(() => {
@@ -48,34 +48,42 @@ const problems = computed(() => {
   return found;
 });
 
-async function finalize(): Promise<void> {
-  tx.reset();
-  notice.value = "";
-  finalized.value = await submit((key) => productsApi.finalize(props.product.id, key));
+// earlier results are cleared when the new one arrives, not on press
+function finalize(): void {
+  void run("FINALIZE", async () => {
+    const result = await submit((key) => productsApi.finalize(props.product.id, key));
+    tx.reset();
+    notice.value = "";
+    finalized.value = result;
+  });
 }
 
-async function publish(): Promise<void> {
+function publish(): void {
   const terms = finalized.value;
   if (terms === null || problems.value.length > 0) return;
-  notice.value = "";
+  void run("PUBLISH", async () => {
+    notice.value = await publishTerms(terms);
+  });
+}
+
+// the notice to show, empty if none
+async function publishTerms(terms: FinalizeProductDto): Promise<string> {
   const label = terms.sourceOrderKey === null ? "Publish the product" : "Publish the commissioned product";
   const mined = await tx.run({
     label,
     expectedWallet: currentWallet.value,
     ...publishProductCall(terms),
   });
-  if (mined === null) return;
-  waiting.value = true;
+  if (mined === null) return "";
   try {
     const indexed = await waitForIndexed(mined.blockNumber, () => productsApi.get(props.product.id));
-    if (indexed !== null && indexed.status === "PUBLISHED") emit("published", indexed);
-    else
-      notice.value =
-        "The product is published on-chain, but the server has not recorded it yet. Reload this page in a moment.";
+    if (indexed !== null && indexed.status === "PUBLISHED") {
+      emit("published", indexed);
+      return "";
+    }
+    return "The product is published on-chain, but the server has not recorded it yet. Reload this page in a moment.";
   } catch (caught) {
-    notice.value = errorMessage(caught);
-  } finally {
-    waiting.value = false;
+    return errorMessage(caught);
   }
 }
 </script>
@@ -92,8 +100,9 @@ async function publish(): Promise<void> {
         ><p>{{ error }}</p></NoticeBox
       >
       <AppButton
-        :disabled="submitting || blockedReason !== ''"
-        :reason="submitting ? 'Finalizing' : blockedReason"
+        :busy="running === 'FINALIZE'"
+        :disabled="blockedReason !== ''"
+        :reason="blockedReason"
         data-testid="finalize-product"
         @click="finalize"
       >
@@ -161,14 +170,9 @@ async function publish(): Promise<void> {
       <ActionRow>
         <AppButton
           kind="primary"
-          :disabled="tx.busy.value || waiting || problems.length > 0 || blockedReason !== ''"
-          :reason="
-            tx.busy.value || waiting
-              ? 'Waiting for the transaction'
-              : problems.length > 0
-                ? 'The terms did not check out'
-                : blockedReason
-          "
+          :busy="running === 'PUBLISH'"
+          :disabled="running !== null || problems.length > 0 || blockedReason !== ''"
+          :reason="problems.length > 0 ? 'The terms did not check out' : blockedReason"
           data-testid="publish-product"
           @click="publish"
         >
@@ -176,7 +180,8 @@ async function publish(): Promise<void> {
         </AppButton>
         <AppButton
           kind="text"
-          :disabled="tx.busy.value || waiting"
+          :busy="running === 'FINALIZE'"
+          :disabled="running !== null"
           data-testid="refinalize-product"
           @click="finalize"
           >Finalize again</AppButton
@@ -184,8 +189,7 @@ async function publish(): Promise<void> {
       </ActionRow>
     </template>
 
-    <TransactionProgress :state="tx.state.value" />
-    <p v-if="waiting" class="muted">Waiting for the server to record the publication…</p>
+    <TransactionProgress :state="tx.state.value" :busy="running === 'PUBLISH'" />
     <NoticeBox v-if="notice" tone="warn" title="Not confirmed yet"
       ><p>{{ notice }}</p></NoticeBox
     >

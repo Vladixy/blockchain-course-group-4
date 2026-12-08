@@ -10,9 +10,9 @@ const props = withDefaults(
     size?: "default" | "table";
     type?: "button" | "submit";
     disabled?: boolean;
-    // why disabled, shown beside it
+    // why disabled, shown beside it; never while busy
     reason?: string;
-    // not pressable while running
+    // running: animates, not pressable, overrides disabled; outcome is shown by the caller
     busy?: boolean;
     // router link
     to?: RouteLocationRaw;
@@ -33,9 +33,11 @@ const props = withDefaults(
   }
 );
 
-defineEmits<{ click: [event: MouseEvent] }>();
+const emit = defineEmits<{ click: [event: MouseEvent] }>();
 
 const blocked = computed(() => props.disabled || props.busy);
+// busy looks working, not disabled
+const dimmed = computed(() => props.disabled && !props.busy);
 
 const tag = computed(() => {
   if (blocked.value) return "button";
@@ -44,8 +46,10 @@ const tag = computed(() => {
   return "button";
 });
 
+// busy keeps focus: aria-disabled, not the attribute, and clicks swallowed here
 const attributes = computed(() => {
-  if (tag.value === "button") return { type: props.type, disabled: blocked.value };
+  if (tag.value === "button")
+    return { type: props.type, disabled: dimmed.value, "aria-disabled": props.busy || undefined };
   if (tag.value === "a") {
     return {
       href: props.href,
@@ -55,17 +59,26 @@ const attributes = computed(() => {
   }
   return { to: props.to };
 });
+
+function onClick(event: MouseEvent): void {
+  // also stops implicit form submit
+  if (props.busy) {
+    event.preventDefault();
+    return;
+  }
+  emit("click", event);
+}
 </script>
 
 <template>
-  <span class="wrap">
+  <span class="wrap" :class="{ 'wrap--busy': busy }">
     <component
       :is="tag"
       v-bind="attributes"
       class="button"
-      :class="[`button--${kind}`, `button--${size}`, { 'button--disabled': blocked, 'button--busy': busy }]"
+      :class="[`button--${kind}`, `button--${size}`, { 'button--disabled': dimmed, 'button--busy': busy }]"
       :aria-busy="busy || undefined"
-      @click="$emit('click', $event)"
+      @click="onClick"
     >
       <template v-if="kind === 'text'">
         <span class="bracket" aria-hidden="true">[</span><span class="label"><slot /></span
@@ -79,9 +92,8 @@ const attributes = computed(() => {
       >
         <span class="label label--framed"><slot /></span>
       </CornerFrame>
-      <span v-if="busy" class="busy" aria-hidden="true"></span>
     </component>
-    <span v-if="blocked && reason" class="reason">{{ reason }}</span>
+    <span v-if="dimmed && reason" class="reason">{{ reason }}</span>
   </span>
 </template>
 
@@ -91,6 +103,26 @@ const attributes = computed(() => {
   align-items: center;
   gap: var(--space-3);
   flex-wrap: wrap;
+  /* --busy eases in and back; paused wave holds its phase, so stopping never snaps */
+  transition: --busy var(--duration-busy-ease) var(--ease-busy);
+  animation: busy-wave var(--duration-busy) ease-in-out infinite paused;
+}
+
+.wrap--busy {
+  --busy: 1;
+
+  animation-play-state: running;
+}
+
+@keyframes busy-wave {
+  0%,
+  100% {
+    --busy-wave: 0;
+  }
+
+  50% {
+    --busy-wave: 1;
+  }
 }
 
 /* states go to CornerFrame as custom properties, size never changes */
@@ -262,39 +294,23 @@ const attributes = computed(() => {
   transform: none;
 }
 
-.button.button--busy {
-  cursor: progress;
+/* busy, text kind: brackets breathe apart; framed kinds move their marks in CornerFrame */
+.button--text .bracket:first-child {
+  translate: calc(var(--bracket-shift) * -1.5 * var(--busy) * (0.5 + 0.5 * var(--busy-wave))) 0;
 }
 
-/* hairline runs along the foot */
-.busy {
-  position: absolute;
-  inset: auto 0 0;
-  height: var(--border-width);
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.busy::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to right, transparent, var(--color-text), transparent);
-  transform: translateX(-100%);
-  animation: busy-run var(--duration-busy) var(--ease-control) infinite;
-}
-
-@keyframes busy-run {
-  to {
-    transform: translateX(100%);
-  }
+.button--text .label + .bracket {
+  translate: calc(var(--bracket-shift) * 1.5 * var(--busy) * (0.5 + 0.5 * var(--busy-wave))) 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  /* steady mark instead */
-  .busy::after {
-    transform: none;
-    animation: none;
+  /* no motion: busy shows as the pressed fill */
+  .button--busy {
+    --frame-fill: var(--button-fill);
+  }
+
+  .button--danger.button--busy {
+    --frame-fill: var(--button-fill-danger);
   }
 }
 

@@ -4,7 +4,7 @@ import { useRoute, useRouter } from "vue-router";
 import { createListingSchema, LICENCE_MODE_LABELS, patchListingSchema, TEXT_LIMITS } from "@group4/shared";
 import type { ListingDto, ListingStatus } from "@group4/shared";
 import { ApiError } from "@/shared/api/client";
-import { useLoader, useSubmit } from "@/shared/composables";
+import { useLoader, useRunning, useSubmit } from "@/shared/composables";
 import {
   AppButton,
   CheckboxField,
@@ -130,30 +130,35 @@ function validate() {
   return result.success ? result.data : null;
 }
 
-const { submitting, error, submit } = useSubmit();
+const { error, submit } = useSubmit();
+// busy through the navigation, the result
+const { running, run } = useRunning<"SAVE">();
 
-async function save(): Promise<void> {
+function save(): void {
   const input = validate();
   if (input === null) return;
-  conflict.value = false;
-  const saved = await submit(async (key) => {
-    try {
-      if (editId.value === null) {
-        if (input.status === "INACTIVE") throw new Error("A new listing is either a draft or published");
-        return await listingsApi.create({ ...input, status: input.status }, key);
+  void run("SAVE", async () => {
+    const saved = await submit(async (key) => {
+      try {
+        let result: ListingDto;
+        if (editId.value === null) {
+          if (input.status === "INACTIVE") throw new Error("A new listing is either a draft or published");
+          result = await listingsApi.create({ ...input, status: input.status }, key);
+        } else result = await listingsApi.update(editId.value, input, existing.data.value?.version ?? 0);
+        conflict.value = false;
+        return result;
+      } catch (caught) {
+        // set when the attempt ends, so a retry does not collapse and reopen the notice
+        conflict.value = caught instanceof ApiError && caught.code === "VERSION_CONFLICT";
+        throw caught;
       }
-      return await listingsApi.update(editId.value, input, existing.data.value?.version ?? 0);
-    } catch (caught) {
-      if (caught instanceof ApiError && caught.code === "VERSION_CONFLICT") conflict.value = true;
-      throw caught;
-    }
+    });
+    if (saved !== null) await router.push({ name: "my-listings" });
   });
-  if (saved !== null) await router.push({ name: "my-listings" });
 }
 
 const blockedReason = computed(() => {
   if (isReserved.value) return "Arbitrator and treasury accounts cannot trade";
-  if (submitting.value) return "Saving";
   return "";
 });
 </script>
@@ -253,6 +258,7 @@ const blockedReason = computed(() => {
             <AppButton
               kind="primary"
               type="submit"
+              :busy="running !== null"
               :disabled="blockedReason !== ''"
               :reason="blockedReason"
               data-testid="listing-save"

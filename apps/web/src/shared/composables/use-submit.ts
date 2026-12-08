@@ -10,9 +10,10 @@ export function useSubmit() {
   async function submit<T>(work: (key: string) => Promise<T>): Promise<T | null> {
     if (submitting.value) return null;
     submitting.value = true;
-    error.value = "";
+    // the last error stays until this attempt ends, so a retry does not collapse and reopen it
     try {
       const result = await work(key);
+      error.value = "";
       key = newIdempotencyKey();
       return result;
     } catch (caught) {

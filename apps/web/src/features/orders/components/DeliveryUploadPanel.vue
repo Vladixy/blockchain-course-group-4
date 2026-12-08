@@ -5,7 +5,7 @@ import type { DeliveryDraftDto, DeliveryDto, OrderDto, UploadDeliveryDto } from 
 import { currentWallet } from "@/features/auth";
 import { errorMessage, fileUrl } from "@/shared/api/client";
 import { useTransaction } from "@/shared/chain";
-import { useSubmit } from "@/shared/composables";
+import { useRunning, useSubmit } from "@/shared/composables";
 import { formatBytes, formatDuration, formatTime, sha256OfFile } from "@/shared/format";
 import {
   ActionRow,
@@ -32,8 +32,10 @@ const props = defineProps<{
   delivery: DeliveryDto | null;
   actions: ActionMap;
   primary: boolean;
+  // awaited: busy until the page shows the result
+  onChanged?: () => unknown;
+  onMined?: (blockNumber: number) => unknown;
 }>();
-const emit = defineEmits<{ changed: []; mined: [blockNumber: number] }>();
 
 const limits = computed(() => runtimeConfig.value?.fileLimits);
 const maxFinal = computed(() => limits.value?.maxFinalFileBytes ?? FILE_LIMITS.defaultMaxFinalFileBytes);
@@ -43,6 +45,7 @@ const finalFile = ref<File | null>(null);
 const previewFile = ref<File | null>(null);
 const upload = useSubmit();
 const tx = useTransaction();
+const { running, run } = useRunning<"UPLOAD" | "SUBMIT" | "SUBMIT_HASHES" | "REMOVE">();
 // by delivery id
 const browserHashes = ref<Record<string, string>>({});
 const lastUpload = ref<UploadDeliveryDto | null>(null);
@@ -94,14 +97,13 @@ const uploadReason = computed(() => {
   if (uploadAction.value?.enabled === false) return uploadAction.value.reason;
   if (finalFile.value === null) return "Choose the final file first";
   if (tooLarge.value) return "A file is over its size limit";
-  if (upload.submitting.value) return "Uploading";
-  return tx.busy.value ? "Waiting for the wallet" : "";
+  return "";
 });
 const submitReason = computed(() => {
   if (submitAction.value?.enabled === false) return submitAction.value.reason;
   if (selected.value === null) return "Upload the file first, or submit a hash without upload below";
   if (hashMismatch.value) return "The server's hash differs from your file's hash";
-  return tx.busy.value ? "Waiting for the wallet" : "";
+  return "";
 });
 // one primary at a time
 const primaryIsSubmit = computed(
@@ -110,47 +112,55 @@ const primaryIsSubmit = computed(
 
 const onChainMismatch = ref<string | null>(null);
 
-async function send(): Promise<void> {
+function send(): void {
   const file = finalFile.value;
   if (file === null || uploadReason.value !== "") return;
-  const localHash = await sha256OfFile(file);
-  onChainMismatch.value =
-    onChain.value !== null && onChain.value.contentHash !== localHash ? localHash : null;
-  const result = await upload.submit((key) =>
-    ordersApi.uploadDelivery(props.order.id, file, previewFile.value, key)
-  );
-  if (result === null) return;
-  browserHashes.value = { ...browserHashes.value, [result.deliveryId]: localHash };
-  lastUpload.value = result;
-  selectedId.value = result.deliveryId;
-  finalFile.value = null;
-  previewFile.value = null;
-  emit("changed");
+  void run("UPLOAD", async () => {
+    const localHash = await sha256OfFile(file);
+    onChainMismatch.value =
+      onChain.value !== null && onChain.value.contentHash !== localHash ? localHash : null;
+    const result = await upload.submit((key) =>
+      ordersApi.uploadDelivery(props.order.id, file, previewFile.value, key)
+    );
+    if (result === null) return;
+    browserHashes.value = { ...browserHashes.value, [result.deliveryId]: localHash };
+    lastUpload.value = result;
+    selectedId.value = result.deliveryId;
+    finalFile.value = null;
+    previewFile.value = null;
+    await props.onChanged?.();
+  });
 }
 
-async function submitSelected(): Promise<void> {
+function submitSelected(): void {
   const draft = selected.value;
   if (draft === null || submitReason.value !== "") return;
-  const mined = await tx.run(
-    submitDeliveryTx(props.order, draft.contentHash, draft.manifestHash, currentWallet.value)
-  );
-  if (mined !== null) emit("mined", mined.blockNumber);
+  void run("SUBMIT", async () => {
+    const mined = await tx.run(
+      submitDeliveryTx(props.order, draft.contentHash, draft.manifestHash, currentWallet.value)
+    );
+    if (mined !== null) await props.onMined?.(mined.blockNumber);
+  });
 }
 
-async function submitHashes(contentHash: string, manifestHash: string): Promise<void> {
-  if (tx.busy.value || submitAction.value?.enabled !== true) return;
-  const mined = await tx.run(submitDeliveryTx(props.order, contentHash, manifestHash, currentWallet.value));
-  if (mined !== null) emit("mined", mined.blockNumber);
+function submitHashes(contentHash: string, manifestHash: string): void {
+  if (submitAction.value?.enabled !== true) return;
+  void run("SUBMIT_HASHES", async () => {
+    const mined = await tx.run(submitDeliveryTx(props.order, contentHash, manifestHash, currentWallet.value));
+    if (mined !== null) await props.onMined?.(mined.blockNumber);
+  });
 }
 
-async function removeDraft(draft: DeliveryDraftDto): Promise<void> {
+function removeDraft(draft: DeliveryDraftDto): void {
   removeError.value = "";
-  try {
-    await ordersApi.removeDraft(props.order.id, draft.deliveryId);
-    emit("changed");
-  } catch (error) {
-    removeError.value = errorMessage(error);
-  }
+  void run("REMOVE", async () => {
+    try {
+      await ordersApi.removeDraft(props.order.id, draft.deliveryId);
+      await props.onChanged?.();
+    } catch (error) {
+      removeError.value = errorMessage(error);
+    }
+  });
 }
 </script>
 
@@ -204,7 +214,8 @@ async function removeDraft(draft: DeliveryDraftDto): Promise<void> {
         <AppButton
           :kind="primary && !primaryIsSubmit ? 'primary' : 'secondary'"
           type="submit"
-          :disabled="uploadReason !== ''"
+          :busy="running === 'UPLOAD'"
+          :disabled="uploadReason !== '' || running !== null"
           :reason="uploadReason"
           data-testid="upload-delivery"
         >
@@ -263,7 +274,8 @@ async function removeDraft(draft: DeliveryDraftDto): Promise<void> {
     <ActionRow>
       <AppButton
         :kind="primaryIsSubmit ? 'primary' : 'secondary'"
-        :disabled="submitReason !== ''"
+        :busy="running === 'SUBMIT'"
+        :disabled="submitReason !== '' || running !== null"
         :reason="submitReason"
         data-testid="submit-delivery"
         @click="submitSelected"
@@ -273,7 +285,8 @@ async function removeDraft(draft: DeliveryDraftDto): Promise<void> {
       <AppButton
         v-if="selected && !selected.confirmed"
         kind="text"
-        :disabled="tx.busy.value"
+        :busy="running === 'REMOVE'"
+        :disabled="running !== null"
         data-testid="remove-draft"
         @click="removeDraft(selected)"
       >
@@ -288,12 +301,13 @@ async function removeDraft(draft: DeliveryDraftDto): Promise<void> {
   <HashOnlySubmit
     v-if="submitAction"
     :order="order"
-    :enabled="submitAction.enabled && !tx.busy.value"
-    :reason="submitAction.enabled ? 'Waiting for the wallet' : submitAction.reason"
+    :enabled="submitAction.enabled && running === null"
+    :busy="running === 'SUBMIT_HASHES'"
+    :reason="submitAction.reason ?? ''"
     @submit="submitHashes"
   />
 
-  <TransactionProgress :state="tx.state.value" />
+  <TransactionProgress :state="tx.state.value" :busy="running === 'SUBMIT' || running === 'SUBMIT_HASHES'" />
   <NoticeBox
     v-if="!submitAction && lastUpload && lastUpload.checks.length > 0"
     tone="warn"

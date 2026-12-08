@@ -5,7 +5,7 @@ import { currentWallet } from "@/features/auth";
 import { errorMessage, newIdempotencyKey } from "@/shared/api/client";
 import { isUserRejection, useTransaction } from "@/shared/chain";
 import type { TransactionState } from "@/shared/chain";
-import { useLoader } from "@/shared/composables";
+import { useLoader, useRunning } from "@/shared/composables";
 import { runtimeConfig } from "@/shared/config/runtime-config";
 import {
   ActionRow,
@@ -23,11 +23,18 @@ import type { ActionMap } from "../model/order-actions";
 import { checkSigningPayload } from "../model/verify-signing-payload";
 import SigningSummary from "./SigningSummary.vue";
 
-const props = defineProps<{ order: OrderDto; actions: ActionMap; primary: OrderAction | null }>();
-const emit = defineEmits<{ changed: []; mined: [blockNumber: number] }>();
+const props = defineProps<{
+  order: OrderDto;
+  actions: ActionMap;
+  primary: OrderAction | null;
+  // listeners as props so they can be awaited: the button stays busy until the page shows the result
+  onChanged?: () => unknown;
+  onMined?: (blockNumber: number) => unknown;
+}>();
 
 const payload = useLoader(() => ordersApi.signingPayload(props.order.id));
 const tx = useTransaction();
+const { running, run } = useRunning<"SIGN_OFFER" | "FUND" | "INVALIDATE_OFFER">();
 const signing = ref<TransactionState>({
   stage: "idle",
   label: "Sign the offer",
@@ -35,7 +42,6 @@ const signing = ref<TransactionState>({
   blockNumber: null,
   message: "",
 });
-const signBusy = computed(() => ["checking", "requested", "sent"].includes(signing.value.stage));
 const confirmCancel = ref(false);
 let signatureKey = newIdempotencyKey();
 
@@ -52,70 +58,73 @@ const checks = computed(() => {
     : checkSigningPayload(payload.data.value, props.order, config);
 });
 const failedChecks = computed(() => checks.value.filter((check) => !check.ok));
-const busy = computed(() => signBusy.value || tx.busy.value);
+const busy = computed(() => running.value !== null);
 const kindOf = (action: OrderAction) => (props.primary === action ? "primary" : "secondary");
 
 const signAction = computed(() => props.actions.SIGN_OFFER);
 const fundAction = computed(() => props.actions.FUND);
 const invalidateAction = computed(() => props.actions.INVALIDATE_OFFER);
 
+// only lasting reasons: a busy button animates instead, and text appearing beside it reflows the row
 function reasonFor(enabled: boolean | undefined, reason: string | undefined): string {
   if (enabled === false) return reason ?? "";
   if (failedChecks.value.length > 0) return "The terms did not pass the checks above";
-  return busy.value ? "Waiting for the wallet" : "";
+  return "";
 }
 
-async function sign(): Promise<void> {
+function sign(): void {
   const data = payload.data.value;
-  if (data === null || busy.value || failedChecks.value.length > 0) return;
-  signing.value = {
-    ...signing.value,
-    stage: "requested",
-    message: "Check the terms in your wallet and sign.",
-  };
-  let signature: string;
-  try {
-    signature = await signOfferTerms(data);
-  } catch (error) {
-    signing.value = {
-      ...signing.value,
-      stage: "rejected",
-      message: isUserRejection(error) ? "You declined to sign. Nothing was saved." : errorMessage(error),
-    };
-    return;
-  }
-  signing.value = { ...signing.value, stage: "sent", message: "Saving your signature." };
-  try {
-    await ordersApi.submitSignature(props.order.id, data.offerHash, signature, signatureKey);
-    signatureKey = newIdempotencyKey();
-    signing.value = {
-      ...signing.value,
-      stage: "mined",
-      message: "Your signature is saved with the offer.",
-    };
-    await payload.reload();
-    emit("changed");
-  } catch (error) {
-    signing.value = {
-      ...signing.value,
-      stage: "uncertain",
-      message: `The signature was made but not saved: ${errorMessage(error)}`,
-    };
-  }
+  if (data === null || failedChecks.value.length > 0) return;
+  void run("SIGN_OFFER", async () => {
+    // in-between stages are not shown, the button is
+    signing.value = { ...signing.value, stage: "requested", message: "" };
+    let signature: string;
+    try {
+      signature = await signOfferTerms(data);
+    } catch (error) {
+      signing.value = {
+        ...signing.value,
+        stage: "rejected",
+        message: isUserRejection(error) ? "You declined to sign. Nothing was saved." : errorMessage(error),
+      };
+      return;
+    }
+    signing.value = { ...signing.value, stage: "sent", message: "" };
+    try {
+      await ordersApi.submitSignature(props.order.id, data.offerHash, signature, signatureKey);
+      signatureKey = newIdempotencyKey();
+      signing.value = {
+        ...signing.value,
+        stage: "mined",
+        message: "Your signature is saved with the offer.",
+      };
+      await Promise.all([payload.reload(), props.onChanged?.()]);
+    } catch (error) {
+      signing.value = {
+        ...signing.value,
+        stage: "uncertain",
+        message: `The signature was made but not saved: ${errorMessage(error)}`,
+      };
+    }
+  });
 }
 
-async function fund(): Promise<void> {
+function fund(): void {
   const data = payload.data.value;
   const { buyer, seller } = data?.signatures ?? { buyer: null, seller: null };
   if (data === null || buyer === null || seller === null || failedChecks.value.length > 0) return;
-  const mined = await tx.run(fundOrderTx(data, buyer, seller, currentWallet.value));
-  if (mined !== null) emit("mined", mined.blockNumber);
+  void run("FUND", async () => {
+    const mined = await tx.run(fundOrderTx(data, buyer, seller, currentWallet.value));
+    if (mined !== null) await props.onMined?.(mined.blockNumber);
+  });
 }
 
-async function invalidate(): Promise<void> {
+function invalidate(): void {
   confirmCancel.value = false;
-  const mined = await tx.run(invalidateOrderTx(props.order, currentWallet.value));
-  if (mined !== null) emit("mined", mined.blockNumber);
+  void run("INVALIDATE_OFFER", async () => {
+    const mined = await tx.run(invalidateOrderTx(props.order, currentWallet.value));
+    if (mined !== null) await props.onMined?.(mined.blockNumber);
+  });
 }
 </script>
 
@@ -154,6 +163,7 @@ async function invalidate(): Promise<void> {
         <AppButton
           v-if="signAction"
           :kind="kindOf('SIGN_OFFER')"
+          :busy="running === 'SIGN_OFFER'"
           :disabled="!signAction.enabled || busy || failedChecks.length > 0"
           :reason="reasonFor(signAction.enabled, signAction.reason)"
           data-testid="sign-offer"
@@ -164,6 +174,7 @@ async function invalidate(): Promise<void> {
         <AppButton
           v-if="fundAction"
           :kind="kindOf('FUND')"
+          :busy="running === 'FUND'"
           :disabled="!fundAction.enabled || busy || failedChecks.length > 0"
           :reason="reasonFor(fundAction.enabled, fundAction.reason)"
           data-testid="fund-order"
@@ -174,16 +185,21 @@ async function invalidate(): Promise<void> {
         <AppButton
           v-if="invalidateAction"
           kind="danger"
+          :busy="running === 'INVALIDATE_OFFER'"
           :disabled="!invalidateAction.enabled || busy"
-          :reason="invalidateAction.enabled ? 'Waiting for the wallet' : invalidateAction.reason"
+          :reason="invalidateAction.reason"
           data-testid="invalidate-offer"
           @click="confirmCancel = true"
         >
           Cancel the offer on-chain
         </AppButton>
       </ActionRow>
-      <TransactionProgress class="progress-gap" :state="signing" />
-      <TransactionProgress class="progress-gap" :state="tx.state.value" />
+      <TransactionProgress class="progress-gap" :state="signing" :busy="running === 'SIGN_OFFER'" />
+      <TransactionProgress
+        class="progress-gap"
+        :state="tx.state.value"
+        :busy="running === 'FUND' || running === 'INVALIDATE_OFFER'"
+      />
     </UiPanel>
   </template>
 

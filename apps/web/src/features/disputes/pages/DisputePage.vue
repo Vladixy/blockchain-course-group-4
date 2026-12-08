@@ -178,7 +178,7 @@ function evidenceAdded(dispute: DisputeDto): void {
         v-if="canResolve"
         :dispute="view.dispute"
         :licence-mode="view.order?.licenceMode ?? null"
-        @resolved="loader.reload()"
+        @resolved="loader.reload"
       />
 
       <CaseTermsPanel :dispute="view.dispute" :order="view.order" />
@@ -219,7 +219,7 @@ function evidenceAdded(dispute: DisputeDto): void {
           :order-id="view.order.id"
           :order-key="view.order.orderKey"
           :action="timeoutAction"
-          @changed="loader.reload()"
+          @changed="loader.reload"
         />
       </UiPanel>
     </template>

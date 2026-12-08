@@ -4,7 +4,7 @@ import { createDisputeSchema, disputeDepositOf, TEXT_LIMITS } from "@group4/shar
 import type { DisputeDraftDto, OrderActionState, OrderDto } from "@group4/shared";
 import { currentWallet } from "@/features/auth";
 import { useChainClock, useTransaction } from "@/shared/chain";
-import { useSubmit, waitForIndexed } from "@/shared/composables";
+import { useRunning, useSubmit, waitForIndexed } from "@/shared/composables";
 import { runtimeConfig } from "@/shared/config/runtime-config";
 import { formatDuration, formatPercentBps, formatTime } from "@/shared/format";
 import {
@@ -21,12 +21,17 @@ import { disputesApi } from "../api/disputes-api";
 import { openDisputeTransaction } from "../chain/dispute-transactions";
 import { arbitratorName } from "../model/arbitrators";
 
-const props = defineProps<{ order: OrderDto; action: OrderActionState }>();
-const emit = defineEmits<{ changed: [] }>();
+const props = defineProps<{
+  order: OrderDto;
+  action: OrderActionState;
+  // awaited: busy until the page shows the result
+  onChanged?: () => unknown;
+}>();
 
 const clock = useChainClock();
 const tx = useTransaction();
 const draftSubmit = useSubmit();
+const { running, run } = useRunning<"OPEN">();
 
 const open = ref(false);
 const reason = ref("");
@@ -41,7 +46,7 @@ const depositBps = computed(() => runtimeConfig.value?.disputeDepositBps ?? 0);
 const arbitrator = computed(() => props.order.chain?.arbitrator ?? props.order.offer?.terms.arbitrator ?? "");
 const arbitrationSeconds = computed(() => Number(props.order.offer?.terms.arbitrationDuration ?? "0"));
 const now = computed(() => (clock.value.time > 0 ? clock.value.time : props.order.chainTime));
-const busy = computed(() => draftSubmit.submitting.value || tx.busy.value);
+const busy = computed(() => running.value !== null);
 
 watch(
   () => props.order.dispute,
@@ -53,7 +58,7 @@ watch(
   { immediate: true }
 );
 
-async function confirm(): Promise<void> {
+function confirm(): void {
   reasonError.value = "";
   if (earlierReason.value === null && draft.value === null) {
     const parsed = createDisputeSchema.safeParse({ reason: reason.value });
@@ -62,27 +67,29 @@ async function confirm(): Promise<void> {
       return;
     }
   }
-  if (draft.value === null) {
-    const text = earlierReason.value ?? reason.value.trim();
-    draft.value = await draftSubmit.submit((key) => disputesApi.createDraft(props.order.id, text, key));
-    if (draft.value === null) return;
-  }
-  // api and ui deposit must match
-  if (BigInt(draft.value.depositWei) !== depositWei.value) {
-    draftSubmit.error.value = "The server computed a different deposit. Reload the page before paying.";
-    return;
-  }
-  const mined = await tx.run(
-    openDisputeTransaction(
-      currentWallet.value,
-      props.order.orderKey,
-      draft.value.reasonHash,
-      depositWei.value
-    )
-  );
-  if (mined === null) return;
-  await waitForIndexed(mined.blockNumber, () => disputesApi.order(props.order.id));
-  emit("changed");
+  void run("OPEN", async () => {
+    if (draft.value === null) {
+      const text = earlierReason.value ?? reason.value.trim();
+      draft.value = await draftSubmit.submit((key) => disputesApi.createDraft(props.order.id, text, key));
+      if (draft.value === null) return;
+    }
+    // api and ui deposit must match
+    if (BigInt(draft.value.depositWei) !== depositWei.value) {
+      draftSubmit.error.value = "The server computed a different deposit. Reload the page before paying.";
+      return;
+    }
+    const mined = await tx.run(
+      openDisputeTransaction(
+        currentWallet.value,
+        props.order.orderKey,
+        draft.value.reasonHash,
+        depositWei.value
+      )
+    );
+    if (mined === null) return;
+    await waitForIndexed(mined.blockNumber, () => disputesApi.order(props.order.id));
+    await props.onChanged?.();
+  });
 }
 </script>
 
@@ -156,8 +163,9 @@ async function confirm(): Promise<void> {
       <div class="actions">
         <AppButton
           kind="danger"
-          :disabled="busy || !action.enabled"
-          :reason="busy ? 'Waiting for the server or the wallet' : action.reason"
+          :busy="busy"
+          :disabled="!action.enabled"
+          :reason="action.reason"
           data-testid="confirm-open-dispute"
           @click="confirm"
         >
@@ -170,7 +178,7 @@ async function confirm(): Promise<void> {
       <NoticeBox v-if="draftSubmit.error.value" tone="danger" title="Not opened"
         ><p>{{ draftSubmit.error.value }}</p></NoticeBox
       >
-      <TransactionProgress :state="tx.state.value" />
+      <TransactionProgress :state="tx.state.value" :busy="busy" />
     </template>
   </div>
 </template>

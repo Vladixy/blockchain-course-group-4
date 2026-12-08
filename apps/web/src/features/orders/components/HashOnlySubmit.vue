@@ -8,7 +8,7 @@ import { hashOnlyDelivery } from "../model/hash-only-delivery";
 import type { HashOnlyDelivery } from "../model/hash-only-delivery";
 
 // nothing leaves the computer
-const props = defineProps<{ order: OrderDto; enabled: boolean; reason: string }>();
+const props = defineProps<{ order: OrderDto; enabled: boolean; reason: string; busy?: boolean }>();
 const emit = defineEmits<{ submit: [contentHash: string, manifestHash: string] }>();
 
 const maxBytes = computed(
@@ -53,6 +53,7 @@ function submit(): void {
       <ActionRow>
         <AppButton
           kind="secondary"
+          :busy="busy"
           :disabled="prepared === null || !enabled"
           :reason="!enabled ? reason : 'Choose a file to hash'"
           data-testid="submit-hash-only"

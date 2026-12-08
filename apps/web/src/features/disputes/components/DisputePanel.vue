@@ -17,8 +17,11 @@ import { findAction, liveActionStates } from "../model/live-actions";
 import ClaimTimeoutAction from "./ClaimTimeoutAction.vue";
 import OpenDisputeForm from "./OpenDisputeForm.vue";
 
-const props = defineProps<{ order: OrderDto }>();
-const emit = defineEmits<{ changed: [] }>();
+const props = defineProps<{
+  order: OrderDto;
+  // passed down and awaited: the pressed button stays busy until the page shows the result
+  onChanged?: () => unknown;
+}>();
 
 const clock = useChainClock();
 const actions = computed(() => liveActionStates(props.order, clock.value.time));
@@ -63,12 +66,7 @@ const depositNote = computed(() => {
       </AppButton>
     </template>
 
-    <OpenDisputeForm
-      v-if="canOpen && openAction"
-      :order="order"
-      :action="openAction"
-      @changed="emit('changed')"
-    />
+    <OpenDisputeForm v-if="canOpen && openAction" :order="order" :action="openAction" @changed="onChanged" />
 
     <div v-else-if="wasDisputed && chain" class="case">
       <p><StateTag :state="shownState" data-testid="dispute-state" /></p>
@@ -103,7 +101,7 @@ const depositNote = computed(() => {
         :order-id="order.id"
         :order-key="order.orderKey"
         :action="timeoutAction"
-        @changed="emit('changed')"
+        @changed="onChanged"
       />
     </div>
   </UiPanel>

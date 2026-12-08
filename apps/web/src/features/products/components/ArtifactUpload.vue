@@ -89,14 +89,9 @@ async function upload(): Promise<void> {
       <template #actions>
         <AppButton
           type="submit"
-          :disabled="submitting || finalFile === null || tooLarge"
-          :reason="
-            submitting
-              ? 'Uploading and checking'
-              : finalFile === null
-                ? 'Choose the product file first'
-                : 'A file is over its size limit'
-          "
+          :busy="submitting"
+          :disabled="finalFile === null || tooLarge"
+          :reason="finalFile === null ? 'Choose the product file first' : 'A file is over its size limit'"
           data-testid="upload-artifacts"
         >
           Upload and check

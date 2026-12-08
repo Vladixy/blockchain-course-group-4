@@ -72,7 +72,7 @@ const timeoutPrimary = computed(() =>
   primary.value === "CLAIM_NON_DELIVERY" || primary.value === "SETTLE_AFTER_REVIEW" ? primary.value : null
 );
 
-// mined block awaiting indexing
+// mined block awaiting indexing; panels await these handlers and keep their button busy meanwhile
 const syncing = ref<number | null>(null);
 const lagging = ref(false);
 
@@ -119,15 +119,7 @@ onBeforeUnmount(() => {
     </NoticeBox>
 
     <template v-else-if="order">
-      <NoticeBox
-        v-if="syncing !== null"
-        tone="neutral"
-        title="Confirmed. Updating"
-        data-testid="order-syncing"
-      >
-        <p>Mined in block {{ syncing }}. Waiting for the server to index it.</p>
-      </NoticeBox>
-      <NoticeBox v-else-if="lagging" tone="warn" title="The server has not caught up yet">
+      <NoticeBox v-if="lagging" tone="warn" title="The server has not caught up yet">
         <p>The state below may be out of date. Reload in a moment.</p>
       </NoticeBox>
       <NoticeBox v-if="!order.metadataAvailable" tone="warn" title="Off-chain record missing">

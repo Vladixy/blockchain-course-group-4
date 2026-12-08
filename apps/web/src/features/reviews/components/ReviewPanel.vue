@@ -114,12 +114,7 @@ async function send(): Promise<void> {
           ><p>{{ formError || error }}</p></NoticeBox
         >
         <template #actions>
-          <AppButton
-            type="submit"
-            kind="secondary"
-            :disabled="submitting"
-            reason="Sending"
-            data-testid="submit-review"
+          <AppButton type="submit" kind="secondary" :busy="submitting" data-testid="submit-review"
             >Publish review</AppButton
           >
         </template>

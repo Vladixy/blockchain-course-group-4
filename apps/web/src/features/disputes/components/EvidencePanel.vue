@@ -48,9 +48,9 @@ const ROLE_WORDS: Record<DisputeDto["role"], string> = {
 };
 
 async function add(): Promise<void> {
-  added.value = false;
   textError.value = "";
   if (!evidenceFieldsSchema.safeParse({ text: text.value }).success) {
+    added.value = false;
     textError.value = `Write the evidence text, up to ${TEXT_LIMITS.evidenceText} characters.`;
     return;
   }
@@ -58,10 +58,11 @@ async function add(): Promise<void> {
   const updated = await submit((key) =>
     disputesApi.addEvidence(props.dispute.id, text.value.trim(), file.value, key)
   );
+  // replaced when the attempt ends, so a retry does not collapse and reopen it
+  added.value = updated !== null;
   if (updated === null) return;
   text.value = "";
   file.value = null;
-  added.value = true;
   emit("updated", updated);
 }
 </script>
@@ -120,12 +121,7 @@ async function add(): Promise<void> {
         />
         <p class="muted">Evidence cannot be edited or removed.</p>
         <template #actions>
-          <AppButton
-            type="submit"
-            kind="secondary"
-            :disabled="submitting"
-            reason="Uploading"
-            data-testid="add-evidence"
+          <AppButton type="submit" kind="secondary" :busy="submitting" data-testid="add-evidence"
             >Add evidence</AppButton
           >
         </template>

@@ -27,9 +27,9 @@ export const FORWARD_SHIFT = 0.19;
 // factor of landing size
 export const REST_SCALE = 1.12;
 // fog share on the figure, landing is 0.2
-export const REST_HAZE = 0.6;
+export const REST_HAZE = 0.7;
 // factor of figure opacity
-export const REST_OPACITY = 0.65;
+export const REST_OPACITY = 0.4;
 
 // pixels, drawn by the same scene
 export const STILL_WIDTH = 1920;

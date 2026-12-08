@@ -4,7 +4,7 @@ import { currentWallet, session } from "@/features/auth";
 import { errorMessage } from "@/shared/api/client";
 import { forgetPending, pendingTransactions, resumePending, useTransaction } from "@/shared/chain";
 import type { PendingTransaction } from "@/shared/chain";
-import { useLoader, waitForIndexed } from "@/shared/composables";
+import { useLoader, useRunning, waitForIndexed } from "@/shared/composables";
 import { runtimeConfig } from "@/shared/config/runtime-config";
 import { formatEth, formatPercentBps, formatTime } from "@/shared/format";
 import type { Column } from "@/shared/ui";
@@ -29,7 +29,7 @@ const balance = useLoader(() => balanceApi.get());
 // contract is authoritative, API totals only explain
 const live = useLoader(async () => (currentWallet.value === null ? null : readCredit(currentWallet.value)));
 const tx = useTransaction();
-const waiting = ref(false);
+const { running, run } = useRunning<"WITHDRAW">();
 const withdrawn = ref<bigint | null>(null);
 const notice = ref("");
 const checkingPending = ref(false);
@@ -44,7 +44,6 @@ const credit = computed<bigint | null>(() => {
 const withdrawReason = computed(() => {
   if (credit.value === null) return "The credit could not be read from the contract";
   if (credit.value === 0n) return "There is no credit to withdraw";
-  if (tx.busy.value || waiting.value) return "Waiting for the transaction";
   return "";
 });
 
@@ -52,34 +51,37 @@ const withdrawLabel = computed(() =>
   credit.value !== null && credit.value > 0n ? `Withdraw ${formatEth(credit.value)}` : "Withdraw"
 );
 
-async function withdraw(): Promise<void> {
+function withdraw(): void {
   const wallet = currentWallet.value;
   const amount = credit.value;
   if (wallet === null || amount === null || withdrawReason.value !== "") return;
-  notice.value = "";
-  withdrawn.value = null;
-  const mined = await tx.run({
-    label: "Withdraw your credit",
-    expectedWallet: wallet,
-    ...withdrawCall(wallet),
+  // earlier results are replaced when this attempt ends, not on press
+  void run("WITHDRAW", async () => {
+    const mined = await tx.run({
+      label: "Withdraw your credit",
+      expectedWallet: wallet,
+      ...withdrawCall(wallet),
+    });
+    if (mined === null) {
+      withdrawn.value = null;
+      notice.value = "";
+      await live.reload();
+      return;
+    }
+    try {
+      await live.reload();
+      const indexed = await waitForIndexed(mined.blockNumber, () => balanceApi.get());
+      if (indexed !== null) balance.data.value = indexed;
+      withdrawn.value = amount;
+      notice.value =
+        indexed === null || indexed.indexedBlock < mined.blockNumber
+          ? "The totals below update once the server catches up."
+          : "";
+    } catch (caught) {
+      withdrawn.value = null;
+      notice.value = errorMessage(caught);
+    }
   });
-  if (mined === null) {
-    void live.reload();
-    return;
-  }
-  waiting.value = true;
-  try {
-    await live.reload();
-    const indexed = await waitForIndexed(mined.blockNumber, () => balanceApi.get());
-    if (indexed !== null) balance.data.value = indexed;
-    withdrawn.value = amount;
-    if (indexed === null || indexed.indexedBlock < mined.blockNumber)
-      notice.value = "The totals below update once the server catches up.";
-  } catch (caught) {
-    notice.value = errorMessage(caught);
-  } finally {
-    waiting.value = false;
-  }
 }
 
 async function recheckPending(): Promise<void> {
@@ -128,6 +130,7 @@ const OUTCOME_TEXT = { mined: "Mined", reverted: "Reverted: it did not happen" }
           <ActionRow class="actions">
             <AppButton
               kind="primary"
+              :busy="running !== null"
               :disabled="withdrawReason !== ''"
               :reason="withdrawReason"
               data-testid="withdraw"
@@ -137,8 +140,7 @@ const OUTCOME_TEXT = { mined: "Mined", reverted: "Reverted: it did not happen" }
             </AppButton>
           </ActionRow>
         </template>
-        <TransactionProgress class="progress-gap" :state="tx.state.value" />
-        <p v-if="waiting" class="muted">Waiting for the server to record the withdrawal…</p>
+        <TransactionProgress class="progress-gap" :state="tx.state.value" :busy="running !== null" />
         <NoticeBox v-if="withdrawn !== null" tone="ok" title="Withdrawn" data-testid="withdraw-confirmed">
           <p>{{ formatEth(withdrawn) }} is now in your wallet.</p>
         </NoticeBox>

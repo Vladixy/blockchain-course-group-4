@@ -4,7 +4,7 @@ import { useRoute, useRouter } from "vue-router";
 import { createOrderSchema, LICENCE_MODES, REQUEST_EXPIRY_SECONDS, TEXT_LIMITS } from "@group4/shared";
 import type { LicenceMode } from "@group4/shared";
 import { ApiError } from "@/shared/api/client";
-import { useLoader, useSubmit } from "@/shared/composables";
+import { useLoader, useRunning, useSubmit } from "@/shared/composables";
 import { runtimeConfig } from "@/shared/config/runtime-config";
 import { formatDuration } from "@/shared/format";
 import {
@@ -103,22 +103,26 @@ function validate() {
   return result.success ? result.data : null;
 }
 
-const { submitting, error, submit } = useSubmit();
+const { error, submit } = useSubmit();
+// busy through the navigation, the result
+const { running, run } = useRunning<"SEND">();
 
-async function send(): Promise<void> {
+function send(): void {
   const input = validate();
   if (input === null) return;
-  const order = await submit(async (key) => {
-    try {
-      return await requestsApi.create(input, key);
-    } catch (caught) {
-      if (caught instanceof ApiError && caught.code === "LEGAL_IDENTITY_REQUIRED")
-        identityRefused.value = true;
-      if (caught instanceof ApiError && caught.code === "VERSION_CONFLICT") listingChanged.value = true;
-      throw caught;
-    }
+  void run("SEND", async () => {
+    const order = await submit(async (key) => {
+      try {
+        return await requestsApi.create(input, key);
+      } catch (caught) {
+        if (caught instanceof ApiError && caught.code === "LEGAL_IDENTITY_REQUIRED")
+          identityRefused.value = true;
+        if (caught instanceof ApiError && caught.code === "VERSION_CONFLICT") listingChanged.value = true;
+        throw caught;
+      }
+    });
+    if (order !== null) await router.push({ name: "order", params: { id: order.id } });
   });
-  if (order !== null) await router.push({ name: "order", params: { id: order.id } });
 }
 
 const blockedReason = computed(() => {
@@ -126,7 +130,6 @@ const blockedReason = computed(() => {
   if (isReserved.value) return "Arbitrator and treasury accounts cannot trade";
   if (identityMissing.value) return "Declare your legal identity first";
   if (arbitrators.value.length === 0) return "No approved arbitrators are configured";
-  if (submitting.value) return "Sending";
   return "";
 });
 </script>
@@ -222,6 +225,7 @@ const blockedReason = computed(() => {
             <AppButton
               kind="primary"
               type="submit"
+              :busy="running !== null"
               :disabled="blockedReason !== ''"
               :reason="blockedReason"
               data-testid="request-send"

@@ -5,7 +5,7 @@ import { currentWallet } from "@/features/auth";
 import { errorMessage } from "@/shared/api/client";
 import { useTransaction } from "@/shared/chain";
 import type { MinedTransaction, TransactionRequest } from "@/shared/chain";
-import { useLoader, waitForIndexed } from "@/shared/composables";
+import { useLoader, useRunning, waitForIndexed } from "@/shared/composables";
 import { formatEth } from "@/shared/format";
 import {
   ActionRow,
@@ -25,8 +25,8 @@ const emit = defineEmits<{ changed: [product: ProductDto] }>();
 
 const live = useLoader(() => readLiveProduct(props.productKey));
 const tx = useTransaction();
+const { running, run } = useRunning<"PRICE" | "ACTIVE">();
 const newPrice = ref<string | null>(null);
-const waiting = ref(false);
 const notice = ref("");
 
 const priceReason = computed(() => {
@@ -36,37 +36,42 @@ const priceReason = computed(() => {
   return "";
 });
 
-async function apply(request: Omit<TransactionRequest, "expectedWallet">): Promise<void> {
-  notice.value = "";
+// the notice is replaced when the attempt ends, so a retry does not collapse and reopen it
+function apply(key: "PRICE" | "ACTIVE", request: Omit<TransactionRequest, "expectedWallet">): void {
+  void run(key, async () => {
+    notice.value = await send(request);
+  });
+}
+
+// the notice to show, empty if none
+async function send(request: Omit<TransactionRequest, "expectedWallet">): Promise<string> {
   const mined: MinedTransaction | null = await tx.run({
     ...request,
     expectedWallet: currentWallet.value,
   });
-  if (mined === null) return;
-  waiting.value = true;
+  if (mined === null) return "";
   try {
     await live.reload();
     const indexed = await waitForIndexed(mined.blockNumber, () => productsApi.get(props.product.id));
     if (indexed !== null) emit("changed", indexed);
     if (indexed === null || indexed.indexedBlock < mined.blockNumber)
-      notice.value = "Done on-chain; the server has not caught up yet. Reload in a moment.";
+      return "Done on-chain; the server has not caught up yet. Reload in a moment.";
+    return "";
   } catch (caught) {
-    notice.value = errorMessage(caught);
-  } finally {
-    waiting.value = false;
+    return errorMessage(caught);
   }
 }
 
 function changePrice(): void {
   if (newPrice.value === null) return;
-  void apply({
+  apply("PRICE", {
     label: "Change the price",
     ...setPriceCall(props.productKey, BigInt(newPrice.value)),
   });
 }
 
 function setActive(active: boolean): void {
-  void apply({
+  apply("ACTIVE", {
     label: active ? "Resume sales" : "Stop sales",
     ...setActiveCall(props.productKey, active),
   });
@@ -96,8 +101,9 @@ function setActive(active: boolean): void {
         <EthField v-model="newPrice" label="New price" data-testid="new-price" />
         <ActionRow>
           <AppButton
-            :disabled="tx.busy.value || waiting || priceReason !== ''"
-            :reason="tx.busy.value || waiting ? 'Waiting for the transaction' : priceReason"
+            :busy="running === 'PRICE'"
+            :disabled="running !== null || priceReason !== ''"
+            :reason="priceReason"
             data-testid="change-price"
             @click="changePrice"
           >
@@ -110,8 +116,8 @@ function setActive(active: boolean): void {
         <AppButton
           v-if="live.data.value.active"
           kind="danger"
-          :disabled="tx.busy.value || waiting"
-          reason="Waiting for the transaction"
+          :busy="running === 'ACTIVE'"
+          :disabled="running !== null"
           data-testid="deactivate-product"
           @click="setActive(false)"
         >
@@ -119,8 +125,8 @@ function setActive(active: boolean): void {
         </AppButton>
         <AppButton
           v-else
-          :disabled="tx.busy.value || waiting"
-          reason="Waiting for the transaction"
+          :busy="running === 'ACTIVE'"
+          :disabled="running !== null"
           data-testid="activate-product"
           @click="setActive(true)"
           >Resume sales</AppButton
@@ -128,8 +134,7 @@ function setActive(active: boolean): void {
       </ActionRow>
     </template>
 
-    <TransactionProgress :state="tx.state.value" />
-    <p v-if="waiting" class="muted">Waiting for the server to record the change…</p>
+    <TransactionProgress :state="tx.state.value" :busy="running !== null" />
     <NoticeBox v-if="notice" tone="warn" title="Not confirmed yet"
       ><p>{{ notice }}</p></NoticeBox
     >

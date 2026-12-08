@@ -88,12 +88,7 @@ function close(): void {
           ><p>{{ formError || error }}</p></NoticeBox
         >
         <template #actions>
-          <AppButton
-            type="submit"
-            kind="secondary"
-            :disabled="submitting"
-            reason="Sending"
-            data-testid="report-submit"
+          <AppButton type="submit" kind="secondary" :busy="submitting" data-testid="report-submit"
             >Send report</AppButton
           >
         </template>

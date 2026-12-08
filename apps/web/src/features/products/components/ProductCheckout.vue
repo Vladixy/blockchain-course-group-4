@@ -4,7 +4,7 @@ import type { ProductDto } from "@group4/shared";
 import { currentWallet, session } from "@/features/auth";
 import { errorMessage } from "@/shared/api/client";
 import { useTransaction } from "@/shared/chain";
-import { waitForIndexed } from "@/shared/composables";
+import { useRunning, waitForIndexed } from "@/shared/composables";
 import { runtimeConfig } from "@/shared/config/runtime-config";
 import { formatEth, formatPercentBps } from "@/shared/format";
 import {
@@ -25,9 +25,9 @@ const props = defineProps<{ product: ProductDto; live: LiveProduct; licensedOnCh
 const emit = defineEmits<{ purchased: [product: ProductDto, txHash: string]; changed: [] }>();
 
 const tx = useTransaction();
+const { running, run } = useRunning<"BUY">();
 const open = ref(false);
 const notice = ref("");
-const waiting = ref(false);
 const fee = computed(() => formatPercentBps(runtimeConfig.value?.feeBps ?? 0));
 
 // empty when buying is allowed
@@ -44,10 +44,17 @@ const blocked = computed(() => {
   return "";
 });
 
-async function buy(): Promise<void> {
-  notice.value = "";
+function buy(): void {
   const productKey = props.product.productKey;
   if (productKey === null) return;
+  // replaced only when this attempt ends, so a retry does not collapse and reopen it
+  void run("BUY", async () => {
+    notice.value = await purchase(productKey);
+  });
+}
+
+// the notice to show, empty if none
+async function purchase(productKey: string): Promise<string> {
   // stale price fails simulation before wallet opens
   const mined = await tx.run({
     label: "Buy the product",
@@ -56,19 +63,17 @@ async function buy(): Promise<void> {
   });
   if (mined === null) {
     if (tx.state.value.stage === "reverted") emit("changed");
-    return;
+    return "";
   }
-  waiting.value = true;
   try {
     const indexed = await waitForIndexed(mined.blockNumber, () => productsApi.get(props.product.id));
-    if (indexed !== null && indexed.owned) emit("purchased", indexed, mined.hash);
-    else
-      notice.value =
-        "The purchase is mined, but the server has not recorded it yet. Reload this page in a moment.";
+    if (indexed !== null && indexed.owned) {
+      emit("purchased", indexed, mined.hash);
+      return "";
+    }
+    return "The purchase is mined, but the server has not recorded it yet. Reload this page in a moment.";
   } catch (caught) {
-    notice.value = errorMessage(caught);
-  } finally {
-    waiting.value = false;
+    return errorMessage(caught);
   }
 }
 </script>
@@ -111,18 +116,12 @@ async function buy(): Promise<void> {
         <dd>None. A product purchase settles at once and has no dispute process.</dd>
       </KeyValueList>
       <ActionRow>
-        <AppButton
-          kind="primary"
-          :disabled="tx.busy.value || waiting"
-          reason="Waiting for the transaction"
-          data-testid="confirm-purchase"
-          @click="buy"
-        >
+        <AppButton kind="primary" :busy="running !== null" data-testid="confirm-purchase" @click="buy">
           Pay {{ formatEth(live.priceWei) }}
         </AppButton>
         <AppButton
           kind="text"
-          :disabled="tx.busy.value || waiting"
+          :disabled="running !== null"
           data-testid="cancel-purchase"
           @click="open = false"
           >Cancel</AppButton
@@ -130,8 +129,7 @@ async function buy(): Promise<void> {
       </ActionRow>
     </div>
 
-    <TransactionProgress :state="tx.state.value" />
-    <p v-if="waiting" class="muted">Waiting for the server to record the purchase…</p>
+    <TransactionProgress :state="tx.state.value" :busy="running !== null" />
     <NoticeBox v-if="notice" tone="warn" title="Not confirmed yet" data-testid="checkout-notice"
       ><p>{{ notice }}</p></NoticeBox
     >

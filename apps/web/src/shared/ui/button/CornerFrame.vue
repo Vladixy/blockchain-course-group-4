@@ -54,6 +54,9 @@ defineProps<{
   width: var(--mark);
   height: var(--mark);
   border: 0 solid var(--frame-mark, var(--tone));
+  /* busy (from AppButton): marks reach along the edges and breathe; four marks meet at full stretch */
+  /* own property, not transform, so it composes with the hover state and skips its transition */
+  scale: calc(1 + var(--busy) * (0.35 + 0.45 * var(--busy-wave)));
   transition:
     transform var(--duration-control) var(--ease-settle),
     border-color var(--duration-control) var(--ease-control);
@@ -103,6 +106,7 @@ defineProps<{
   .frame--four > .frame__inner::before,
   .frame--four > .frame__inner::after {
     transform: none;
+    scale: none;
   }
 }
 </style>

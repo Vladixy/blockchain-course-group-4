@@ -4,7 +4,7 @@ import { resolutionSchema, TEXT_LIMITS } from "@group4/shared";
 import type { DisputeDto, LicenceMode, ResolutionPreparedDto } from "@group4/shared";
 import { currentWallet } from "@/features/auth";
 import { useChainClock, useTransaction } from "@/shared/chain";
-import { useSubmit, waitForIndexed } from "@/shared/composables";
+import { useRunning, useSubmit, waitForIndexed } from "@/shared/composables";
 import { formatEth, formatTime } from "@/shared/format";
 import {
   AppButton,
@@ -24,11 +24,16 @@ import { disputesApi } from "../api/disputes-api";
 import { resolveDisputeTransaction } from "../chain/dispute-transactions";
 import { allocationOf, allocationProblem, refundOf } from "../model/resolution";
 
-const props = defineProps<{ dispute: DisputeDto; licenceMode: LicenceMode | null }>();
-const emit = defineEmits<{ resolved: [] }>();
+const props = defineProps<{
+  dispute: DisputeDto;
+  licenceMode: LicenceMode | null;
+  // awaited: busy until the page shows the result
+  onResolved?: () => unknown;
+}>();
 
 const tx = useTransaction();
 const prepare = useSubmit();
+const { running, run } = useRunning<"SIGN">();
 
 // empty until chosen
 const split = ref("");
@@ -45,7 +50,7 @@ const allocation = computed(() =>
   refund.value === null ? null : allocationOf(priceWei.value, refund.value)
 );
 const grant = computed(() => licence.value === "GRANT");
-const busy = computed(() => prepare.submitting.value || tx.busy.value);
+const busy = computed(() => running.value !== null);
 const clock = useChainClock();
 // deadline second itself is allowed
 const late = computed(() => {
@@ -129,45 +134,47 @@ function review(): void {
   reviewing.value = true;
 }
 
-async function sign(): Promise<void> {
+function sign(): void {
   if (refund.value === null) return;
   const buyerRefundWei = refund.value;
-  if (prepared.value === null) {
-    prepared.value = await prepare.submit((key) =>
-      disputesApi.prepareResolution(
-        props.dispute.id,
-        {
-          buyerRefundWei: buyerRefundWei.toString(),
-          grantLicence: grant.value,
-          reason: reason.value.trim(),
-        },
-        key
+  void run("SIGN", async () => {
+    if (prepared.value === null) {
+      prepared.value = await prepare.submit((key) =>
+        disputesApi.prepareResolution(
+          props.dispute.id,
+          {
+            buyerRefundWei: buyerRefundWei.toString(),
+            grantLicence: grant.value,
+            reason: reason.value.trim(),
+          },
+          key
+        )
+      );
+      if (prepared.value === null) return;
+    }
+    const ready = prepared.value;
+    // server must match the summary
+    if (
+      BigInt(ready.buyerRefundWei) !== buyerRefundWei ||
+      ready.grantLicence !== grant.value ||
+      ready.orderKey !== props.dispute.orderKey
+    ) {
+      prepare.error.value = "The prepared resolution does not match the form. Reload the page and try again.";
+      return;
+    }
+    const mined = await tx.run(
+      resolveDisputeTransaction(
+        currentWallet.value,
+        ready.orderKey,
+        buyerRefundWei,
+        ready.grantLicence,
+        ready.resolutionHash
       )
     );
-    if (prepared.value === null) return;
-  }
-  const ready = prepared.value;
-  // server must match the summary
-  if (
-    BigInt(ready.buyerRefundWei) !== buyerRefundWei ||
-    ready.grantLicence !== grant.value ||
-    ready.orderKey !== props.dispute.orderKey
-  ) {
-    prepare.error.value = "The prepared resolution does not match the form. Reload the page and try again.";
-    return;
-  }
-  const mined = await tx.run(
-    resolveDisputeTransaction(
-      currentWallet.value,
-      ready.orderKey,
-      buyerRefundWei,
-      ready.grantLicence,
-      ready.resolutionHash
-    )
-  );
-  if (mined === null) return;
-  await waitForIndexed(mined.blockNumber, () => disputesApi.get(props.dispute.id));
-  emit("resolved");
+    if (mined === null) return;
+    await waitForIndexed(mined.blockNumber, () => disputesApi.get(props.dispute.id));
+    await props.onResolved?.();
+  });
 }
 </script>
 
@@ -256,8 +263,9 @@ async function sign(): Promise<void> {
       <div class="actions">
         <AppButton
           kind="primary"
-          :disabled="busy || late"
-          :reason="late ? 'The arbitration deadline has passed' : 'Waiting for the server or the wallet'"
+          :busy="busy"
+          :disabled="late"
+          reason="The arbitration deadline has passed"
           data-testid="sign-resolution"
           @click="sign"
         >
@@ -270,7 +278,7 @@ async function sign(): Promise<void> {
       <NoticeBox v-if="prepare.error.value" tone="danger" title="Not sent"
         ><p>{{ prepare.error.value }}</p></NoticeBox
       >
-      <TransactionProgress :state="tx.state.value" />
+      <TransactionProgress :state="tx.state.value" :busy="busy" />
     </div>
 
     <template v-if="dispute.resolutionDrafts.length > 0">

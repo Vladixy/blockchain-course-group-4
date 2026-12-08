@@ -1,51 +1,74 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref, watch } from "vue";
 import type { TransactionState } from "@/shared/chain";
+import { useReveal } from "../panel/reveal";
 import HashValue from "./HashValue.vue";
 
-const props = defineProps<{ state: TransactionState }>();
+// outcome only: the pressed button shows the wait, so nothing here flashes on a fast run
+const props = withDefaults(
+  defineProps<{
+    state: TransactionState;
+    // caller still finishing the action (e.g. waiting for the indexer): hold the outcome until done
+    busy?: boolean;
+  }>(),
+  { busy: false }
+);
 
-const HEADINGS: Record<TransactionState["stage"], string> = {
-  idle: "",
-  checking: "Checking",
-  requested: "Waiting for your wallet",
+type Outcome = Exclude<TransactionState["stage"], "idle" | "checking" | "requested" | "sent">;
+
+const HEADINGS: Record<Outcome, string> = {
   rejected: "Not sent",
-  sent: "Sent, not yet mined",
   mined: "Confirmed",
   reverted: "Reverted",
   replaced: "Cancelled or replaced",
   uncertain: "Outcome unknown",
 };
 
+const isOutcome = (stage: TransactionState["stage"]): stage is Outcome => stage in HEADINGS;
+const working = computed(() => props.busy || ["checking", "requested", "sent"].includes(props.state.stage));
+
+// last finished outcome; kept, dimmed, during a retry so the space does not collapse and reopen
+const shown = ref<(TransactionState & { stage: Outcome }) | null>(null);
+watch(
+  [() => props.state, working],
+  ([state, busy]) => {
+    if (busy) return;
+    if (isOutcome(state.stage)) shown.value = { ...state, stage: state.stage };
+    else if (state.stage === "idle") shown.value = null;
+  },
+  { immediate: true }
+);
+
+const reveal = useReveal();
+
 // success only for mined
 const tone = computed(() => {
-  const stage = props.state.stage;
+  const stage = shown.value?.stage;
   if (stage === "mined") return "ok";
   if (stage === "reverted" || stage === "replaced") return "danger";
-  if (stage === "rejected" || stage === "uncertain") return "warn";
-  return "pending";
+  return "warn";
 });
-const working = computed(() => ["checking", "requested", "sent"].includes(props.state.stage));
 </script>
 
 <template>
-  <div
-    v-if="state.stage !== 'idle'"
-    class="progress"
-    :class="`progress--${tone}`"
-    role="status"
-    :data-stage="state.stage"
-  >
-    <p class="heading">
-      {{ state.label }}: {{ HEADINGS[state.stage] }}
-      <span v-if="working" class="cursor" aria-hidden="true">█</span>
-    </p>
-    <p class="message">{{ state.message }}</p>
-    <p v-if="state.hash" class="detail">
-      Transaction <HashValue :value="state.hash" />
-      <template v-if="state.blockNumber !== null"> · block {{ state.blockNumber }}</template>
-    </p>
-  </div>
+  <Transition appear :css="false" @appear="reveal.onAppear" @enter="reveal.onEnter" @leave="reveal.onLeave">
+    <!-- unpadded wrapper: height animates to zero, caller classes land here -->
+    <div v-if="shown" class="reveal">
+      <div
+        class="progress"
+        :class="[`progress--${tone}`, { 'progress--stale': working }]"
+        role="status"
+        :data-stage="shown.stage"
+      >
+        <p class="heading">{{ shown.label }}: {{ HEADINGS[shown.stage] }}</p>
+        <p class="message">{{ shown.message }}</p>
+        <p v-if="shown.hash" class="detail">
+          Transaction <HashValue :value="shown.hash" />
+          <template v-if="shown.blockNumber !== null"> · block {{ shown.blockNumber }}</template>
+        </p>
+      </div>
+    </div>
+  </Transition>
 </template>
 
 <style scoped>
@@ -55,7 +78,14 @@ const working = computed(() => ["checking", "requested", "sent"].includes(props.
   border-radius: var(--radius-panel);
   background: var(--surface-inset);
   padding: var(--space-3) var(--space-4);
-  transition: border-color var(--duration-slow);
+  transition:
+    border-color var(--duration-slow),
+    opacity var(--duration-busy-ease) var(--ease-busy);
+}
+
+/* eases like the button, so a fast retry barely dips */
+.progress--stale {
+  opacity: 0.45;
 }
 
 .progress--ok {
@@ -97,15 +127,5 @@ const working = computed(() => ["checking", "requested", "sent"].includes(props.
   margin-top: var(--space-1);
   color: var(--color-text-muted);
   font-size: var(--text-small);
-}
-
-.cursor {
-  animation: blink var(--blink) steps(1) infinite;
-}
-
-@keyframes blink {
-  50% {
-    opacity: 0;
-  }
 }
 </style>

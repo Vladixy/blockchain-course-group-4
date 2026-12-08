@@ -1,14 +1,23 @@
 <script setup lang="ts">
+import { useTemplateRef } from "vue";
+import { useRevealRoot } from "./reveal";
+
 withDefaults(defineProps<{ tone?: "neutral" | "ok" | "warn" | "danger"; title?: string }>(), {
   tone: "neutral",
   title: "",
 });
+
+// opens and closes smoothly when the caller's v-if toggles it
+useRevealRoot(useTemplateRef<HTMLElement>("root"));
 </script>
 
 <template>
-  <div class="notice" :class="`notice--${tone}`" :role="tone === 'danger' ? 'alert' : 'status'">
-    <p v-if="title" class="notice__title">{{ title }}</p>
-    <div class="notice__body"><slot /></div>
+  <!-- unpadded wrapper: height animates to zero, caller classes land here -->
+  <div ref="root" class="reveal">
+    <div class="notice" :class="`notice--${tone}`" :role="tone === 'danger' ? 'alert' : 'status'">
+      <p v-if="title" class="notice__title">{{ title }}</p>
+      <div class="notice__body"><slot /></div>
+    </div>
   </div>
 </template>
 

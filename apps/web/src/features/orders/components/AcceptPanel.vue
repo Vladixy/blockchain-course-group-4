@@ -4,6 +4,7 @@ import { feeOf, LICENCE_MODE_LABELS } from "@group4/shared";
 import type { OrderDto } from "@group4/shared";
 import { currentWallet } from "@/features/auth";
 import { useTransaction } from "@/shared/chain";
+import { useRunning } from "@/shared/composables";
 import {
   AppButton,
   DeadlineCountdown,
@@ -16,17 +17,25 @@ import {
 import { acceptDeliveryTx } from "../chain/order-chain";
 import type { ActionMap } from "../model/order-actions";
 
-const props = defineProps<{ order: OrderDto; actions: ActionMap; primary: boolean }>();
-const emit = defineEmits<{ mined: [blockNumber: number] }>();
+const props = defineProps<{
+  order: OrderDto;
+  actions: ActionMap;
+  primary: boolean;
+  // awaited: busy until the page shows the result
+  onMined?: (blockNumber: number) => unknown;
+}>();
 const tx = useTransaction();
+const { running, run } = useRunning<"ACCEPT_DELIVERY">();
 
 const accept = computed(() => props.actions.ACCEPT_DELIVERY);
 const price = computed(() => BigInt(props.order.chain?.priceWei ?? "0"));
 const fee = computed(() => feeOf(price.value));
 
-async function run(): Promise<void> {
-  const mined = await tx.run(acceptDeliveryTx(props.order, currentWallet.value));
-  if (mined !== null) emit("mined", mined.blockNumber);
+function acceptDelivery(): void {
+  void run("ACCEPT_DELIVERY", async () => {
+    const mined = await tx.run(acceptDeliveryTx(props.order, currentWallet.value));
+    if (mined !== null) await props.onMined?.(mined.blockNumber);
+  });
 }
 </script>
 
@@ -58,14 +67,15 @@ async function run(): Promise<void> {
     <AppButton
       class="gap"
       :kind="primary ? 'primary' : 'secondary'"
-      :disabled="!accept.enabled || tx.busy.value"
-      :reason="accept.enabled ? 'Waiting for the wallet' : accept.reason"
+      :busy="running !== null"
+      :disabled="!accept.enabled"
+      :reason="accept.reason"
       data-testid="accept-delivery"
-      @click="run"
+      @click="acceptDelivery"
     >
       Accept and release payment
     </AppButton>
-    <TransactionProgress class="gap" :state="tx.state.value" />
+    <TransactionProgress class="gap" :state="tx.state.value" :busy="running !== null" />
   </UiPanel>
 </template>
 

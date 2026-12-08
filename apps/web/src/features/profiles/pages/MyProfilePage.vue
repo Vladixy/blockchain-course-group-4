@@ -54,9 +54,8 @@ const publicError = ref("");
 const publicSaved = ref(false);
 const publicFieldError = ref({ displayName: "", bio: "" });
 
+// saved and error notices change only when the attempt ends, so a retry does not collapse and reopen them
 async function savePublic(): Promise<void> {
-  publicSaved.value = false;
-  publicError.value = "";
   const parsed = patchProfileSchema.safeParse({ displayName: displayName.value, bio: bio.value });
   const failed = new Set(
     parsed.success ? [] : parsed.error.issues.map((issue) => String(issue.path[0] ?? ""))
@@ -67,18 +66,27 @@ async function savePublic(): Promise<void> {
       : "",
     bio: failed.has("bio") ? `Up to ${TEXT_LIMITS.bio} characters, without control characters.` : "",
   };
-  if (!parsed.success) return;
+  if (!parsed.success) {
+    publicSaved.value = false;
+    publicError.value = "";
+    return;
+  }
   publicBusy.value = true;
+  let stored = false;
   try {
+    const sent = { displayName: displayName.value, bio: bio.value };
     const saved = await profilesApi.updateProfile(parsed.data);
-    displayName.value = saved.displayName;
-    bio.value = saved.bio;
-    publicSaved.value = true;
+    stored = true;
+    // fields stay editable while saving: take the stored form only where nothing was typed since
+    if (displayName.value === sent.displayName) displayName.value = saved.displayName;
+    if (bio.value === sent.bio) bio.value = saved.bio;
     // wallet bar reads name from session
     await refreshSession();
+    publicError.value = "";
   } catch (error) {
     publicError.value = errorMessage(error);
   } finally {
+    publicSaved.value = stored;
     publicBusy.value = false;
   }
 }
@@ -89,8 +97,6 @@ const legalSaved = ref(false);
 const legalFieldError = ref({ legalName: "", country: "", contactEmail: "" });
 
 async function saveLegal(): Promise<void> {
-  legalSaved.value = false;
-  legalError.value = "";
   const parsed = legalIdentitySchema.safeParse({
     legalName: legalName.value,
     country: country.value,
@@ -105,19 +111,24 @@ async function saveLegal(): Promise<void> {
       country: failed.has("country") ? "Enter your country." : "",
       contactEmail: failed.has("contactEmail") ? "Enter a valid email address." : "",
     };
+    legalSaved.value = false;
+    legalError.value = "";
     return;
   }
   legalFieldError.value = { legalName: "", country: "", contactEmail: "" };
   legalBusy.value = true;
+  let stored = false;
   try {
     await profilesApi.setLegalIdentity(parsed.data);
+    stored = true;
     hadIdentity.value = true;
-    legalSaved.value = true;
     await refreshSession();
+    legalError.value = "";
     if (next.value !== null) await router.replace(next.value);
   } catch (error) {
     legalError.value = errorMessage(error);
   } finally {
+    legalSaved.value = stored;
     legalBusy.value = false;
   }
 }
@@ -156,7 +167,6 @@ async function saveLegal(): Promise<void> {
             label="Display name"
             :maxlength="TEXT_LIMITS.displayName"
             :error="publicFieldError.displayName"
-            :disabled="publicBusy"
             autocomplete="nickname"
             data-testid="profile-display-name"
           />
@@ -167,7 +177,6 @@ async function saveLegal(): Promise<void> {
             :maxlength="TEXT_LIMITS.bio"
             :rows="4"
             :error="publicFieldError.bio"
-            :disabled="publicBusy"
             help="What you make, or how you work. Do not put personal contact details here."
             data-testid="profile-bio-input"
           />
@@ -178,12 +187,7 @@ async function saveLegal(): Promise<void> {
             ><p>Your public profile is updated.</p></NoticeBox
           >
           <template #actions>
-            <AppButton
-              type="submit"
-              kind="secondary"
-              :disabled="publicBusy"
-              reason="Saving"
-              data-testid="save-profile"
+            <AppButton type="submit" kind="secondary" :busy="publicBusy" data-testid="save-profile"
               >Save public profile</AppButton
             >
           </template>
@@ -215,7 +219,6 @@ async function saveLegal(): Promise<void> {
             label="Legal name"
             :maxlength="TEXT_LIMITS.legalName"
             :error="legalFieldError.legalName"
-            :disabled="legalBusy"
             autocomplete="name"
             data-testid="legal-name"
           />
@@ -224,7 +227,6 @@ async function saveLegal(): Promise<void> {
             label="Country"
             :maxlength="TEXT_LIMITS.country"
             :error="legalFieldError.country"
-            :disabled="legalBusy"
             autocomplete="country-name"
             data-testid="legal-country"
           />
@@ -234,7 +236,6 @@ async function saveLegal(): Promise<void> {
             type="email"
             :maxlength="TEXT_LIMITS.email"
             :error="legalFieldError.contactEmail"
-            :disabled="legalBusy"
             autocomplete="email"
             data-testid="legal-email"
           />
@@ -248,8 +249,7 @@ async function saveLegal(): Promise<void> {
             <AppButton
               type="submit"
               :kind="next ? 'primary' : 'secondary'"
-              :disabled="legalBusy"
-              reason="Saving"
+              :busy="legalBusy"
               data-testid="save-legal-identity"
             >
               {{ hadIdentity ? "Save legal identity" : "Declare legal identity" }}

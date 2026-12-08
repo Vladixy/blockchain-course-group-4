@@ -27,23 +27,22 @@ watch(
 
 async function save(): Promise<void> {
   formError.value = "";
-  saved.value = false;
   const parsed = patchProductSchema.safeParse({
     title: title.value,
     description: description.value,
     priceWei: priceWei.value ?? "",
   });
   if (!parsed.success) {
+    saved.value = false;
     formError.value = parsed.error.issues
       .map((issue) => `${issue.path.join(".") || "Form"}: ${issue.message}`)
       .join(" ");
     return;
   }
   const updated = await submit(() => productsApi.patch(props.product.id, parsed.data, props.product.version));
-  if (updated !== null) {
-    saved.value = true;
-    emit("saved", updated);
-  }
+  // replaced when the attempt ends, so a retry does not collapse and reopen it
+  saved.value = updated !== null;
+  if (updated !== null) emit("saved", updated);
 }
 </script>
 
@@ -74,9 +73,7 @@ async function save(): Promise<void> {
       ><p>The draft was updated. Finalize it again before publishing.</p></NoticeBox
     >
     <template #actions>
-      <AppButton type="submit" :disabled="submitting" reason="Saving" data-testid="save-draft"
-        >Save draft</AppButton
-      >
+      <AppButton type="submit" :busy="submitting" data-testid="save-draft">Save draft</AppButton>
     </template>
   </FormStack>
 </template>

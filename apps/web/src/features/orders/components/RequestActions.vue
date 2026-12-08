@@ -2,29 +2,37 @@
 import { ref } from "vue";
 import { TEXT_LIMITS } from "@group4/shared";
 import type { OrderDto } from "@group4/shared";
-import { useSubmit } from "@/shared/composables";
+import { useRunning, useSubmit } from "@/shared/composables";
 import { ActionRow, AppButton, NoticeBox, TextAreaField, UiDialog, UiPanel } from "@/shared/ui";
 import { ordersApi } from "../api/orders-api";
 import type { ActionMap } from "../model/order-actions";
 
-const props = defineProps<{ order: OrderDto; actions: ActionMap }>();
-const emit = defineEmits<{ changed: [] }>();
+const props = defineProps<{
+  order: OrderDto;
+  actions: ActionMap;
+  // awaited: busy until the page shows the result
+  onChanged?: () => unknown;
+}>();
 
-const { submitting, error, submit } = useSubmit();
+const { error, submit } = useSubmit();
+const { running, run } = useRunning<"CANCEL" | "REJECT">();
 const rejecting = ref(false);
 const reason = ref("");
 
-async function cancel(): Promise<void> {
-  const result = await submit((key) => ordersApi.cancelRequest(props.order.id, key));
-  if (result !== null) emit("changed");
+function cancel(): void {
+  void run("CANCEL", async () => {
+    const result = await submit((key) => ordersApi.cancelRequest(props.order.id, key));
+    if (result !== null) await props.onChanged?.();
+  });
 }
 
-async function reject(): Promise<void> {
-  const result = await submit((key) => ordersApi.rejectRequest(props.order.id, reason.value, key));
-  if (result !== null) {
+function reject(): void {
+  void run("REJECT", async () => {
+    const result = await submit((key) => ordersApi.rejectRequest(props.order.id, reason.value, key));
+    if (result === null) return;
+    await props.onChanged?.();
     rejecting.value = false;
-    emit("changed");
-  }
+  });
 }
 </script>
 
@@ -33,8 +41,9 @@ async function reject(): Promise<void> {
     <p>No answer yet. You can cancel until the seller makes an offer.</p>
     <AppButton
       kind="danger"
-      :disabled="submitting || !actions.CANCEL_REQUEST.enabled"
-      :reason="actions.CANCEL_REQUEST.reason || 'Cancelling'"
+      :busy="running === 'CANCEL'"
+      :disabled="running !== null || !actions.CANCEL_REQUEST.enabled"
+      :reason="actions.CANCEL_REQUEST.reason"
       data-testid="cancel-request"
       @click="cancel"
     >
@@ -52,8 +61,8 @@ async function reject(): Promise<void> {
   >
     <AppButton
       kind="danger"
-      :disabled="submitting || !actions.REJECT_REQUEST.enabled"
-      :reason="actions.REJECT_REQUEST.reason || 'Sending'"
+      :disabled="running !== null || !actions.REJECT_REQUEST.enabled"
+      :reason="actions.REJECT_REQUEST.reason"
       data-testid="reject-request"
       @click="rejecting = true"
     >
@@ -78,12 +87,7 @@ async function reject(): Promise<void> {
     >
     <template #actions>
       <ActionRow>
-        <AppButton
-          kind="danger"
-          :disabled="submitting"
-          reason="Sending"
-          data-testid="confirm-reject"
-          @click="reject"
+        <AppButton kind="danger" :busy="running === 'REJECT'" data-testid="confirm-reject" @click="reject"
           >Reject</AppButton
         >
         <AppButton kind="text" @click="rejecting = false">keep the request</AppButton>

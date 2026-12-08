@@ -55,7 +55,7 @@ export class ChainReader {
     this.contract = new Contract(
       manifest.contractAddress,
       MARKETPLACE_ABI,
-      provider,
+      provider
     ) as unknown as FreelanceMarketplace;
   }
 
@@ -135,8 +135,7 @@ export class ChainReader {
         return "The node's genesis block differs from the deployment manifest";
       }
       const code = await this.provider.getCode(this.manifest.contractAddress);
-      if (code === "0x")
-        return "No contract code at the deployment address: the chain was restarted";
+      if (code === "0x") return "No contract code at the deployment address: the chain was restarted";
       const deploymentId = await this.contract.deploymentId();
       if (deploymentId.toLowerCase() !== this.manifest.deploymentId) {
         return "The contract's deployment ID differs from the manifest";

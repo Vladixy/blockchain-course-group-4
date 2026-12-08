@@ -6,18 +6,12 @@ import { handler, optionalAuth, validated } from "../../http/middleware/request-
 import { sanitizeFileName } from "../../storage/upload.ts";
 import * as service from "./files.service.ts";
 
-const idOf = (res: Parameters<typeof optionalAuth>[0]) =>
-  validated<{ id: string }>(res, "params").id;
+const idOf = (res: Parameters<typeof optionalAuth>[0]) => validated<{ id: string }>(res, "params").id;
 
 export function filesController(ctx: AppContext) {
   return {
     meta: handler(async (_req, res) => {
-      const { file } = await service.authorizeFile(
-        ctx,
-        optionalAuth(res)?.wallet ?? null,
-        idOf(res),
-        "meta",
-      );
+      const { file } = await service.authorizeFile(ctx, optionalAuth(res)?.wallet ?? null, idOf(res), "meta");
       res.setHeader("Cache-Control", "no-store");
       res.json(service.toFileRef(file));
     }),
@@ -53,7 +47,7 @@ export function filesController(ctx: AppContext) {
         res.setHeader("Content-Length", String(size));
         res.setHeader(
           "Content-Disposition",
-          `attachment; filename="${name.replace(/[^\x20-\x7e]/g, "_")}"; filename*=UTF-8''${encodeURIComponent(name)}`,
+          `attachment; filename="${name.replace(/[^\x20-\x7e]/g, "_")}"; filename*=UTF-8''${encodeURIComponent(name)}`
         );
         res.setHeader("X-Content-Type-Options", "nosniff");
         res.setHeader("Cache-Control", "no-store");

@@ -16,11 +16,11 @@ export function authController(ctx: AppContext) {
     createChallenge: handler(async (_req, res) => {
       const { challenge, binding } = await service.createChallenge(
         ctx,
-        validated<ChallengeRequest>(res, "body"),
+        validated<ChallengeRequest>(res, "body")
       );
       res.setHeader(
         "Set-Cookie",
-        `${CHALLENGE_COOKIE}=${binding}${cookieAttributes(ctx, CHALLENGE_TTL_SECONDS)}`,
+        `${CHALLENGE_COOKIE}=${binding}${cookieAttributes(ctx, CHALLENGE_TTL_SECONDS)}`
       );
       res.status(201).json(challenge);
     }),
@@ -29,7 +29,7 @@ export function authController(ctx: AppContext) {
         ctx,
         validated<VerifyRequest>(res, "body"),
         readCookie(req, CHALLENGE_COOKIE),
-        readCookie(req, SESSION_COOKIE),
+        readCookie(req, SESSION_COOKIE)
       );
       res.setHeader("Set-Cookie", [
         `${SESSION_COOKIE}=${token}${cookieAttributes(ctx, SESSION_TTL_SECONDS)}`,

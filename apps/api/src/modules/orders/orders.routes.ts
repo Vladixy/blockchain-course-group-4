@@ -12,13 +12,8 @@ export function ordersRoutes(ctx: AppContext): Router {
     API_ROUTES.orders,
     ...requireRead(ctx),
     validate("query", orderListQuerySchema),
-    controller.list,
+    controller.list
   );
-  router.get(
-    API_ROUTES.order,
-    ...requireRead(ctx),
-    validate("params", idParamSchema),
-    controller.get,
-  );
+  router.get(API_ROUTES.order, ...requireRead(ctx), validate("params", idParamSchema), controller.get);
   return router;
 }

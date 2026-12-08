@@ -5,7 +5,7 @@ import type { UserProfileRow } from "./profiles.repository.ts";
 export function toPublicProfile(
   row: UserProfileRow,
   isArbitrator: boolean,
-  reviewSummary: ProfileDto["reviewSummary"],
+  reviewSummary: ProfileDto["reviewSummary"]
 ): ProfileDto {
   return {
     wallet: row.wallet,

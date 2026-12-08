@@ -21,13 +21,13 @@ export function disputesRoutes(ctx: AppContext): Router {
     ...write,
     id,
     validate("body", createDisputeSchema),
-    controller.createDraft,
+    controller.createDraft
   );
   router.get(
     API_ROUTES.disputes,
     ...requireRead(ctx),
     validate("query", disputeListQuerySchema),
-    controller.list,
+    controller.list
   );
   router.get(API_ROUTES.dispute, ...requireRead(ctx), id, controller.get);
   router.post(API_ROUTES.disputeEvidence, ...write, id, controller.addEvidence);
@@ -36,7 +36,7 @@ export function disputesRoutes(ctx: AppContext): Router {
     ...write,
     id,
     validate("body", resolutionSchema),
-    controller.prepareResolution,
+    controller.prepareResolution
   );
   return router;
 }

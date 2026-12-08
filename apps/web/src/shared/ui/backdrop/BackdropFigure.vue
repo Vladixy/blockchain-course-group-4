@@ -142,13 +142,13 @@ function scheduleLive(): void {
 
 watch(
   () => props.dim,
-  (dim) => motion?.setCalm(dim),
+  (dim) => motion?.setCalm(dim)
 );
 watch(
   () => props.forward,
   (forward, before) => {
     if (forward !== null) motion?.setForward(forward, before === null);
-  },
+  }
 );
 
 onMounted(() => {
@@ -168,11 +168,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div
-    class="backdrop"
-    :class="{ 'backdrop--dim': dim, 'backdrop--live': live }"
-    aria-hidden="true"
-  >
+  <div class="backdrop" :class="{ 'backdrop--dim': dim, 'backdrop--live': live }" aria-hidden="true">
     <img
       v-if="forward !== null"
       class="backdrop__still"
@@ -222,10 +218,7 @@ onBeforeUnmount(() => {
 /* shift like the camera, capped by free room */
 .backdrop__still--forward {
   --still-inset: 0px;
-  --still-shift: min(
-    var(--forward-shift),
-    max(0px, (100vw - var(--still-inset) - var(--figure-width)) / 2)
-  );
+  --still-shift: min(var(--forward-shift), max(0px, (100vw - var(--still-inset) - var(--figure-width)) / 2));
   transform: translateX(var(--still-shift));
   mask-image: linear-gradient(to right, transparent, #000 var(--still-shift));
 }

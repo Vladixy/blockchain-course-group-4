@@ -49,12 +49,12 @@ const arbitratorOptions = computed(() =>
   props.order.acceptedArbitrators.map((address) => ({
     value: address,
     label: `${arbitratorName(address)} (${address.slice(0, 6)}…${address.slice(-4)})`,
-  })),
+  }))
 );
 const priceWei = computed(() => (price.value === null ? null : BigInt(price.value)));
 const fee = computed(() => (priceWei.value === null ? null : feeOf(priceWei.value)));
 const net = computed(() =>
-  priceWei.value === null || fee.value === null ? null : priceWei.value - fee.value,
+  priceWei.value === null || fee.value === null ? null : priceWei.value - fee.value
 );
 const deposit = computed(() => (priceWei.value === null ? null : disputeDepositOf(priceWei.value)));
 const hasIdentity = computed(() => session.value?.user.hasLegalIdentity ?? false);
@@ -67,7 +67,7 @@ const valid = computed(
     inRange(delivery.value, DURATION_LIMITS.maxDeliverySeconds) &&
     inRange(review.value, DURATION_LIMITS.maxReviewSeconds) &&
     inRange(arbitration.value, DURATION_LIMITS.maxArbitrationSeconds) &&
-    inRange(fundingWindow.value, DURATION_LIMITS.maxFundingWindowSeconds),
+    inRange(fundingWindow.value, DURATION_LIMITS.maxFundingWindowSeconds)
 );
 const blockedReason = computed(() => {
   if (!props.enabled) return props.reason;
@@ -91,8 +91,8 @@ async function send(): Promise<void> {
         fundingExpiry: now + fundingWindow.value,
         arbitrator: arbitrator.value,
       },
-      key,
-    ),
+      key
+    )
   );
   if (result !== null) emit("changed");
 }

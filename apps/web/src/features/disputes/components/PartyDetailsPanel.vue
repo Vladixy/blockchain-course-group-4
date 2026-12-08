@@ -23,12 +23,12 @@ const parties = (record: AgreementRecordDto): { label: string; party: PartyRecor
     </NoticeBox>
     <template v-else>
       <p v-if="record.detailsReleased" class="muted intro" data-testid="details-released">
-        Self-declared and unverified. Released to both parties because a dispute was opened; the
-        arbitrator does not see them.
+        Self-declared and unverified. Released to both parties because a dispute was opened; the arbitrator
+        does not see them.
       </p>
       <p v-else class="muted intro">
-        The other party's details stay sealed until the dispute is opened on-chain. The arbitrator
-        never sees them.
+        The other party's details stay sealed until the dispute is opened on-chain. The arbitrator never sees
+        them.
       </p>
       <div class="parties">
         <section

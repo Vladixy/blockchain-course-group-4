@@ -36,25 +36,21 @@ const order = loader.data;
 const clock = useChainClock();
 
 const time = computed(() =>
-  order.value === null ? clock.value.time : effectiveTime(order.value, clock.value.time),
+  order.value === null ? clock.value.time : effectiveTime(order.value, clock.value.time)
 );
-const states = computed(() =>
-  order.value === null ? [] : liveActionStates(order.value, time.value),
-);
+const states = computed(() => (order.value === null ? [] : liveActionStates(order.value, time.value)));
 const actions = computed(() => actionMap(states.value));
 const primary = computed(() => primaryAction(states.value));
-const displayState = computed(() =>
-  order.value === null ? "" : liveDisplayState(order.value, time.value),
-);
+const displayState = computed(() => (order.value === null ? "" : liveDisplayState(order.value, time.value)));
 const chainState = computed(() => order.value?.chain?.state ?? null);
 const role = computed(() => order.value?.role ?? null);
 
 const agreementOpen = computed(() =>
-  ["OFFERED", "PARTIALLY_SIGNED", "READY_TO_FUND"].includes(displayState.value),
+  ["OFFERED", "PARTIALLY_SIGNED", "READY_TO_FUND"].includes(displayState.value)
 );
 const delivered = computed(() => (order.value?.chain?.contentHash ?? null) !== null);
 const needsDelivery = computed(
-  () => chainState.value !== null && (delivered.value || role.value === "SELLER"),
+  () => chainState.value !== null && (delivered.value || role.value === "SELLER")
 );
 
 const delivery = useLoader(() => ordersApi.delivery(id.value), false);
@@ -64,7 +60,7 @@ watch(order, (current) => {
   if (needsDelivery.value) void delivery.reload();
 });
 const fileMissing = computed(
-  () => delivery.data.value?.checks.some((check) => check.code === "FILE_MISSING") ?? false,
+  () => delivery.data.value?.checks.some((check) => check.code === "FILE_MISSING") ?? false
 );
 
 const showDispute = computed(() => {
@@ -73,9 +69,7 @@ const showDispute = computed(() => {
   return (current.role === "BUYER" && chainState.value === "SUBMITTED") || wasDisputed(current);
 });
 const timeoutPrimary = computed(() =>
-  primary.value === "CLAIM_NON_DELIVERY" || primary.value === "SETTLE_AFTER_REVIEW"
-    ? primary.value
-    : null,
+  primary.value === "CLAIM_NON_DELIVERY" || primary.value === "SETTLE_AFTER_REVIEW" ? primary.value : null
 );
 
 // mined block awaiting indexing
@@ -100,12 +94,7 @@ let timer: number | null = null;
 onMounted(() => {
   timer = window.setInterval(() => {
     const current = order.value;
-    if (
-      current === null ||
-      syncing.value !== null ||
-      document.hidden ||
-      isTerminal(current, time.value)
-    )
+    if (current === null || syncing.value !== null || document.hidden || isTerminal(current, time.value))
       return;
     void loader.reload();
   }, POLL_MS);
@@ -119,17 +108,13 @@ onBeforeUnmount(() => {
   <PageLayout :title="order ? titleOf(order) : 'Order'">
     <template v-if="order" #lead>
       <p class="parties">
-        Buyer {{ order.buyerName }} <HashValue :value="order.buyerWallet" /> · Seller
-        {{ order.sellerName }} <HashValue :value="order.sellerWallet" />
+        Buyer {{ order.buyerName }} <HashValue :value="order.buyerWallet" /> · Seller {{ order.sellerName }}
+        <HashValue :value="order.sellerWallet" />
       </p>
     </template>
 
     <LoadingCursor v-if="loader.loading.value && !order" label="Loading the order" />
-    <NoticeBox
-      v-else-if="loader.error.value && !order"
-      tone="danger"
-      title="The order could not be loaded"
-    >
+    <NoticeBox v-else-if="loader.error.value && !order" tone="danger" title="The order could not be loaded">
       <p>{{ loader.error.value }}</p>
     </NoticeBox>
 
@@ -147,8 +132,8 @@ onBeforeUnmount(() => {
       </NoticeBox>
       <NoticeBox v-if="!order.metadataAvailable" tone="warn" title="Off-chain record missing">
         <p>
-          This order exists on-chain, but its off-chain record is not available here. Private files
-          stay closed.
+          This order exists on-chain, but its off-chain record is not available here. Private files stay
+          closed.
         </p>
       </NoticeBox>
       <NoticeBox v-if="loader.error.value" tone="warn" title="Refresh failed"
@@ -185,9 +170,7 @@ onBeforeUnmount(() => {
           <p v-if="displayState === 'REJECTED'">
             {{ order.rejectReason || "No reason was given." }}
           </p>
-          <p v-else-if="order.invalidated">
-            The offer was cancelled on-chain. It can never be funded.
-          </p>
+          <p v-else-if="order.invalidated">The offer was cancelled on-chain. It can never be funded.</p>
           <p v-else-if="displayState === 'CANCELLED'">
             The buyer cancelled the request before an offer was made.
           </p>
@@ -225,18 +208,12 @@ onBeforeUnmount(() => {
             @mined="onMined"
           />
           <UiPanel v-else label="Delivery">
-            <p>
-              The price is held in escrow. The seller has until the delivery deadline to submit the
-              work.
-            </p>
+            <p>The price is held in escrow. The seller has until the delivery deadline to submit the work.</p>
           </UiPanel>
         </template>
 
         <template v-if="delivered">
-          <LoadingCursor
-            v-if="delivery.loading.value && !delivery.data.value"
-            label="Loading the delivery"
-          />
+          <LoadingCursor v-if="delivery.loading.value && !delivery.data.value" label="Loading the delivery" />
           <NoticeBox
             v-else-if="delivery.error.value && !delivery.data.value"
             tone="danger"
@@ -253,10 +230,7 @@ onBeforeUnmount(() => {
           />
           <DeliveryUploadPanel
             v-if="
-              order.role === 'SELLER' &&
-              chainState === 'SUBMITTED' &&
-              actions.UPLOAD_DELIVERY &&
-              fileMissing
+              order.role === 'SELLER' && chainState === 'SUBMITTED' && actions.UPLOAD_DELIVERY && fileMissing
             "
             :order="order"
             :delivery="delivery.data.value"
@@ -275,12 +249,7 @@ onBeforeUnmount(() => {
           @mined="onMined"
         />
         <DisputePanel v-if="showDispute" :order="order" @changed="onChanged" />
-        <TimeoutPanel
-          :order="order"
-          :actions="actions"
-          :primary="timeoutPrimary"
-          @mined="onMined"
-        />
+        <TimeoutPanel :order="order" :actions="actions" :primary="timeoutPrimary" @mined="onMined" />
         <ReviewPanel
           v-if="chainState === 'SETTLED' && order.role !== 'ARBITRATOR'"
           :order="order"

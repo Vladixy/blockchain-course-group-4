@@ -4,9 +4,7 @@ import { fileURLToPath } from "node:url";
 import { Document, NodeIO } from "@gltf-transform/core";
 import type { mat4 } from "@gltf-transform/core";
 
-const SOURCE = fileURLToPath(
-  new URL("../../../source_materials/ethereum_3d_logo.glb", import.meta.url),
-);
+const SOURCE = fileURLToPath(new URL("../../../source_materials/ethereum_3d_logo.glb", import.meta.url));
 const TARGET = fileURLToPath(new URL("../src/assets/models/ethereum.glb", import.meta.url));
 const TARGET_HEIGHT = 2;
 const COPYRIGHT =
@@ -37,8 +35,7 @@ async function readSource(io: NodeIO): Promise<SourceMesh> {
   const position = primitive?.getAttribute("POSITION")?.getArray();
   const normal = primitive?.getAttribute("NORMAL")?.getArray();
   const index = primitive?.getIndices()?.getArray();
-  if (!node || !position || !normal || !index)
-    throw new Error("Source has no indexed mesh with normals.");
+  if (!node || !position || !normal || !index) throw new Error("Source has no indexed mesh with normals.");
 
   const world = node.getWorldMatrix();
   return {
@@ -58,7 +55,7 @@ function transform(values: Float32Array, m: mat4, isNormal: boolean): Float32Arr
     const y = values[i + 1] ?? 0;
     const z = values[i + 2] ?? 0;
     const r = [0, 1, 2].map(
-      (row) => (linear[row] ?? 0) * x + (linear[row + 3] ?? 0) * y + (linear[row + 6] ?? 0) * z,
+      (row) => (linear[row] ?? 0) * x + (linear[row + 3] ?? 0) * y + (linear[row + 6] ?? 0) * z
     );
     const t = isNormal ? [0, 0, 0] : [m[12], m[13], m[14]];
     const length = isNormal ? Math.hypot(r[0] ?? 0, r[1] ?? 0, r[2] ?? 0) || 1 : 1;
@@ -160,7 +157,7 @@ async function main(): Promise<void> {
   const buffer = doc.createBuffer();
   const accessor = (
     type: "VEC2" | "VEC3" | "SCALAR",
-    array: Float32Array<ArrayBuffer> | Uint16Array<ArrayBuffer>,
+    array: Float32Array<ArrayBuffer> | Uint16Array<ArrayBuffer>
   ) => doc.createAccessor().setType(type).setArray(array).setBuffer(buffer);
   const primitive = doc
     .createPrimitive()
@@ -168,16 +165,14 @@ async function main(): Promise<void> {
     .setAttribute("NORMAL", accessor("VEC3", new Float32Array(mesh.normals)))
     .setAttribute("TEXCOORD_0", accessor("VEC2", new Float32Array(mesh.uvs)))
     .setIndices(accessor("SCALAR", new Uint16Array(mesh.indices)));
-  const node = doc
-    .createNode("ethereum")
-    .setMesh(doc.createMesh("ethereum").addPrimitive(primitive));
+  const node = doc.createNode("ethereum").setMesh(doc.createMesh("ethereum").addPrimitive(primitive));
   doc.getRoot().setDefaultScene(doc.createScene("backdrop").addChild(node));
 
   const glb = await io.writeBinary(doc);
   await mkdir(dirname(TARGET), { recursive: true });
   await writeFile(TARGET, glb);
   console.log(
-    `Wrote ${TARGET}: ${mesh.positions.length / 3} vertices, ${mesh.indices.length / 3} triangles, ${glb.byteLength} bytes.`,
+    `Wrote ${TARGET}: ${mesh.positions.length / 3} vertices, ${mesh.indices.length / 3} triangles, ${glb.byteLength} bytes.`
   );
 }
 

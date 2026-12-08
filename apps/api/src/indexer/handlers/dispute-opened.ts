@@ -14,7 +14,7 @@ export const disputeOpened: EventHandler = async (ctx, tx, event) => {
       reasonHash,
       depositWei: text(event, "depositWei"),
       arbitrationDeadline,
-    },
+    }
   );
   if (order === null) return;
   await projections.activateDispute(tx, ctx.manifest.deploymentId, {

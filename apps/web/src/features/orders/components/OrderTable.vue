@@ -43,9 +43,7 @@ const columns = (counterparty: string): Column[] => [
     <template #cell-state="{ row }"><StateTag :state="row.displayState" /></template>
     <template #cell-next="{ row }">
       <span v-if="row.step" class="step" data-testid="order-next-step">{{ row.step }}</span>
-      <span v-else-if="row.waiting" class="waiting" data-testid="order-waiting-on">{{
-        row.waiting
-      }}</span>
+      <span v-else-if="row.waiting" class="waiting" data-testid="order-waiting-on">{{ row.waiting }}</span>
       <span v-if="row.deadline" class="deadline">
         <DeadlineCountdown
           v-if="row.deadline.chainTime"

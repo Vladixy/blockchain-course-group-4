@@ -30,7 +30,7 @@ export async function runUploadChecks(
   scanner: FileScanner,
   tempPath: string,
   originalName: string,
-  sizeBytes: number,
+  sizeBytes: number
 ): Promise<UploadCheckOutcome> {
   const checks: CheckResultDto[] = [];
   const detected = await detectType(tempPath);
@@ -45,7 +45,7 @@ export async function runUploadChecks(
     throw errors.unprocessable(
       "The file was removed by this computer's malware protection during the check, so it could not be stored. " +
         "If you believe this is a mistake, try again with a different export of the file.",
-      "UPLOAD_REJECTED",
+      "UPLOAD_REJECTED"
     );
   }
   if (verdict === "infected") checks.push(check("MALWARE"));

@@ -15,10 +15,10 @@ const template = computed(() => templateForMode(summary.value.licenceMode));
 const ownDetails = computed(() => ownDetailsOf(props.payload));
 const isBuyer = computed(() => props.order.role === "BUYER");
 const ownHash = computed(() =>
-  isBuyer.value ? props.payload.buyerDetailsHash : props.payload.sellerDetailsHash,
+  isBuyer.value ? props.payload.buyerDetailsHash : props.payload.sellerDetailsHash
 );
 const otherHash = computed(() =>
-  isBuyer.value ? props.payload.sellerDetailsHash : props.payload.buyerDetailsHash,
+  isBuyer.value ? props.payload.sellerDetailsHash : props.payload.buyerDetailsHash
 );
 const signed = computed(() => ({
   buyer: props.payload.signatures.buyer !== null,
@@ -71,9 +71,7 @@ const signed = computed(() => ({
       </dd>
 
       <dt>Offer made</dt>
-      <dd>
-        {{ formatTime(Number(terms.offerCreatedAt)) }} <span class="muted">(chain time)</span>
-      </dd>
+      <dd>{{ formatTime(Number(terms.offerCreatedAt)) }} <span class="muted">(chain time)</span></dd>
       <dt>Funding expires</dt>
       <dd data-testid="summary-funding-expiry">
         <DeadlineCountdown :deadline="Number(terms.fundingExpiry)" />

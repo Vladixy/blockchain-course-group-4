@@ -28,9 +28,7 @@ export const disputesApi = {
   delivery: (orderId: string) => orNull(api.get<DeliveryDto>("orderDelivery", { id: orderId })),
   // other party's legal details once disputed
   agreementRecord: (orderId: string) =>
-    orNull(
-      api.getAs<AgreementRecordDto>("orderAgreementRecord", { id: orderId }, "application/json"),
-    ),
+    orNull(api.getAs<AgreementRecordDto>("orderAgreementRecord", { id: orderId }, "application/json")),
   createDraft: (orderId: string, reason: string, key: string) =>
     api.post<DisputeDraftDto>("orderDisputes", { id: orderId }, { reason }, key),
   addEvidence: (id: string, text: string, file: File | null, key: string) => {

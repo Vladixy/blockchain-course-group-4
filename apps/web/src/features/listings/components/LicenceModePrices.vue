@@ -5,10 +5,7 @@ import { EthAmount, KeyValueList } from "@/shared/ui";
 import { offeredModes } from "../model/listing-modes";
 
 const props = defineProps<{
-  listing: Pick<
-    ListingDto,
-    "offersExclusive" | "offersResale" | "exclusivePriceWei" | "resalePriceWei"
-  >;
+  listing: Pick<ListingDto, "offersExclusive" | "offersResale" | "exclusivePriceWei" | "resalePriceWei">;
 }>();
 const modes = computed(() => offeredModes(props.listing));
 </script>

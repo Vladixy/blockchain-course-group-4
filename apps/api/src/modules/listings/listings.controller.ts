@@ -21,15 +21,13 @@ export function listingsController(ctx: AppContext) {
     create: handler(async (req, res) => {
       const input = validated<CreateListingRequest>(res, "body");
       const result = await idempotent(ctx, req, res, 201, (tx) =>
-        service.createListing(ctx, tx, authOf(res), input),
+        service.createListing(ctx, tx, authOf(res), input)
       );
       res.status(result.status).json(result.body);
     }),
     patch: handler(async (req, res) => {
       const input = validated<PatchListingRequest>(res, "body");
-      res.json(
-        await service.updateListing(ctx, authOf(res), idOf(res), ifMatchVersion(req), input),
-      );
+      res.json(await service.updateListing(ctx, authOf(res), idOf(res), ifMatchVersion(req), input));
     }),
     remove: handler(async (_req, res) => {
       await service.deleteListing(ctx, authOf(res), idOf(res));

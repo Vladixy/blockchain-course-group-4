@@ -27,9 +27,7 @@ import { readCredit, withdrawCall } from "../chain/withdraw-chain";
 
 const balance = useLoader(() => balanceApi.get());
 // contract is authoritative, API totals only explain
-const live = useLoader(async () =>
-  currentWallet.value === null ? null : readCredit(currentWallet.value),
-);
+const live = useLoader(async () => (currentWallet.value === null ? null : readCredit(currentWallet.value)));
 const tx = useTransaction();
 const waiting = ref(false);
 const withdrawn = ref<bigint | null>(null);
@@ -51,7 +49,7 @@ const withdrawReason = computed(() => {
 });
 
 const withdrawLabel = computed(() =>
-  credit.value !== null && credit.value > 0n ? `Withdraw ${formatEth(credit.value)}` : "Withdraw",
+  credit.value !== null && credit.value > 0n ? `Withdraw ${formatEth(credit.value)}` : "Withdraw"
 );
 
 async function withdraw(): Promise<void> {
@@ -125,9 +123,7 @@ const OUTCOME_TEXT = { mined: "Mined", reverted: "Reverted: it did not happen" }
             <dt>Recipient</dt>
             <dd><HashValue v-if="currentWallet" :value="currentWallet" /> (your wallet)</dd>
             <dt>What happens</dt>
-            <dd>
-              The whole credit moves to your wallet in one transaction. You pay the network gas.
-            </dd>
+            <dd>The whole credit moves to your wallet in one transaction. You pay the network gas.</dd>
           </KeyValueList>
           <ActionRow class="actions">
             <AppButton
@@ -143,12 +139,7 @@ const OUTCOME_TEXT = { mined: "Mined", reverted: "Reverted: it did not happen" }
         </template>
         <TransactionProgress class="progress-gap" :state="tx.state.value" />
         <p v-if="waiting" class="muted">Waiting for the server to record the withdrawal…</p>
-        <NoticeBox
-          v-if="withdrawn !== null"
-          tone="ok"
-          title="Withdrawn"
-          data-testid="withdraw-confirmed"
-        >
+        <NoticeBox v-if="withdrawn !== null" tone="ok" title="Withdrawn" data-testid="withdraw-confirmed">
           <p>{{ formatEth(withdrawn) }} is now in your wallet.</p>
         </NoticeBox>
         <NoticeBox v-if="notice" tone="warn" title="Note"
@@ -165,8 +156,8 @@ const OUTCOME_TEXT = { mined: "Mined", reverted: "Reverted: it did not happen" }
               {{ fee }}.
             </li>
             <li>
-              As a buyer: a refund after non-delivery, an arbitrator's decision, or an arbitration
-              timeout, and your dispute deposit back on a timeout.
+              As a buyer: a refund after non-delivery, an arbitrator's decision, or an arbitration timeout,
+              and your dispute deposit back on a timeout.
             </li>
             <li v-if="session?.user.isArbitrator">
               As an arbitrator: the whole dispute deposit of every case you decide in time.
@@ -183,10 +174,7 @@ const OUTCOME_TEXT = { mined: "Mined", reverted: "Reverted: it did not happen" }
           </dd>
           <dt>Withdrawn so far</dt>
           <dd>
-            <EthAmount
-              :wei="balance.data.value.withdrawnTotalWei"
-              data-testid="balance-withdrawn"
-            />
+            <EthAmount :wei="balance.data.value.withdrawnTotalWei" data-testid="balance-withdrawn" />
           </dd>
         </KeyValueList>
       </UiPanel>
@@ -197,11 +185,7 @@ const OUTCOME_TEXT = { mined: "Mined", reverted: "Reverted: it did not happen" }
         data-testid="pending-transactions"
       >
         <template #actions>
-          <AppButton
-            kind="text"
-            :busy="checkingPending"
-            data-testid="recheck-pending"
-            @click="recheckPending"
+          <AppButton kind="text" :busy="checkingPending" data-testid="recheck-pending" @click="recheckPending"
             >Check again</AppButton
           >
         </template>
@@ -216,14 +200,9 @@ const OUTCOME_TEXT = { mined: "Mined", reverted: "Reverted: it did not happen" }
         >
           <template #cell-label="{ row }">{{ row.label }}</template>
           <template #cell-hash="{ row }"><HashValue :value="row.hash" /></template>
-          <template #cell-sent="{ row }">{{
-            formatTime(new Date(row.sentAt).toISOString())
-          }}</template>
+          <template #cell-sent="{ row }">{{ formatTime(new Date(row.sentAt).toISOString()) }}</template>
           <template #cell-outcome="{ row }">
-            <span
-              :data-testid="`pending-outcome-${row.hash}`"
-              :data-outcome="row.outcome ?? 'pending'"
-            >
+            <span :data-testid="`pending-outcome-${row.hash}`" :data-outcome="row.outcome ?? 'pending'">
               {{ row.outcome ? OUTCOME_TEXT[row.outcome] : "No receipt yet" }}
             </span>
           </template>

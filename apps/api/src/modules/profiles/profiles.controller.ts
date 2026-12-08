@@ -7,26 +7,20 @@ import * as service from "./profiles.service.ts";
 export function profilesController(ctx: AppContext) {
   return {
     getProfile: handler(async (_req, res) => {
-      res.json(
-        await service.getPublicProfile(ctx, validated<{ address: string }>(res, "params").address),
-      );
+      res.json(await service.getPublicProfile(ctx, validated<{ address: string }>(res, "params").address));
     }),
     listReviews: handler(async (_req, res) => {
       const { address } = validated<{ address: string }>(res, "params");
       res.json(await listSellerReviews(ctx, address, validated(res, "query")));
     }),
     patchProfile: handler(async (_req, res) => {
-      res.json(
-        await service.updateProfile(ctx, authOf(res), validated<PatchProfileRequest>(res, "body")),
-      );
+      res.json(await service.updateProfile(ctx, authOf(res), validated<PatchProfileRequest>(res, "body")));
     }),
     getLegalIdentity: handler(async (_req, res) => {
       res.json(await service.getOwnLegalIdentity(ctx, authOf(res)));
     }),
     putLegalIdentity: handler(async (_req, res) => {
-      res.json(
-        await service.setOwnLegalIdentity(ctx, authOf(res), validated<LegalIdentity>(res, "body")),
-      );
+      res.json(await service.setOwnLegalIdentity(ctx, authOf(res), validated<LegalIdentity>(res, "body")));
     }),
   };
 }

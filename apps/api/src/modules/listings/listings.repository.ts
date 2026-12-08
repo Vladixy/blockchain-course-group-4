@@ -38,7 +38,7 @@ export async function insertListing(
   deploymentId: string,
   id: string,
   creator: string,
-  f: ListingFields,
+  f: ListingFields
 ) {
   await db.query(
     `INSERT INTO commission_listings
@@ -56,7 +56,7 @@ export async function insertListing(
       f.offersExclusive ? f.exclusivePriceWei : null,
       f.offersResale ? f.resalePriceWei : null,
       f.status,
-    ],
+    ]
   );
 }
 
@@ -64,7 +64,7 @@ export function findListing(db: Db, deploymentId: string, id: string): Promise<L
   return one<ListingRow>(
     db,
     `SELECT * FROM commission_listings l WHERE l.deployment_id = $1 AND l.id = $2 AND ${LIVE}`,
-    [deploymentId, id],
+    [deploymentId, id]
   );
 }
 
@@ -73,7 +73,7 @@ export async function updateListing(
   db: Db,
   id: string,
   expectedVersion: number,
-  f: ListingFields,
+  f: ListingFields
 ): Promise<boolean> {
   const result = await db.query(
     `UPDATE commission_listings l
@@ -91,7 +91,7 @@ export async function updateListing(
       f.offersExclusive ? f.exclusivePriceWei : null,
       f.offersResale ? f.resalePriceWei : null,
       f.status,
-    ],
+    ]
   );
   return result.rowCount === 1;
 }
@@ -107,7 +107,7 @@ export function searchPublic(
   deploymentId: string,
   filter: ListingFilter,
   cursor: Cursor | null,
-  limit: number,
+  limit: number
 ) {
   const conditions = ["l.deployment_id = $1", "l.status = 'ACTIVE'", "NOT l.hidden", LIVE];
   const values: unknown[] = [deploymentId];
@@ -123,16 +123,14 @@ export function searchPublic(
   if (filter.mode === "RESALE_PERMITTED") conditions.push("l.offers_resale");
   if (cursor !== null) {
     values.push(cursor.createdAt, cursor.id);
-    conditions.push(
-      `(l.created_at, l.id) < ($${values.length - 1}::timestamptz, $${values.length}::uuid)`,
-    );
+    conditions.push(`(l.created_at, l.id) < ($${values.length - 1}::timestamptz, $${values.length}::uuid)`);
   }
   values.push(limit + 1);
   return many<ListingRow>(
     db,
     `SELECT * FROM commission_listings l WHERE ${conditions.join(" AND ")}
      ORDER BY l.created_at DESC, l.id DESC LIMIT $${values.length}`,
-    values,
+    values
   );
 }
 
@@ -141,19 +139,14 @@ export function listOwn(db: Db, deploymentId: string, creator: string): Promise<
     db,
     `SELECT * FROM commission_listings l WHERE l.deployment_id = $1 AND l.creator_wallet = $2 AND ${LIVE}
      ORDER BY l.created_at DESC`,
-    [deploymentId, creator],
+    [deploymentId, creator]
   );
 }
 
-export async function setHidden(
-  db: Db,
-  deploymentId: string,
-  id: string,
-  hidden: boolean,
-): Promise<boolean> {
+export async function setHidden(db: Db, deploymentId: string, id: string, hidden: boolean): Promise<boolean> {
   const result = await db.query(
     `UPDATE commission_listings l SET hidden = $3 WHERE l.deployment_id = $1 AND l.id = $2 AND ${LIVE}`,
-    [deploymentId, id, hidden],
+    [deploymentId, id, hidden]
   );
   return result.rowCount === 1;
 }

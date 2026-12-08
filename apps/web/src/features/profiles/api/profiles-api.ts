@@ -23,8 +23,6 @@ export const profilesApi = {
   legalIdentity: () => api.get<LegalIdentityDto>("myLegalIdentity"),
   setLegalIdentity: (body: LegalIdentity) => api.put<LegalIdentityDto>("myLegalIdentity", {}, body),
   // public, active only
-  listingsOf: (creator: string) =>
-    api.get<Page<ListingDto>>("listings", {}, { creator, limit: 50 }),
-  productsOf: (creator: string) =>
-    api.get<Page<ProductDto>>("products", {}, { creator, limit: 50 }),
+  listingsOf: (creator: string) => api.get<Page<ListingDto>>("listings", {}, { creator, limit: 50 }),
+  productsOf: (creator: string) => api.get<Page<ProductDto>>("products", {}, { creator, limit: 50 }),
 };

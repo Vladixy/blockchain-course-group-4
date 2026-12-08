@@ -47,18 +47,11 @@ import { toProductDto } from "./products.serializer.ts";
 
 const FILE_MISSING: CheckResultDto = { code: "FILE_MISSING", message: CHECK_MESSAGES.FILE_MISSING };
 
-async function ownProduct(
-  ctx: AppContext,
-  db: Db,
-  auth: AuthContext,
-  id: string,
-): Promise<ProductRow> {
+async function ownProduct(ctx: AppContext, db: Db, auth: AuthContext, id: string): Promise<ProductRow> {
   const row = await repo.findProduct(db, ctx.manifest.deploymentId, id);
   // drafts are private: 404
-  if (row === null || (row.creator_wallet !== auth.wallet && row.status === "DRAFT"))
-    throw errors.notFound();
-  if (row.creator_wallet !== auth.wallet)
-    throw errors.forbidden("Only the creator can change this product");
+  if (row === null || (row.creator_wallet !== auth.wallet && row.status === "DRAFT")) throw errors.notFound();
+  if (row.creator_wallet !== auth.wallet) throw errors.forbidden("Only the creator can change this product");
   return row;
 }
 
@@ -66,7 +59,7 @@ function requireDraft(row: ProductRow): void {
   if (row.status !== "DRAFT") {
     throw errors.conflict(
       "Published content is immutable; change the price or availability on-chain",
-      "STATE_CONFLICT",
+      "STATE_CONFLICT"
     );
   }
 }
@@ -74,16 +67,14 @@ function requireDraft(row: ProductRow): void {
 // for a nicer error; contract enforces it
 async function eligibleSourceOrder(ctx: AppContext, db: Db, auth: AuthContext, orderId: string) {
   const order = await findOrderById(ctx, db, orderId);
-  if (order === null || order.seller_wallet !== auth.wallet)
-    throw errors.notFound("No such order of yours");
+  if (order === null || order.seller_wallet !== auth.wallet) throw errors.notFound("No such order of yours");
   if (order.licence_mode !== "RESALE_PERMITTED") {
     throw errors.unprocessable("An exclusive commission cannot be listed for resale");
   }
   if (order.chain_state !== "SETTLED" || !order.licence_granted) {
     throw errors.unprocessable("Resale needs an order that settled with a licence granted");
   }
-  if (order.product_published)
-    throw errors.conflict("This order was already published as a product");
+  if (order.product_published) throw errors.conflict("This order was already published as a product");
   return order;
 }
 
@@ -91,7 +82,7 @@ export async function createProduct(
   ctx: AppContext,
   tx: Db,
   auth: AuthContext,
-  input: CreateProductRequest,
+  input: CreateProductRequest
 ): Promise<{ id: string }> {
   ctx.sync.assertServing();
   if (isReservedWallet(ctx, auth.wallet)) {
@@ -108,7 +99,7 @@ export async function createProduct(
     const delivery = await confirmedDeliveryOf(tx, order.id);
     if (delivery === null) {
       throw errors.conflict(
-        "The delivered file of this order is not stored here, so it cannot be offered for resale",
+        "The delivered file of this order is not stored here, so it cannot be offered for resale"
       );
     }
     // reuses the delivery's files
@@ -139,7 +130,7 @@ export async function patchProduct(
   auth: AuthContext,
   id: string,
   expectedVersion: number,
-  input: PatchProductRequest,
+  input: PatchProductRequest
 ) {
   const row = await ownProduct(ctx, ctx.db, auth, id);
   requireDraft(row);
@@ -149,7 +140,7 @@ export async function patchProduct(
       "VERSION_CONFLICT",
       {
         currentVersion: row.version,
-      },
+      }
     );
   }
   return getProduct(ctx, auth, id);
@@ -158,7 +149,7 @@ export async function patchProduct(
 export async function requireArtifactUploadAllowed(
   ctx: AppContext,
   auth: AuthContext,
-  id: string,
+  id: string
 ): Promise<ProductRow> {
   const row = await ownProduct(ctx, ctx.db, auth, id);
   requireDraft(row);
@@ -173,7 +164,7 @@ export async function recordArtifacts(
   tx: Db,
   auth: AuthContext,
   product: ProductRow,
-  upload: PreparedUpload,
+  upload: PreparedUpload
 ): Promise<ProductArtifactsDto> {
   const final = upload.final;
   if (final === null) throw errors.badRequest("The upload has no final file");
@@ -198,13 +189,12 @@ export async function finalizeProduct(
   ctx: AppContext,
   tx: Db,
   auth: AuthContext,
-  id: string,
+  id: string
 ): Promise<FinalizeProductDto> {
   ctx.sync.assertServing();
   const row = await ownProduct(ctx, tx, auth, id);
   requireDraft(row);
-  if (row.final_file_id === null)
-    throw errors.conflict("Upload the product file before finalizing");
+  if (row.final_file_id === null) throw errors.conflict("Upload the product file before finalizing");
   const files = await fileRows(ctx, tx, [row.final_file_id, row.preview_file_id]);
   const final = files.get(row.final_file_id);
   const preview = row.preview_file_id === null ? undefined : files.get(row.preview_file_id);
@@ -220,8 +210,7 @@ export async function finalizeProduct(
   if (row.source_type === "COMMISSION" && row.source_order_id !== null) {
     const order = await eligibleSourceOrder(ctx, tx, auth, row.source_order_id);
     const delivery = await confirmedDeliveryOf(tx, order.id);
-    const manifest =
-      delivery === null ? null : await findArtifactManifest(tx, delivery.manifest_id);
+    const manifest = delivery === null ? null : await findArtifactManifest(tx, delivery.manifest_id);
     if (
       delivery === null ||
       manifest === null ||
@@ -247,8 +236,7 @@ export async function finalizeProduct(
         sha256: final.plaintext_sha256,
         ciphertextSha256: final.ciphertext_sha256,
       },
-      preview:
-        preview === undefined ? null : { fileId: preview.id, sha256: preview.plaintext_sha256 },
+      preview: preview === undefined ? null : { fileId: preview.id, sha256: preview.plaintext_sha256 },
     });
     manifestHash = manifest.hash;
     manifestCanonical = manifest.canonical;
@@ -311,26 +299,24 @@ export async function finalizeProduct(
 async function toDtos(
   ctx: AppContext,
   rows: ProductRow[],
-  viewer: string | null,
+  viewer: string | null
 ): Promise<Map<string, ProductDto>> {
   const nameOf = await displayNames(
     ctx,
-    rows.map((row) => row.creator_wallet),
+    rows.map((row) => row.creator_wallet)
   );
   const files = await fileRows(
     ctx,
     ctx.db,
-    rows.map((row) => row.final_file_id),
+    rows.map((row) => row.final_file_id)
   );
   const result = new Map<string, ProductDto>();
   for (const row of rows) {
     const final = row.final_file_id === null ? undefined : files.get(row.final_file_id);
     const fileAvailable = final !== undefined && bytesPresent(ctx, final);
     const owned =
-      viewer !== null &&
-      (await repo.hasLicence(ctx.db, ctx.manifest.deploymentId, row.product_key, viewer));
-    const checks =
-      row.status === "PUBLISHED" && !fileAvailable ? [FILE_MISSING] : (final?.checks ?? []);
+      viewer !== null && (await repo.hasLicence(ctx.db, ctx.manifest.deploymentId, row.product_key, viewer));
+    const checks = row.status === "PUBLISHED" && !fileAvailable ? [FILE_MISSING] : (final?.checks ?? []);
     result.set(
       row.id,
       toProductDto({
@@ -342,17 +328,13 @@ async function toDtos(
         fileAvailable,
         checks,
         indexedBlock: ctx.sync.indexedBlock,
-      }),
+      })
     );
   }
   return result;
 }
 
-export async function getProduct(
-  ctx: AppContext,
-  auth: AuthContext | null,
-  id: string,
-): Promise<ProductDto> {
+export async function getProduct(ctx: AppContext, auth: AuthContext | null, id: string): Promise<ProductDto> {
   const row = await repo.findProduct(ctx.db, ctx.manifest.deploymentId, id);
   if (row === null) throw errors.notFound();
   const viewer = auth?.wallet ?? null;
@@ -367,14 +349,14 @@ export async function getProduct(
 export async function searchProducts(
   ctx: AppContext,
   auth: AuthContext | null,
-  query: ProductSearch,
+  query: ProductSearch
 ): Promise<Page<ProductDto>> {
   const rows = await repo.searchPublic(
     ctx.db,
     ctx.manifest.deploymentId,
     query,
     decodeCursor(query.cursor),
-    query.limit,
+    query.limit
   );
   const dtos = await toDtos(ctx, rows, auth?.wallet ?? null);
   const page = toPage(rows, query.limit, ctx.sync.indexedBlock, (row) => dtos.get(row.id) ?? null);
@@ -395,13 +377,13 @@ export async function deleteDraft(
   ctx: AppContext,
   tx: Db,
   auth: AuthContext,
-  id: string,
+  id: string
 ): Promise<DeleteOutcome> {
   const row = await ownProduct(ctx, tx, auth, id);
   if (row.status !== "DRAFT") {
     throw errors.conflict(
       "A published product cannot be deleted; deactivate it on-chain instead",
-      "NOT_DELETABLE",
+      "NOT_DELETABLE"
     );
   }
   // commission files belong to the delivery
@@ -416,7 +398,7 @@ export async function setProductHidden(
   ctx: AppContext,
   db: Db,
   id: string,
-  hidden: boolean,
+  hidden: boolean
 ): Promise<string> {
   const row = await repo.findProduct(db, ctx.manifest.deploymentId, id);
   if (row === null) throw errors.notFound("No such product");
@@ -426,7 +408,7 @@ export async function setProductHidden(
 
 export async function productTitles(
   ctx: AppContext,
-  ids: string[],
+  ids: string[]
 ): Promise<Map<string, { title: string; hidden: boolean }>> {
   const result = new Map<string, { title: string; hidden: boolean }>();
   for (const id of new Set(ids)) {
@@ -441,10 +423,6 @@ export async function reportableProduct(ctx: AppContext, id: string): Promise<bo
   return row !== null && row.status === "PUBLISHED" && !row.hidden;
 }
 
-export function findProductByKey(
-  ctx: AppContext,
-  db: Db,
-  productKey: string,
-): Promise<ProductRow | null> {
+export function findProductByKey(ctx: AppContext, db: Db, productKey: string): Promise<ProductRow | null> {
   return repo.findProductByKey(db, ctx.manifest.deploymentId, productKey);
 }

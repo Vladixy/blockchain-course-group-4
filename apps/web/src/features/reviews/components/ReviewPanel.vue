@@ -40,9 +40,7 @@ const loadError = ref("");
 const settled = computed(() => props.order.chain?.state === "SETTLED");
 const canReview = computed(
   () =>
-    props.order.role === "BUYER" &&
-    props.order.allowedActions.includes("REVIEW") &&
-    !props.order.hasReview,
+    props.order.role === "BUYER" && props.order.allowedActions.includes("REVIEW") && !props.order.hasReview
 );
 
 // reviews lack order id, match buyer and outcome
@@ -55,8 +53,7 @@ async function loadReviews(): Promise<void> {
     const outcome = props.order.chain?.outcome ?? null;
     reviews.value = page.items.filter(
       (review) =>
-        review.buyerWallet === props.order.buyerWallet &&
-        (outcome === null || review.outcome === outcome),
+        review.buyerWallet === props.order.buyerWallet && (outcome === null || review.outcome === outcome)
     );
   } catch (caught) {
     loadError.value = errorMessage(caught);
@@ -67,7 +64,7 @@ async function loadReviews(): Promise<void> {
 watch(
   () => [props.order.id, props.order.hasReview, settled.value],
   () => void loadReviews(),
-  { immediate: true },
+  { immediate: true }
 );
 
 async function send(): Promise<void> {
@@ -138,9 +135,7 @@ async function send(): Promise<void> {
       v-else
       :reviews="reviews"
       :empty-text="
-        order.role === 'BUYER'
-          ? 'You have not reviewed this order'
-          : 'The buyer has not reviewed this order'
+        order.role === 'BUYER' ? 'You have not reviewed this order' : 'The buyer has not reviewed this order'
       "
     />
   </UiPanel>

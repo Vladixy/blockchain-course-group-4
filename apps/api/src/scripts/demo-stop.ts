@@ -10,11 +10,11 @@ runScript(async () => {
   step(
     stopPostgres(config)
       ? "stopped PostgreSQL. Its data is kept."
-      : "PostgreSQL of this project was not running",
+      : "PostgreSQL of this project was not running"
   );
   if (await stopNode(config)) {
     step(
-      "stopped the Hardhat node. Its chain lived in memory and is gone: run `pnpm demo:reset` before the next session.",
+      "stopped the Hardhat node. Its chain lived in memory and is gone: run `pnpm demo:reset` before the next session."
     );
   } else {
     step("no Hardhat node of this project was running");

@@ -14,9 +14,7 @@ function esc(value: unknown): string {
 
 const eth = (wei: string) => `${formatEther(wei)} ETH (${wei} wei)`;
 const time = (seconds: number | null) =>
-  seconds === null
-    ? "-"
-    : `${new Date(seconds * 1000).toISOString().replace(".000Z", "Z")} (${seconds})`;
+  seconds === null ? "-" : `${new Date(seconds * 1000).toISOString().replace(".000Z", "Z")} (${seconds})`;
 const duration = (seconds: number) => {
   const days = Math.floor(seconds / 86_400);
   const hours = Math.floor((seconds % 86_400) / 3600);
@@ -111,10 +109,7 @@ export function renderRecord(r: AgreementRecordDto): string {
     `<h2>Licence</h2>`,
     rows([
       ["Mode", esc(LICENCE_MODE_LABELS[r.licence.mode])],
-      [
-        "Template",
-        `version ${esc(r.licence.templateVersion)}, hash ${code(r.licence.templateHash)}`,
-      ],
+      ["Template", `version ${esc(r.licence.templateVersion)}, hash ${code(r.licence.templateHash)}`],
     ]),
     `<pre>${esc(r.licence.templateText)}</pre>`,
     `<h2>Signed typed data (EIP-712)</h2>`,
@@ -150,7 +145,7 @@ export function renderRecord(r: AgreementRecordDto): string {
       : `<table><tr><th>Event</th><td><b>Transaction hash · block · block time</b></td></tr>${r.transactions
           .map(
             (t) =>
-              `<tr><th>${esc(t.event)}</th><td>${code(t.txHash)} · block ${t.blockNumber} · ${esc(time(t.blockTime))}</td></tr>`,
+              `<tr><th>${esc(t.event)}</th><td>${code(t.txHash)} · block ${t.blockNumber} · ${esc(time(t.blockTime))}</td></tr>`
           )
           .join("")}</table>`,
     `<h2>How to check this record</h2>`,

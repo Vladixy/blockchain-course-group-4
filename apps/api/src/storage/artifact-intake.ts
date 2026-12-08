@@ -40,7 +40,7 @@ async function storePrivate(
   received: ReceivedFile,
   purpose: FilePurpose,
   mime: string,
-  checks: CheckResultDto[],
+  checks: CheckResultDto[]
 ): Promise<PreparedFile> {
   const stored = await ctx.storage.storeEncrypted(received.path);
   return {
@@ -105,13 +105,12 @@ export async function intakeArtifacts(ctx: AppContext, req: Request): Promise<Pr
   try {
     const finalPart = upload.files["final"];
     if (finalPart === undefined) throw errors.badRequest("The upload has no final file");
-    if (finalPart.sizeBytes === 0)
-      throw errors.unprocessable("The final file is empty", "UPLOAD_REJECTED");
+    if (finalPart.sizeBytes === 0) throw errors.unprocessable("The final file is empty", "UPLOAD_REJECTED");
     const outcome = await runUploadChecks(
       ctx.storage.scanner,
       finalPart.path,
       finalPart.originalName,
-      finalPart.sizeBytes,
+      finalPart.sizeBytes
     );
     const previewPart = upload.files["preview"];
     if (previewPart === undefined) outcome.checks.push(check("NO_PREVIEW"));
@@ -121,7 +120,7 @@ export async function intakeArtifacts(ctx: AppContext, req: Request): Promise<Pr
       finalPart,
       "FINAL",
       outcome.detected?.mime ?? OCTET_STREAM,
-      outcome.checks,
+      outcome.checks
     );
     return { fields: upload.fields, final, preview, discard };
   } catch (error) {

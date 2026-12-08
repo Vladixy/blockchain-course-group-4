@@ -11,9 +11,7 @@ export const bytes32Schema = z
   .regex(/^0x[0-9a-fA-F]{64}$/, "Expected a 32-byte hex value")
   .transform((value) => value.toLowerCase());
 
-export const signatureSchema = z
-  .string()
-  .regex(/^0x[0-9a-fA-F]{130}$/, "Expected a 65-byte signature");
+export const signatureSchema = z.string().regex(/^0x[0-9a-fA-F]{130}$/, "Expected a 65-byte signature");
 
 export const uuidSchema = z.uuid();
 

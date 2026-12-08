@@ -98,8 +98,7 @@ export class IndexerWorker {
       // nothing committed, retried next tick
       this.ctx.sync.setHead(null);
       if (rethrow) throw error;
-      if (!this.stopped)
-        console.error(`[indexer] ${error instanceof Error ? error.message : String(error)}`);
+      if (!this.stopped) console.error(`[indexer] ${error instanceof Error ? error.message : String(error)}`);
     } finally {
       this.running = false;
     }

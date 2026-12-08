@@ -25,9 +25,7 @@ const props = defineProps<{
 
 const onChain = computed(() => props.delivery.onChain);
 const confirmed = computed(() => props.delivery.confirmed);
-const fileMissing = computed(() =>
-  props.delivery.checks.some((check) => check.code === "FILE_MISSING"),
-);
+const fileMissing = computed(() => props.delivery.checks.some((check) => check.code === "FILE_MISSING"));
 const download = computed(() => props.actions.DOWNLOAD_FINAL);
 const showDownload = computed(() => confirmed.value !== null && props.delivery.canDownloadFinal);
 </script>
@@ -44,8 +42,8 @@ const showDownload = computed(() => confirmed.value !== null && props.delivery.c
       data-testid="file-missing"
     >
       <p>
-        The seller submitted a content hash, but no uploaded file matches it. There is no preview
-        and nothing to download.
+        The seller submitted a content hash, but no uploaded file matches it. There is no preview and nothing
+        to download.
         <template v-if="order.role === 'BUYER'">
           You can still accept, or open a dispute before the review deadline.</template
         >
@@ -113,9 +111,7 @@ const showDownload = computed(() => confirmed.value !== null && props.delivery.c
           v-else-if="download"
           kind="secondary"
           disabled
-          :reason="
-            download.enabled ? 'No uploaded file matches the hash on-chain' : download.reason
-          "
+          :reason="download.enabled ? 'No uploaded file matches the hash on-chain' : download.reason"
           data-testid="download-final"
         >
           Download the clean file

@@ -72,9 +72,7 @@ export function makeWatermarkedPreview(sourcePath: string): Promise<Buffer> {
         .toBuffer();
     } catch (error) {
       if (error instanceof InvalidImageError) throw error;
-      throw new InvalidImageError(
-        "The preview source is not a valid image or exceeds 20 megapixels",
-      );
+      throw new InvalidImageError("The preview source is not a valid image or exceeds 20 megapixels");
     }
   });
 }

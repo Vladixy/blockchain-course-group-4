@@ -14,15 +14,12 @@ watch(text, (value) => {
   model.value = wei !== null && wei > 0n ? wei.toString() : null;
 });
 watch(model, (value) => {
-  if (value !== null && parseEth(text.value)?.toString() !== value)
-    text.value = formatEth(value, false);
+  if (value !== null && parseEth(text.value)?.toString() !== value) text.value = formatEth(value, false);
 });
 
 const shownError = computed(() => {
   if (props.error) return props.error;
-  return text.value.trim() !== "" && model.value === null
-    ? "Enter a positive amount, for example 0.5"
-    : "";
+  return text.value.trim() !== "" && model.value === null ? "Enter a positive amount, for example 0.5" : "";
 });
 </script>
 

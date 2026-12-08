@@ -16,14 +16,9 @@ export function authRoutes(ctx: AppContext): Router {
     API_ROUTES.authChallenges,
     attempts,
     validate("body", challengeRequestSchema),
-    controller.createChallenge,
+    controller.createChallenge
   );
-  router.post(
-    API_ROUTES.authVerify,
-    attempts,
-    validate("body", verifyRequestSchema),
-    controller.verify,
-  );
+  router.post(API_ROUTES.authVerify, attempts, validate("body", verifyRequestSchema), controller.verify);
   router.get(API_ROUTES.authSession, requireAuth, controller.getSession);
   // no CSRF needed, origin check still applies
   router.post(API_ROUTES.authLogout, controller.logout);

@@ -41,9 +41,7 @@ async function upload(): Promise<void> {
   result.value = null;
   browserHash.value = await sha256OfFile(final);
   const preview = previewFile.value;
-  const uploaded = await submit((key) =>
-    productsApi.uploadArtifacts(props.product.id, final, preview, key),
-  );
+  const uploaded = await submit((key) => productsApi.uploadArtifacts(props.product.id, final, preview, key));
   if (uploaded !== null) {
     result.value = uploaded;
     emit("uploaded", sameHash(uploaded.contentHash, browserHash.value));
@@ -128,8 +126,7 @@ async function upload(): Promise<void> {
       >
         <p>
           The server reports <HashValue :value="result.contentHash" />, but this browser computed
-          <HashValue v-if="browserHash" :value="browserHash" />. Do not publish; upload the file
-          again.
+          <HashValue v-if="browserHash" :value="browserHash" />. Do not publish; upload the file again.
         </p>
       </NoticeBox>
       <AdvisoryChecks :checks="result.checks" data-testid="artifact-checks" />

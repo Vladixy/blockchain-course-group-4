@@ -9,6 +9,6 @@ runScript(async () => {
   heading(`demo:deploy (chain ${config.chainId})`);
   const manifest = await runBootstrap(config, { seed: false });
   step(
-    `deployment ${manifest.deploymentId} at ${manifest.contractAddress}; run \`pnpm demo:seed\` for demo data`,
+    `deployment ${manifest.deploymentId} at ${manifest.contractAddress}; run \`pnpm demo:seed\` for demo data`
   );
 });

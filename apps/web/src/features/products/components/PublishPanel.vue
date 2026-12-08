@@ -58,8 +58,7 @@ async function publish(): Promise<void> {
   const terms = finalized.value;
   if (terms === null || problems.value.length > 0) return;
   notice.value = "";
-  const label =
-    terms.sourceOrderKey === null ? "Publish the product" : "Publish the commissioned product";
+  const label = terms.sourceOrderKey === null ? "Publish the product" : "Publish the commissioned product";
   const mined = await tx.run({
     label,
     expectedWallet: currentWallet.value,
@@ -68,9 +67,7 @@ async function publish(): Promise<void> {
   if (mined === null) return;
   waiting.value = true;
   try {
-    const indexed = await waitForIndexed(mined.blockNumber, () =>
-      productsApi.get(props.product.id),
-    );
+    const indexed = await waitForIndexed(mined.blockNumber, () => productsApi.get(props.product.id));
     if (indexed !== null && indexed.status === "PUBLISHED") emit("published", indexed);
     else
       notice.value =
@@ -87,9 +84,9 @@ async function publish(): Promise<void> {
   <div class="publish">
     <template v-if="finalized === null">
       <p>
-        Finalizing stores an immutable snapshot of the title, description, file, and preview. Once
-        published, only the price and whether the product is for sale can change. If you edit the
-        draft after finalizing, finalize again.
+        Finalizing stores an immutable snapshot of the title, description, file, and preview. Once published,
+        only the price and whether the product is for sale can change. If you edit the draft after finalizing,
+        finalize again.
       </p>
       <NoticeBox v-if="error" tone="danger" title="Not finalized"
         ><p>{{ error }}</p></NoticeBox
@@ -140,8 +137,7 @@ async function publish(): Promise<void> {
           />
         </dt>
         <dd>
-          <HashValue v-if="finalized.sourceOrderKey" :value="finalized.sourceOrderKey" /><span
-            v-else
+          <HashValue v-if="finalized.sourceOrderKey" :value="finalized.sourceOrderKey" /><span v-else
             >None: ready-made work</span
           >
         </dd>

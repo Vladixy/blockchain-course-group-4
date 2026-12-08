@@ -11,7 +11,7 @@ export interface HashOnlyDelivery {
 export async function hashOnlyDelivery(
   file: File,
   orderKey: string,
-  seller: string,
+  seller: string
 ): Promise<HashOnlyDelivery> {
   const contentHash = await sha256OfFile(file);
   const { canonical, hash } = canonicalAndHash({

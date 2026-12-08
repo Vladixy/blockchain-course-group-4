@@ -67,7 +67,7 @@ export function hashOrderTerms(domain: TypedDataDomainJson, terms: OrderTermsJso
 export function recoverOrderTermsSigner(
   domain: TypedDataDomainJson,
   terms: OrderTermsJson,
-  signature: string,
+  signature: string
 ): string {
   return verifyTypedData(domain, ORDER_TERMS_TYPES, terms, signature);
 }

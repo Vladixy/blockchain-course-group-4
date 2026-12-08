@@ -2,12 +2,7 @@ import { z } from "zod";
 import { LICENCE_MODES, TEXT_LIMITS } from "../constants-and-enums.ts";
 import { LISTING_STATUSES } from "../enums/index.ts";
 import type { ListingStatus } from "../enums/index.ts";
-import {
-  addressSchema,
-  boundedText,
-  paginationQuerySchema,
-  positiveWeiSchema,
-} from "./primitives.ts";
+import { addressSchema, boundedText, paginationQuerySchema, positiveWeiSchema } from "./primitives.ts";
 
 const listingFields = {
   title: boundedText(3, TEXT_LIMITS.listingTitle),

@@ -15,8 +15,7 @@ let timer: number | null = null;
 async function poll(): Promise<void> {
   try {
     const block = await readProvider().getBlock("latest");
-    if (block !== null)
-      chainClock.value = { time: block.timestamp, block: block.number, reachable: true };
+    if (block !== null) chainClock.value = { time: block.timestamp, block: block.number, reachable: true };
   } catch {
     chainClock.value = { ...chainClock.value, reachable: false };
   }

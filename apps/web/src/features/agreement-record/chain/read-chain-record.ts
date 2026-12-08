@@ -38,7 +38,7 @@ export interface ChainRecordView {
 export async function readChainRecord(
   orderKey: string,
   terms: OrderTermsJson,
-  txHashes: string[],
+  txHashes: string[]
 ): Promise<ChainRecordView> {
   const contract = readContract();
   const provider = readProvider();
@@ -55,7 +55,7 @@ export async function readChainRecord(
       const receipt = await provider.getTransactionReceipt(hash);
       receipts[hash] =
         receipt === null ? null : { ok: receipt.status === 1, blockNumber: receipt.blockNumber };
-    }),
+    })
   );
   return {
     block,

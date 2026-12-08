@@ -14,11 +14,7 @@ import {
   markRequestExpired,
 } from "../orders/orders.service.ts";
 import type { OrderRow } from "../orders/orders.service.ts";
-import {
-  hasLegalIdentity,
-  isApprovedArbitrator,
-  isReservedWallet,
-} from "../profiles/profiles.service.ts";
+import { hasLegalIdentity, isApprovedArbitrator, isReservedWallet } from "../profiles/profiles.service.ts";
 import * as repo from "./requests.repository.ts";
 
 const randomBytes32 = () => `0x${randomBytes(32).toString("hex")}`;
@@ -27,7 +23,7 @@ export async function createRequest(
   ctx: AppContext,
   tx: Db,
   auth: AuthContext,
-  input: CreateOrderRequest,
+  input: CreateOrderRequest
 ): Promise<{ id: string }> {
   ctx.sync.assertServing();
   if (isReservedWallet(ctx, auth.wallet)) {
@@ -36,7 +32,7 @@ export async function createRequest(
   if (!(await hasLegalIdentity(ctx, tx, auth.wallet))) {
     throw errors.unprocessable(
       "Declare your legal identity in your profile before requesting a commission",
-      "LEGAL_IDENTITY_REQUIRED",
+      "LEGAL_IDENTITY_REQUIRED"
     );
   }
   const listing = await requestableListing(ctx, tx, input.listingId);
@@ -48,22 +44,19 @@ export async function createRequest(
       "VERSION_CONFLICT",
       {
         currentVersion: listing.version,
-      },
+      }
     );
   }
-  const offered =
-    input.licenceMode === "EXCLUSIVE" ? listing.offers_exclusive : listing.offers_resale;
+  const offered = input.licenceMode === "EXCLUSIVE" ? listing.offers_exclusive : listing.offers_resale;
   if (!offered) throw errors.unprocessable("This listing does not offer that licence mode");
-  const unapproved = input.acceptedArbitrators.filter(
-    (address) => !isApprovedArbitrator(ctx, address),
-  );
+  const unapproved = input.acceptedArbitrators.filter((address) => !isApprovedArbitrator(ctx, address));
   if (unapproved.length > 0) {
     throw errors.unprocessable(
       "The shortlist names an address that is not an approved arbitrator",
       "ARBITRATOR_NOT_ALLOWED",
       {
         unapproved,
-      },
+      }
     );
   }
 
@@ -81,12 +74,7 @@ export async function createRequest(
     id,
     deploymentId: ctx.manifest.deploymentId,
     requestId,
-    orderKey: computeOrderKey(
-      ctx.manifest.deploymentId,
-      auth.wallet,
-      listing.creator_wallet,
-      requestId,
-    ),
+    orderKey: computeOrderKey(ctx.manifest.deploymentId, auth.wallet, listing.creator_wallet, requestId),
     buyer: auth.wallet,
     seller: listing.creator_wallet,
     listingId: listing.id,
@@ -114,17 +102,16 @@ export async function lockOpenRequest(
   ctx: AppContext,
   tx: Db,
   wallet: string,
-  id: string,
+  id: string
 ): Promise<{ row: OrderRow; role: "BUYER" | "SELLER" }> {
   const { row, role } = await loadPartyOrder(ctx, tx, wallet, id, true);
   const state = effectiveRequestState(row);
-  if (state === "EXPIRED" && row.request_state === "REQUESTED")
-    await markRequestExpired(tx, row.id);
+  if (state === "EXPIRED" && row.request_state === "REQUESTED") await markRequestExpired(tx, row.id);
   if (state !== "REQUESTED") {
     throw errors.conflict(
       `This request is ${state.toLowerCase()} and can no longer change`,
       "ORDER_STATE_CONFLICT",
-      { state },
+      { state }
     );
   }
   return { row, role };
@@ -134,7 +121,7 @@ export async function cancelRequest(
   ctx: AppContext,
   tx: Db,
   auth: AuthContext,
-  id: string,
+  id: string
 ): Promise<{ id: string }> {
   const { row, role } = await lockOpenRequest(ctx, tx, auth.wallet, id);
   if (role !== "BUYER") throw errors.forbidden("Only the buyer can cancel a request");
@@ -147,7 +134,7 @@ export async function rejectRequest(
   tx: Db,
   auth: AuthContext,
   id: string,
-  reason: string,
+  reason: string
 ): Promise<{ id: string }> {
   const { row, role } = await lockOpenRequest(ctx, tx, auth.wallet, id);
   if (role !== "SELLER") throw errors.forbidden("Only the seller can reject a request");
@@ -156,18 +143,13 @@ export async function rejectRequest(
 }
 
 // only while unanswered
-export async function deleteRequest(
-  ctx: AppContext,
-  tx: Db,
-  auth: AuthContext,
-  id: string,
-): Promise<void> {
+export async function deleteRequest(ctx: AppContext, tx: Db, auth: AuthContext, id: string): Promise<void> {
   const { row, role } = await loadPartyOrder(ctx, tx, auth.wallet, id, true);
   if (role !== "BUYER") throw errors.forbidden("Only the buyer can delete a request");
   if (row.request_state === "OFFERED" || row.chain_state !== null) {
     throw errors.conflict(
       "A request that received an offer is part of the record and cannot be deleted",
-      "NOT_DELETABLE",
+      "NOT_DELETABLE"
     );
   }
   await deleteRecord(tx, ctx.config.useSoftDelete, "orders", row.id, []);

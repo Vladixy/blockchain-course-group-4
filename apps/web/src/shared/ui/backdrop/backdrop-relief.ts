@@ -120,7 +120,7 @@ class Points {
 // bevels collapse to sharp corners: their fans of needle triangles never refine well
 function sharpen(
   source: BufferGeometry,
-  mergeDistance: number,
+  mergeDistance: number
 ): { points: Points; faces: Face[]; triangles: number[] } {
   const positions = source.getAttribute("position");
   const index = source.getIndex();
@@ -267,9 +267,7 @@ function pushDirections(points: Points, triangles: number[]): Float64Array {
         dot +=
           (points.get(next, axis) - points.get(here, axis)) *
           (points.get(previous, axis) - points.get(here, axis));
-      const lengths = Math.sqrt(
-        points.distanceSquared(here, next) * points.distanceSquared(here, previous),
-      );
+      const lengths = Math.sqrt(points.distanceSquared(here, next) * points.distanceSquared(here, previous));
       const angle = Math.acos(Math.min(1, Math.max(-1, dot / (lengths || 1)))) / size;
       directions[here * 3] = (directions[here * 3] ?? 0) + nx * angle;
       directions[here * 3 + 1] = (directions[here * 3 + 1] ?? 0) + ny * angle;
@@ -283,7 +281,7 @@ function pushDirections(points: Points, triangles: number[]): Float64Array {
 export function displaceSurface(
   source: BufferGeometry,
   heightMap: Texture,
-  options: ReliefOptions,
+  options: ReliefOptions
 ): BufferGeometry {
   const field = readHeightField(heightMap);
   const repeat = 1 / options.tileSize;
@@ -302,8 +300,7 @@ export function displaceSurface(
     const [wx = 0, wy = 0, wz = 0] = unit.map((value) => Math.abs(value) ** PROJECTION_SHARPNESS);
     const [x = 0, y = 0, z = 0] = [0, 1, 2].map((axis) => points.get(id, axis) * repeat);
     const height =
-      (wx * field.sample(z, y) + wy * field.sample(x, z) + wz * field.sample(x, y)) /
-      (wx + wy + wz);
+      (wx * field.sample(z, y) + wy * field.sample(x, z) + wz * field.sample(x, y)) / (wx + wy + wz);
     const lift = (height - field.mean) * options.depth;
     for (let axis = 0; axis < 3; axis += 1) points.move(id, axis, (unit[axis] ?? 0) * lift);
   }
@@ -344,7 +341,7 @@ export function displaceSurface(
       face?.axis ?? 0,
       flat[id * 3] ?? 0,
       flat[id * 3 + 1] ?? 0,
-      flat[id * 3 + 2] ?? 0,
+      flat[id * 3 + 2] ?? 0
     );
     uvs[vertex * 2] = u;
     uvs[vertex * 2 + 1] = v;
@@ -354,9 +351,7 @@ export function displaceSurface(
   geometry.setAttribute("position", new BufferAttribute(positions, 3));
   geometry.setAttribute("normal", new BufferAttribute(normals, 3));
   geometry.setAttribute("uv", new BufferAttribute(uvs, 2));
-  geometry.setIndex(
-    new BufferAttribute(vertexCount > 65535 ? indices : Uint16Array.from(indices), 1),
-  );
+  geometry.setIndex(new BufferAttribute(vertexCount > 65535 ? indices : Uint16Array.from(indices), 1));
   geometry.computeBoundingSphere();
   return geometry;
 }

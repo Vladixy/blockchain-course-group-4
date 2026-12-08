@@ -19,7 +19,7 @@ const tooLarge = computed(() => model.value !== null && model.value.size > props
 const error = computed(() =>
   tooLarge.value
     ? `This file is ${formatBytes(model.value?.size ?? 0)}; the limit is ${formatBytes(props.maxBytes)}`
-    : "",
+    : ""
 );
 
 function pick(event: Event): void {
@@ -33,21 +33,12 @@ function pick(event: Event): void {
   <FieldShell :label="label" :for="id" :help="help" :error="error" :optional="optional">
     <!-- invisible native input over the face, keeps click/keys/drop -->
     <div class="file">
-      <input
-        :id="id"
-        class="file__input"
-        type="file"
-        :accept="accept"
-        :disabled="disabled"
-        @change="pick"
-      />
+      <input :id="id" class="file__input" type="file" :accept="accept" :disabled="disabled" @change="pick" />
       <div class="control file__face" :class="{ 'control--disabled': disabled }" aria-hidden="true">
         <span class="file__action"
           ><span class="file__bracket">[</span>choose file<span class="file__bracket">]</span></span
         >
-        <span v-if="model" class="file__name"
-          >{{ model.name }} · {{ formatBytes(model.size) }}</span
-        >
+        <span v-if="model" class="file__name">{{ model.name }} · {{ formatBytes(model.size) }}</span>
         <span v-else class="file__name file__name--none">none chosen</span>
         <span class="file__limit">max {{ formatBytes(maxBytes) }}</span>
       </div>

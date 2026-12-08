@@ -13,7 +13,7 @@ withDefaults(
     hint: "",
     tone: "surface",
     interactive: false,
-  },
+  }
 );
 </script>
 

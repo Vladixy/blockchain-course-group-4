@@ -13,13 +13,7 @@ const idOf = (res: Parameters<typeof authOf>[0]) => validated<{ id: string }>(re
 export function productsController(ctx: AppContext) {
   return {
     search: handler(async (_req, res) => {
-      res.json(
-        await service.searchProducts(
-          ctx,
-          optionalAuth(res),
-          validated<ProductSearch>(res, "query"),
-        ),
-      );
+      res.json(await service.searchProducts(ctx, optionalAuth(res), validated<ProductSearch>(res, "query")));
     }),
     get: handler(async (_req, res) => {
       res.json(await service.getProduct(ctx, optionalAuth(res), idOf(res)));
@@ -34,7 +28,7 @@ export function productsController(ctx: AppContext) {
       const auth = authOf(res);
       const input = validated<CreateProductRequest>(res, "body");
       const result = await idempotent(ctx, req, res, 201, (tx) =>
-        service.createProduct(ctx, tx, auth, input),
+        service.createProduct(ctx, tx, auth, input)
       );
       res.status(result.status).json(await service.getProduct(ctx, auth, result.body.id));
     }),
@@ -53,7 +47,7 @@ export function productsController(ctx: AppContext) {
           res,
           201,
           (tx) => service.recordArtifacts(ctx, tx, auth, product, upload),
-          `${upload.final?.sha256 ?? ""}:${upload.preview?.sha256 ?? ""}`,
+          `${upload.final?.sha256 ?? ""}:${upload.preview?.sha256 ?? ""}`
         );
         if (result.replayed) await upload.discard();
         res.status(result.status).json(result.body);
@@ -65,15 +59,13 @@ export function productsController(ctx: AppContext) {
     finalize: handler(async (req, res) => {
       const auth = authOf(res);
       const result = await idempotent(ctx, req, res, 200, (tx) =>
-        service.finalizeProduct(ctx, tx, auth, idOf(res)),
+        service.finalizeProduct(ctx, tx, auth, idOf(res))
       );
       res.status(result.status).json(result.body);
     }),
     remove: handler(async (_req, res) => {
       const auth = authOf(res);
-      const outcome = await withTransaction(ctx.db, (tx) =>
-        service.deleteDraft(ctx, tx, auth, idOf(res)),
-      );
+      const outcome = await withTransaction(ctx.db, (tx) => service.deleteDraft(ctx, tx, auth, idOf(res)));
       await eraseDeleted(ctx, outcome);
       res.status(204).end();
     }),

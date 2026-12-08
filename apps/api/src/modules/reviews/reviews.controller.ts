@@ -11,7 +11,7 @@ export function reviewsController(ctx: AppContext) {
       const { id } = validated<{ id: string }>(res, "params");
       const input = validated<CreateReviewRequest>(res, "body");
       const result = await idempotent(ctx, req, res, 201, (tx) =>
-        service.createReview(ctx, tx, auth, id, input),
+        service.createReview(ctx, tx, auth, id, input)
       );
       res.status(result.status).json(result.body);
     }),

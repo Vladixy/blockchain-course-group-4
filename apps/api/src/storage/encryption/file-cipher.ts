@@ -43,7 +43,7 @@ async function flushToDisk(path: string): Promise<void> {
 export async function encryptFile(
   master: MasterKey,
   sourcePath: string,
-  finalPath: string,
+  finalPath: string
 ): Promise<EncryptedFileMeta> {
   const fileKey = randomBytes(FILE_KEY_BYTES);
   const iv = randomBytes(IV_BYTES);
@@ -51,12 +51,7 @@ export async function encryptFile(
   const partial = `${finalPath}.part`;
   const { tap, result } = digestTap();
   try {
-    await pipeline(
-      createReadStream(sourcePath),
-      cipher,
-      tap,
-      createWriteStream(partial, { flags: "wx" }),
-    );
+    await pipeline(createReadStream(sourcePath), cipher, tap, createWriteStream(partial, { flags: "wx" }));
     await flushToDisk(partial);
     await rename(partial, finalPath);
   } catch (error) {
@@ -86,7 +81,7 @@ export async function decryptFileVerified(
     wrappedKey: string;
     ciphertextSha256: string;
     plaintextSha256: string;
-  },
+  }
 ): Promise<void> {
   let fileKey: Buffer;
   try {
@@ -104,7 +99,7 @@ export async function decryptFileVerified(
       cipherTap.tap,
       decipher,
       plainTap.tap,
-      createWriteStream(outputPath, { flags: "wx", mode: 0o600 }),
+      createWriteStream(outputPath, { flags: "wx", mode: 0o600 })
     );
     if (cipherTap.result().sha256 !== meta.ciphertextSha256)
       throw new IntegrityError("Ciphertext digest mismatch");

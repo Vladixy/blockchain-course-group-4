@@ -1,9 +1,4 @@
-import {
-  restFrame,
-  type BackdropFrame,
-  type BackdropPush,
-  type FigurePoint,
-} from "./backdrop-view";
+import { restFrame, type BackdropFrame, type BackdropPush, type FigurePoint } from "./backdrop-view";
 
 export interface BackdropMotionTarget {
   render(frame: BackdropFrame): void;
@@ -116,7 +111,7 @@ function stepSpring(
   goal: number,
   stiffness: number,
   dampingRatio: number,
-  step: number,
+  step: number
 ): void {
   const damping = 2 * dampingRatio * Math.sqrt(stiffness);
   state.velocity += ((goal - state.value) * stiffness - state.velocity * damping) * step;
@@ -131,7 +126,7 @@ function scrollShift(): number {
 export function startBackdropMotion(
   canvas: HTMLCanvasElement,
   target: BackdropMotionTarget,
-  options: BackdropMotionOptions,
+  options: BackdropMotionOptions
 ): BackdropMotion {
   const finePointer = window.matchMedia("(pointer: fine)");
   const frame = restFrame();
@@ -201,8 +196,7 @@ export function startBackdropMotion(
       stepSpring(pose, poseGoal, POSE_STIFFNESS, POSE_DAMPING_RATIO, part);
     }
     frame.forward = pose.value;
-    poseMoving =
-      Math.abs(poseGoal - pose.value) > POSE_SETTLED || Math.abs(pose.velocity) > POSE_SETTLED;
+    poseMoving = Math.abs(poseGoal - pose.value) > POSE_SETTLED || Math.abs(pose.velocity) > POSE_SETTLED;
 
     const layerShare = easeShare(step, LAYER_EASE_SECONDS);
     frame.pointerX += (pointerGoal.x - frame.pointerX) * layerShare;
@@ -210,12 +204,9 @@ export function startBackdropMotion(
     frame.shift += (shiftGoal - frame.shift) * easeShare(step, SCROLL_EASE_SECONDS);
 
     const { time } = frame;
-    frame.yaw =
-      lookX.value * POINTER_YAW + Math.sin(time * DRIFT_YAW_RATE) * DRIFT_YAW + knockYaw.value;
+    frame.yaw = lookX.value * POINTER_YAW + Math.sin(time * DRIFT_YAW_RATE) * DRIFT_YAW + knockYaw.value;
     frame.pitch =
-      -lookY.value * POINTER_PITCH +
-      Math.sin(time * DRIFT_PITCH_RATE) * DRIFT_PITCH +
-      knockPitch.value;
+      -lookY.value * POINTER_PITCH + Math.sin(time * DRIFT_PITCH_RATE) * DRIFT_PITCH + knockPitch.value;
     frame.roll = -lookX.value * POINTER_ROLL;
     frame.lift = Math.sin(time * DRIFT_LIFT_RATE) * DRIFT_LIFT;
     frame.recoil = recoil.value;
@@ -297,10 +288,7 @@ export function startBackdropMotion(
     }
     // struck side goes back
     knockYaw.velocity = clamp(knockYaw.velocity + origin[0] * KNOCK_TURN * power, MAX_TURN_SPEED);
-    knockPitch.velocity = clamp(
-      knockPitch.velocity - origin[1] * KNOCK_TURN * power,
-      MAX_TURN_SPEED,
-    );
+    knockPitch.velocity = clamp(knockPitch.velocity - origin[1] * KNOCK_TURN * power, MAX_TURN_SPEED);
     recoil.velocity = clamp(recoil.velocity + KNOCK_RECOIL * power, MAX_RECOIL_SPEED);
     split.velocity = clamp(split.velocity + KNOCK_SPLIT * power, MAX_SPLIT_SPEED);
     flareGoal = Math.max(flareGoal, power);

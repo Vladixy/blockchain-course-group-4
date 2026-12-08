@@ -39,7 +39,7 @@ export async function insertRequest(db: Db, r: NewRequest): Promise<void> {
       r.briefHash,
       r.acceptedArbitrators,
       r.expiresAt,
-    ],
+    ]
   );
 }
 
@@ -48,12 +48,12 @@ export async function closeRequest(
   db: Db,
   id: string,
   state: "CANCELLED" | "REJECTED",
-  rejectReason: string | null,
+  rejectReason: string | null
 ): Promise<boolean> {
   const result = await db.query(
     `UPDATE orders SET request_state = $2, reject_reason = $3, version = version + 1
      WHERE id = $1 AND request_state = 'REQUESTED'`,
-    [id, state, rejectReason],
+    [id, state, rejectReason]
   );
   return result.rowCount === 1;
 }

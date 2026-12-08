@@ -9,9 +9,7 @@ import { buildTimeline } from "../model/order-timeline";
 
 const props = defineProps<{ order: OrderDto }>();
 const clock = useChainClock();
-const steps = computed(() =>
-  buildTimeline(props.order, effectiveTime(props.order, clock.value.time)),
-);
+const steps = computed(() => buildTimeline(props.order, effectiveTime(props.order, clock.value.time)));
 
 const MARKS = { done: "[x]", current: "[>]", upcoming: "[ ]", stopped: "[-]" } as const;
 </script>

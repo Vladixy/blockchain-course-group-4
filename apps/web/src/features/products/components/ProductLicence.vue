@@ -6,9 +6,7 @@ import { HashValue, InfoTip, KeyValueList, NoticeBox } from "@/shared/ui";
 import { sameHash } from "../model/product-view";
 
 const props = defineProps<{ templateHash: string }>();
-const template = computed(
-  () => runtimeConfig.value?.licenceTemplates.nonExclusive ?? NON_EXCLUSIVE_TEMPLATE,
-);
+const template = computed(() => runtimeConfig.value?.licenceTemplates.nonExclusive ?? NON_EXCLUSIVE_TEMPLATE);
 const matches = computed(() => sameHash(props.templateHash, template.value.hash));
 </script>
 
@@ -27,9 +25,7 @@ const matches = computed(() => sameHash(props.templateHash, template.value.hash)
       <dd><HashValue :value="templateHash" /></dd>
     </KeyValueList>
     <NoticeBox v-if="!matches" tone="danger" title="Unknown template">
-      <p>
-        This product names a licence template that is not this deployment's non-exclusive template.
-      </p>
+      <p>This product names a licence template that is not this deployment's non-exclusive template.</p>
     </NoticeBox>
     <details class="licence__text">
       <summary>Read the full licence</summary>

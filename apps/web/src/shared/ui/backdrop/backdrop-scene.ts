@@ -85,7 +85,7 @@ const MISS_ORIGIN_LIMIT = 1.25;
 
 export async function createBackdropScene(
   canvas: HTMLCanvasElement,
-  options: BackdropSceneOptions,
+  options: BackdropSceneOptions
 ): Promise<BackdropScene> {
   const textures = new TextureLoader();
   const [gltf, normalMap, heightMap, roughnessMap, occlusionMap] = await Promise.all([
@@ -143,7 +143,7 @@ export async function createBackdropScene(
       mid: new Color(colours.fogMid),
       light: new Color(colours.fogLight),
     },
-    !options.still,
+    !options.still
   );
   const figure = createFigure({
     geometry: figureGeometry,
@@ -199,7 +199,7 @@ export async function createBackdropScene(
         -leftInset / 2 - side,
         (0.5 - FIGURE_CENTRE_Y + frame.shift) * height,
         width,
-        height,
+        height
       );
       renderer.render(scene, camera);
     },
@@ -220,7 +220,7 @@ export async function createBackdropScene(
       const bounds = canvas.getBoundingClientRect();
       pointer.set(
         ((clientX - bounds.left) / Math.max(1, bounds.width)) * 2 - 1,
-        1 - ((clientY - bounds.top) / Math.max(1, bounds.height)) * 2,
+        1 - ((clientY - bounds.top) / Math.max(1, bounds.height)) * 2
       );
       raycaster.setFromCamera(pointer, camera);
       const struck = raycaster.intersectObject(figure.mesh, false)[0];
@@ -229,8 +229,7 @@ export async function createBackdropScene(
         return { hit: true, origin: [point.x, point.y, point.z] };
       }
       // miss: wave comes from clicked side
-      if (raycaster.ray.intersectPlane(figurePlane, point) === null)
-        return { hit: false, origin: [0, 0, 0] };
+      if (raycaster.ray.intersectPlane(figurePlane, point) === null) return { hit: false, origin: [0, 0, 0] };
       figure.mesh.worldToLocal(point).clampLength(0, MISS_ORIGIN_LIMIT);
       return { hit: false, origin: [point.x, point.y, point.z] };
     },

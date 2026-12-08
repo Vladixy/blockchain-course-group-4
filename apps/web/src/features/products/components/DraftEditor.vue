@@ -22,7 +22,7 @@ watch(
     title.value = props.product.title;
     description.value = props.product.description;
     priceWei.value = props.product.priceWei;
-  },
+  }
 );
 
 async function save(): Promise<void> {
@@ -39,9 +39,7 @@ async function save(): Promise<void> {
       .join(" ");
     return;
   }
-  const updated = await submit(() =>
-    productsApi.patch(props.product.id, parsed.data, props.product.version),
-  );
+  const updated = await submit(() => productsApi.patch(props.product.id, parsed.data, props.product.version));
   if (updated !== null) {
     saved.value = true;
     emit("saved", updated);

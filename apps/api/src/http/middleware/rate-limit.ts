@@ -19,7 +19,7 @@ export function clientAddress(req: Request, mode: ModeSettings): string {
 // in-memory fixed window, single process only
 export function rateLimit(
   mode: ModeSettings,
-  options: { name: string; limit: number; windowMs: number },
+  options: { name: string; limit: number; windowMs: number }
 ): RequestHandler {
   const buckets = new Map<string, Bucket>();
   return (req, _res, next) => {

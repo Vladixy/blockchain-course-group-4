@@ -19,7 +19,7 @@ async function ensureBinary(binDir: string): Promise<string> {
   const asset = ASSETS[`${platform()}-${arch()}`];
   if (asset === undefined) {
     throw new Error(
-      `No automatic cloudflared download for ${platform()}-${arch()}. Put the cloudflared program into ${binDir} yourself.`,
+      `No automatic cloudflared download for ${platform()}-${arch()}. Put the cloudflared program into ${binDir} yourself.`
     );
   }
   const target = join(binDir, asset);
@@ -34,7 +34,7 @@ async function ensureBinary(binDir: string): Promise<string> {
   renameSync(partial, target);
   if (platform() !== "win32") chmodSync(target, 0o755);
   step(
-    `saved (${bytes.length} bytes, sha256 ${createHash("sha256").update(readFileSync(target)).digest("hex")})`,
+    `saved (${bytes.length} bytes, sha256 ${createHash("sha256").update(readFileSync(target)).digest("hex")})`
   );
   return target;
 }
@@ -45,14 +45,10 @@ async function main(): Promise<void> {
   heading("tunnel");
   const binary = await ensureBinary(localPaths(config).bin);
   // app port only, never the hardhat node
-  const child = spawn(
-    binary,
-    ["tunnel", "--no-autoupdate", "--url", `http://localhost:${config.port}`],
-    {
-      stdio: ["ignore", "pipe", "pipe"],
-      windowsHide: true,
-    },
-  );
+  const child = spawn(binary, ["tunnel", "--no-autoupdate", "--url", `http://localhost:${config.port}`], {
+    stdio: ["ignore", "pipe", "pipe"],
+    windowsHide: true,
+  });
   let announced = false;
   const scan = (chunk: Buffer) => {
     const match = URL_PATTERN.exec(chunk.toString("utf8"));
@@ -63,7 +59,7 @@ async function main(): Promise<void> {
     step("put these two lines into the .env file in the repository root:");
     console.log(`      APP_DEPLOYED=true\n      PUBLIC_ORIGIN=${url}`);
     step(
-      "the deployed chain ID is 31338: if the current deployment was made in local mode, run `pnpm demo:reset`",
+      "the deployed chain ID is 31338: if the current deployment was made in local mode, run `pnpm demo:reset`"
     );
     step("then start the server in another terminal: `pnpm build` and `pnpm start`");
     step(`team members add a MetaMask network with RPC URL ${url}/rpc and chain ID 31338`);
@@ -76,8 +72,7 @@ async function main(): Promise<void> {
     child.once("error", reject);
     child.once("exit", (code) => {
       if (announced || code === 0) resolve();
-      else
-        reject(new Error(`cloudflared exited with code ${String(code)} before a URL was assigned`));
+      else reject(new Error(`cloudflared exited with code ${String(code)} before a URL was assigned`));
     });
   });
 }
@@ -87,5 +82,5 @@ main().then(
   (error: unknown) => {
     console.error(`\nFailed: ${error instanceof Error ? error.message : String(error)}`);
     process.exit(1);
-  },
+  }
 );

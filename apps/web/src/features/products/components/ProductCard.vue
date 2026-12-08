@@ -12,11 +12,9 @@ defineProps<{ product: ProductDto }>();
     <div class="card">
       <ProductPreview :file-id="product.previewFileId" compact />
       <h2 class="card__title">
-        <RouterLink
-          :to="{ name: 'product', params: { id: product.id } }"
-          data-testid="product-card-link"
-          >{{ product.title }}</RouterLink
-        >
+        <RouterLink :to="{ name: 'product', params: { id: product.id } }" data-testid="product-card-link">{{
+          product.title
+        }}</RouterLink>
       </h2>
       <p class="card__meta">
         by
@@ -29,9 +27,7 @@ defineProps<{ product: ProductDto }>();
         <EthAmount :wei="product.priceWei" strong />
         <StateTag v-if="product.owned" state="OWNED" />
         <StateTag v-else-if="productState(product) !== 'ACTIVE'" :state="productState(product)" />
-        <AppButton kind="text" :to="{ name: 'product', params: { id: product.id } }"
-          >View</AppButton
-        >
+        <AppButton kind="text" :to="{ name: 'product', params: { id: product.id } }">View</AppButton>
       </div>
     </div>
   </UiPanel>

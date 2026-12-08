@@ -48,7 +48,7 @@ function signedBy(signatures: SignatureRow[]) {
 export async function offerViewForOrder(
   _ctx: AppContext,
   db: Db,
-  orderId: string,
+  orderId: string
 ): Promise<OfferView | null> {
   const offer = await repo.findOfferByOrder(db, orderId);
   if (offer === null) return null;
@@ -63,7 +63,7 @@ export async function offerViewForOrder(
 // for the agreement record
 export async function offerRecordForOrder(
   db: Db,
-  orderId: string,
+  orderId: string
 ): Promise<{ offer: OfferRow; signatures: SignatureRow[] } | null> {
   const offer = await repo.findOfferByOrder(db, orderId);
   if (offer === null) return null;
@@ -71,15 +71,14 @@ export async function offerRecordForOrder(
 }
 
 function checkDurations(input: CreateOfferRequest): void {
-  const inRange = (value: number, max: number) =>
-    value >= DURATION_LIMITS.minSeconds && value <= max;
+  const inRange = (value: number, max: number) => value >= DURATION_LIMITS.minSeconds && value <= max;
   if (
     !inRange(input.deliveryDuration, DURATION_LIMITS.maxDeliverySeconds) ||
     !inRange(input.reviewDuration, DURATION_LIMITS.maxReviewSeconds) ||
     !inRange(input.arbitrationDuration, DURATION_LIMITS.maxArbitrationSeconds)
   ) {
     throw errors.unprocessable(
-      "Durations must be between 5 minutes and 30 days (delivery) or 7 days (review, arbitration)",
+      "Durations must be between 5 minutes and 30 days (delivery) or 7 days (review, arbitration)"
     );
   }
 }
@@ -90,16 +89,13 @@ export async function createOffer(
   tx: Db,
   auth: AuthContext,
   orderId: string,
-  input: CreateOfferRequest,
+  input: CreateOfferRequest
 ) {
   ctx.sync.assertSynced();
   const { row, role } = await lockOpenRequest(ctx, tx, auth.wallet, orderId);
   if (role !== "SELLER") throw errors.forbidden("Only the seller can make an offer");
   if (!row.accepted_arbitrators.includes(input.arbitrator)) {
-    throw errors.unprocessable(
-      "Pick an arbitrator from the buyer's shortlist",
-      "ARBITRATOR_NOT_ALLOWED",
-    );
+    throw errors.unprocessable("Pick an arbitrator from the buyer's shortlist", "ARBITRATOR_NOT_ALLOWED");
   }
   checkDurations(input);
 
@@ -107,14 +103,14 @@ export async function createOffer(
   if (sellerIdentity === null) {
     throw errors.unprocessable(
       "Declare your legal identity in your profile before making an offer",
-      "LEGAL_IDENTITY_REQUIRED",
+      "LEGAL_IDENTITY_REQUIRED"
     );
   }
   const buyerIdentity = await currentLegalIdentity(ctx, tx, row.buyer_wallet);
   if (buyerIdentity === null || row.brief_hash === null) {
     throw errors.conflict(
       "This request is missing its buyer details and cannot receive an offer",
-      "ORDER_STATE_CONFLICT",
+      "ORDER_STATE_CONFLICT"
     );
   }
 
@@ -129,7 +125,7 @@ export async function createOffer(
       "VALIDATION_FAILED",
       {
         chainTime: head.timestamp,
-      },
+      }
     );
   }
 
@@ -192,7 +188,7 @@ const SEALED_NOTICE =
 export async function signingPayload(
   ctx: AppContext,
   auth: AuthContext,
-  orderId: string,
+  orderId: string
 ): Promise<SigningPayloadDto> {
   const { row, role } = await loadPartyOrder(ctx, ctx.db, auth.wallet, orderId);
   const record = await offerRecordForOrder(ctx.db, row.id);
@@ -210,8 +206,7 @@ export async function signingPayload(
     briefCanonical: row.brief_canonical,
     briefHash: row.brief_hash,
     // other party's stays sealed
-    ownDetailsCanonical:
-      role === "BUYER" ? offer.buyer_details_canonical : offer.seller_details_canonical,
+    ownDetailsCanonical: role === "BUYER" ? offer.buyer_details_canonical : offer.seller_details_canonical,
     buyerDetailsHash: offer.buyer_details_hash,
     sellerDetailsHash: offer.seller_details_hash,
     partyDetailsHash: offer.party_details_hash,
@@ -243,21 +238,17 @@ export async function submitSignature(
   tx: Db,
   auth: AuthContext,
   orderId: string,
-  input: SubmitSignatureRequest,
+  input: SubmitSignatureRequest
 ): Promise<SignatureResultDto> {
   const { row, role } = await loadPartyOrder(ctx, tx, auth.wallet, orderId, true);
   const record = await offerRecordForOrder(tx, row.id);
-  if (record === null)
-    throw errors.conflict("This order has no offer to sign yet", "ORDER_STATE_CONFLICT");
+  if (record === null) throw errors.conflict("This order has no offer to sign yet", "ORDER_STATE_CONFLICT");
   const { offer } = record;
   if (row.request_state !== "OFFERED" || row.chain_state !== null || row.invalidated) {
     throw errors.conflict("This offer can no longer be signed", "ORDER_STATE_CONFLICT");
   }
   if (input.offerHash !== offer.offer_hash) {
-    throw errors.unprocessable(
-      "The signed offer hash does not match the stored offer",
-      "SIGNATURE_INVALID",
-    );
+    throw errors.unprocessable("The signed offer hash does not match the stored offer", "SIGNATURE_INVALID");
   }
   const head = await ctx.chain.head();
   if (head.timestamp > Number(offer.terms.fundingExpiry)) {
@@ -272,7 +263,7 @@ export async function submitSignature(
   if (recovered !== auth.wallet) {
     throw errors.unprocessable(
       "This signature was not made by your wallet over these exact terms",
-      "SIGNATURE_INVALID",
+      "SIGNATURE_INVALID"
     );
   }
   await repo.insertSignature(tx, offer.id, role, auth.wallet, input.signature);

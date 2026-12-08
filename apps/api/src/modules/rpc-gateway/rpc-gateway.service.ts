@@ -46,18 +46,14 @@ function rpcError(id: unknown, code: number, message: string): RpcResponse {
 
 function parseEntry(entry: unknown): RpcRequest | RpcResponse {
   if (!isRecord(entry) || entry["jsonrpc"] !== "2.0" || typeof entry["method"] !== "string") {
-    return rpcError(
-      isRecord(entry) ? entry["id"] : null,
-      INVALID_REQUEST,
-      "Invalid JSON-RPC request",
-    );
+    return rpcError(isRecord(entry) ? entry["id"] : null, INVALID_REQUEST, "Invalid JSON-RPC request");
   }
   const id = entry["id"];
   if (!ALLOWED_RPC_METHODS.has(entry["method"])) {
     return rpcError(
       id,
       METHOD_NOT_ALLOWED,
-      `Method ${entry["method"].slice(0, 64)} is not allowed through this gateway`,
+      `Method ${entry["method"].slice(0, 64)} is not allowed through this gateway`
     );
   }
   const safeId = typeof id === "string" || typeof id === "number" ? id : null;
@@ -77,9 +73,7 @@ async function forward(ctx: AppContext, request: RpcRequest): Promise<RpcRespons
       signal: AbortSignal.timeout(15_000),
     });
     const body: unknown = await response.json();
-    return isRecord(body)
-      ? body
-      : rpcError(request.id, UPSTREAM_ERROR, "Invalid response from the node");
+    return isRecord(body) ? body : rpcError(request.id, UPSTREAM_ERROR, "Invalid response from the node");
   } catch {
     return rpcError(request.id, UPSTREAM_ERROR, "The blockchain node cannot be reached");
   }
@@ -95,7 +89,7 @@ export async function relay(ctx: AppContext, body: unknown): Promise<RpcResponse
       body.map((entry: unknown) => {
         const parsed = parseEntry(entry);
         return isRequest(parsed) ? forward(ctx, parsed) : Promise.resolve(parsed);
-      }),
+      })
     );
   }
   const parsed = parseEntry(body);

@@ -20,7 +20,7 @@ function buildSiweMessage(
   wallet: string,
   nonce: string,
   issuedAt: Date,
-  expiresAt: Date,
+  expiresAt: Date
 ): string {
   const origin = new URL(ctx.config.publicOrigin);
   return [
@@ -41,13 +41,13 @@ function buildSiweMessage(
 
 export async function createChallenge(
   ctx: AppContext,
-  input: ChallengeRequest,
+  input: ChallengeRequest
 ): Promise<{ challenge: ChallengeDto; binding: string }> {
   ctx.sync.assertServing();
   if (input.chainId !== ctx.config.chainId) {
     throw errors.unprocessable(
       `Switch your wallet to chain ${ctx.config.chainId} to sign in`,
-      "CHALLENGE_INVALID",
+      "CHALLENGE_INVALID"
     );
   }
   const nonce = randomBytes(16).toString("hex");
@@ -77,7 +77,7 @@ export async function verifyChallenge(
   ctx: AppContext,
   input: VerifyRequest,
   binding: string | null,
-  previousToken: string | null,
+  previousToken: string | null
 ): Promise<{ session: SessionDto; token: string }> {
   ctx.sync.assertServing();
   const challenge = await repo.findChallenge(ctx.db, input.challengeId);
@@ -87,16 +87,14 @@ export async function verifyChallenge(
   if (challenge.consumed_at !== null) throw invalid("This challenge was already used");
   if (challenge.expires_at.getTime() <= Date.now())
     throw invalid("This challenge has expired; request a new one");
-  if (challenge.attempts >= MAX_ATTEMPTS)
-    throw invalid("Too many failed attempts; request a new challenge");
+  if (challenge.attempts >= MAX_ATTEMPTS) throw invalid("Too many failed attempts; request a new challenge");
   if (challenge.origin !== ctx.config.publicOrigin || challenge.chain_id !== ctx.config.chainId) {
     throw invalid("This challenge was issued for a different origin or chain");
   }
   if (binding === null || sha256(binding) !== challenge.binding_hash) {
     throw invalid("This challenge was issued to a different browser");
   }
-  if (input.message !== challenge.message)
-    throw invalid("The signed message is not the one that was issued");
+  if (input.message !== challenge.message) throw invalid("The signed message is not the one that was issued");
 
   let recovered: string;
   try {

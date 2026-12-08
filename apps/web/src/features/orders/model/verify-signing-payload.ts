@@ -18,7 +18,7 @@ const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 export function checkSigningPayload(
   payload: SigningPayloadDto,
   order: OrderDto,
-  config: ConfigDto,
+  config: ConfigDto
 ): PayloadCheck[] {
   const { domain, message } = payload.typedData;
   const ownHash = order.role === "BUYER" ? payload.buyerDetailsHash : payload.sellerDetailsHash;
@@ -30,8 +30,7 @@ export function checkSigningPayload(
     },
     {
       label: "Domain names this chain and contract",
-      ok:
-        domain.chainId === config.chainId && same(domain.verifyingContract, config.contractAddress),
+      ok: domain.chainId === config.chainId && same(domain.verifyingContract, config.contractAddress),
     },
     { label: "Terms name this deployment", ok: same(message.deploymentId, config.deploymentId) },
     {
@@ -50,7 +49,7 @@ export function checkSigningPayload(
       ok:
         same(
           combinePartyDetailsHashes(payload.buyerDetailsHash, payload.sellerDetailsHash),
-          payload.partyDetailsHash,
+          payload.partyDetailsHash
         ) && same(payload.partyDetailsHash, message.partyDetailsHash),
     },
     {

@@ -40,21 +40,17 @@ watch(
     const loaded = await listing.reload();
     if (loaded !== null) await seller.reload();
   },
-  { immediate: true },
+  { immediate: true }
 );
 
 const modes = computed(() => (listing.data.value === null ? [] : offeredModes(listing.data.value)));
 const isOwner = computed(
-  () =>
-    listing.data.value !== null && session.value?.user.wallet === listing.data.value.creatorWallet,
+  () => listing.data.value !== null && session.value?.user.wallet === listing.data.value.creatorWallet
 );
 const isReserved = computed(
-  () =>
-    session.value !== null && (session.value.user.isArbitrator || session.value.user.isTreasury),
+  () => session.value !== null && (session.value.user.isArbitrator || session.value.user.isTreasury)
 );
-const available = computed(
-  () => listing.data.value?.status === "ACTIVE" && !listing.data.value.hidden,
-);
+const available = computed(() => listing.data.value?.status === "ACTIVE" && !listing.data.value.hidden);
 
 const reviewLine = computed(() => {
   const summary = seller.data.value?.reviewSummary;
@@ -66,10 +62,7 @@ const reviewLine = computed(() => {
 
 <template>
   <PageLayout :title="listing.data.value?.title ?? 'Listing'">
-    <LoadingCursor
-      v-if="listing.loading.value && listing.data.value === null"
-      label="Loading listing"
-    />
+    <LoadingCursor v-if="listing.loading.value && listing.data.value === null" label="Loading listing" />
     <NoticeBox v-else-if="listing.error.value" tone="danger" title="Listing not available">
       <p>{{ listing.error.value }}</p>
       <AppButton kind="text" :to="{ name: 'market' }">back to the market</AppButton>
@@ -79,8 +72,8 @@ const reviewLine = computed(() => {
       <NoticeBox v-if="isOwner && !available" tone="warn" title="Only you can see this listing">
         <p>
           It is
-          <StateTag :state="listing.data.value.hidden ? 'HIDDEN' : listing.data.value.status" /> and
-          does not appear in the market.
+          <StateTag :state="listing.data.value.hidden ? 'HIDDEN' : listing.data.value.status" /> and does not
+          appear in the market.
           <template v-if="listing.data.value.hidden"> A moderator hid it.</template>
         </p>
       </NoticeBox>
@@ -159,9 +152,7 @@ const reviewLine = computed(() => {
                   The creator answers with one offer or rejects. An unanswered request expires after
                   {{ formatDuration(REQUEST_EXPIRY_SECONDS) }}.
                 </li>
-                <li>
-                  Both of you sign the same terms. Nothing is paid until you fund the signed order.
-                </li>
+                <li>Both of you sign the same terms. Nothing is paid until you fund the signed order.</li>
               </ol>
             </InfoTip>
           </p>

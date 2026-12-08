@@ -14,10 +14,7 @@ withDefaults(defineProps<{ reviews: ReviewDto[]; emptyText?: string }>(), {
   <ol v-else class="reviews" data-testid="review-list">
     <li v-for="review in reviews" :key="review.id" class="review" data-testid="review-item">
       <p class="head">
-        <span
-          class="rating strong"
-          :aria-label="`Rating ${review.rating} of 5`"
-          data-testid="review-rating"
+        <span class="rating strong" :aria-label="`Rating ${review.rating} of 5`" data-testid="review-rating"
           >{{ review.rating }} / 5</span
         >
         <span class="muted">

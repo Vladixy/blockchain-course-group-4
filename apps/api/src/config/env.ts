@@ -89,7 +89,7 @@ function readOrigin(env: EnvSource, deployed: boolean, appPort: number): string 
   }
   if (url.origin !== raw) {
     throw new ConfigError(
-      `PUBLIC_ORIGIN must be a bare origin without a trailing slash or path (got "${raw}")`,
+      `PUBLIC_ORIGIN must be a bare origin without a trailing slash or path (got "${raw}")`
     );
   }
   if (deployed && url.protocol !== "https:") {
@@ -98,10 +98,7 @@ function readOrigin(env: EnvSource, deployed: boolean, appPort: number): string 
   return raw;
 }
 
-export function loadConfig(
-  env: EnvSource = process.env,
-  platform: string = process.platform,
-): AppConfig {
+export function loadConfig(env: EnvSource = process.env, platform: string = process.platform): AppConfig {
   const deployed = read(env, "APP_DEPLOYED", booleanText, false);
   // allowed when deployed too: demo keys ship in the web bundle anyway, chain is throwaway
   const useDevWallet = read(env, "USE_DEV_WALLET", booleanText, false);
@@ -115,37 +112,27 @@ export function loadConfig(
     env,
     "MAX_FINAL_FILE_BYTES",
     positiveInt,
-    FILE_LIMITS.defaultMaxFinalFileBytes,
+    FILE_LIMITS.defaultMaxFinalFileBytes
   );
   if (maxFinalFileBytes > FILE_LIMITS.hardCapFinalFileBytes) {
     throw new ConfigError(
       `MAX_FINAL_FILE_BYTES may not exceed ${FILE_LIMITS.hardCapFinalFileBytes} (80 MiB): ` +
-        "Cloudflare caps a request body at 100 MB and the upload also carries the preview source",
+        "Cloudflare caps a request body at 100 MB and the upload also carries the preview source"
     );
   }
   const storageQuotaBytes = read(
     env,
     "STORAGE_QUOTA_BYTES",
     positiveInt,
-    FILE_LIMITS.defaultStorageQuotaBytes,
+    FILE_LIMITS.defaultStorageQuotaBytes
   );
 
-  const malwareScanner = read(
-    env,
-    "MALWARE_SCANNER",
-    z.enum(MALWARE_SCANNERS),
-    defaultScanner(platform),
-  );
+  const malwareScanner = read(env, "MALWARE_SCANNER", z.enum(MALWARE_SCANNERS), defaultScanner(platform));
   const scannerPathRaw = env["MALWARE_SCANNER_PATH"];
-  let malwareScannerPath =
-    scannerPathRaw === undefined || scannerPathRaw === "" ? null : scannerPathRaw;
+  let malwareScannerPath = scannerPathRaw === undefined || scannerPathRaw === "" ? null : scannerPathRaw;
   if (malwareScanner === "defender" && malwareScannerPath === null) {
     // ships with windows at this path
-    malwareScannerPath = join(
-      env["ProgramFiles"] ?? "C:\\Program Files",
-      "Windows Defender",
-      "MpCmdRun.exe",
-    );
+    malwareScannerPath = join(env["ProgramFiles"] ?? "C:\\Program Files", "Windows Defender", "MpCmdRun.exe");
   }
   if (malwareScanner === "clamav" && malwareScannerPath === null) {
     throw new ConfigError("MALWARE_SCANNER_PATH is required when MALWARE_SCANNER=clamav");

@@ -15,7 +15,7 @@ const termRows = computed(() =>
   Object.entries(props.record.typedData.message).map(([name, value]) => ({
     name,
     value: String(value),
-  })),
+  }))
 );
 
 function detailsOf(party: PartyRecordDto): { label: string; value: string }[] {
@@ -38,10 +38,9 @@ const parties = computed(() => [
     <header class="head">
       <p class="brand">{{ APP_NAME }} · commission agreement record</p>
       <p class="meta">
-        Generated {{ record.generatedAt }} for the {{ ownRole === "BUYER" ? "buyer" : "seller" }}.
-        Reflects block {{ record.reflectsBlock.number }} ({{
-          utc(record.reflectsBlock.timestamp)
-        }}), block hash <code>{{ record.reflectsBlock.hash }}</code>.
+        Generated {{ record.generatedAt }} for the {{ ownRole === "BUYER" ? "buyer" : "seller" }}. Reflects
+        block {{ record.reflectsBlock.number }} ({{ utc(record.reflectsBlock.timestamp) }}), block hash
+        <code>{{ record.reflectsBlock.hash }}</code>.
       </p>
     </header>
 
@@ -94,8 +93,8 @@ const parties = computed(() => [
           </dd>
         </dl>
         <p v-if="entry.party.details === null" class="note">
-          Sealed. The details are released to the other party only if a dispute is opened on this
-          order, or by the platform on a reasoned request to
+          Sealed. The details are released to the other party only if a dispute is opened on this order, or by
+          the platform on a reasoned request to
           {{ record.contactEmail }}. The hash above is what both parties signed.
         </p>
       </div>
@@ -169,9 +168,7 @@ const parties = computed(() => [
         <dd>{{ utc(record.offer.fundingExpiry) }}</dd>
         <dt>Delivery time</dt>
         <dd>
-          {{ formatDuration(record.durations.deliverySeconds) }} ({{
-            record.durations.deliverySeconds
-          }}
+          {{ formatDuration(record.durations.deliverySeconds) }} ({{ record.durations.deliverySeconds }}
           s) from funding
         </dd>
         <dt>Review window</dt>
@@ -181,9 +178,7 @@ const parties = computed(() => [
         </dd>
         <dt>Arbitration window</dt>
         <dd>
-          {{ formatDuration(record.durations.arbitrationSeconds) }} ({{
-            record.durations.arbitrationSeconds
-          }}
+          {{ formatDuration(record.durations.arbitrationSeconds) }} ({{ record.durations.arbitrationSeconds }}
           s) from a dispute
         </dd>
         <dt>Funded</dt>
@@ -239,9 +234,7 @@ const parties = computed(() => [
           <code>{{ record.signatures.seller }}</code>
         </dd>
       </dl>
-      <p class="note">
-        Each wallet signature is the party's simple electronic signature on these terms.
-      </p>
+      <p class="note">Each wallet signature is the party's simple electronic signature on these terms.</p>
     </section>
 
     <section>
@@ -312,9 +305,9 @@ const parties = computed(() => [
         <li v-for="step in record.verification" :key="step">{{ step }}</li>
       </ol>
       <p class="note">
-        Limits: identities are self-declared and unverified; a wallet signature is a simple
-        electronic signature; the prototype uses test ETH and the licence wording is a course draft
-        that needs a lawyer's review before real use. Contact: {{ record.contactEmail }}.
+        Limits: identities are self-declared and unverified; a wallet signature is a simple electronic
+        signature; the prototype uses test ETH and the licence wording is a course draft that needs a lawyer's
+        review before real use. Contact: {{ record.contactEmail }}.
       </p>
     </section>
   </article>

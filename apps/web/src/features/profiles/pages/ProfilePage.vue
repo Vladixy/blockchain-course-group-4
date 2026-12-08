@@ -55,9 +55,7 @@ async function load(): Promise<ProfileView | null> {
 const loader = useLoader(load);
 watch(address, () => void loader.reload());
 const view = computed(() => loader.data.value);
-const notFound = computed(
-  () => !loader.loading.value && loader.error.value === "" && view.value === null,
-);
+const notFound = computed(() => !loader.loading.value && loader.error.value === "" && view.value === null);
 const isOwn = computed(() => currentWallet.value === address.value);
 
 const roles = computed(() => {
@@ -153,11 +151,7 @@ function listingPrice(listing: ListingDto): string | null {
         >
       </UiPanel>
 
-      <UiPanel
-        v-if="view.listings.length > 0"
-        label="Commission listings"
-        data-testid="profile-listings"
-      >
+      <UiPanel v-if="view.listings.length > 0" label="Commission listings" data-testid="profile-listings">
         <ul class="items">
           <li v-for="listing in view.listings" :key="listing.id" class="item">
             <AppButton kind="text" :to="{ name: 'listing', params: { id: listing.id } }">{{
@@ -193,10 +187,7 @@ function listingPrice(listing: ListingDto): string | null {
     </template>
 
     <template v-if="view" #side>
-      <UiPanel
-        label="Summary"
-        hint="Reviews come from buyers of settled commissions, one per order."
-      >
+      <UiPanel label="Summary" hint="Reviews come from buyers of settled commissions, one per order.">
         <KeyValueList>
           <dt>Reviews</dt>
           <dd data-testid="profile-review-count">{{ view.profile.reviewSummary.count }}</dd>

@@ -15,9 +15,7 @@ let focused = false;
 let closeTimer: number | undefined;
 
 function lengthToken(name: string, fallback: number): number {
-  const value = Number.parseFloat(
-    getComputedStyle(document.documentElement).getPropertyValue(name),
-  );
+  const value = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name));
   return Number.isFinite(value) ? value : fallback;
 }
 
@@ -102,7 +100,7 @@ function hideSoon(): void {
     () => {
       if (!pinned && !hovered && !focused) hide();
     },
-    lengthToken("--tip-linger", 120),
+    lengthToken("--tip-linger", 120)
   );
 }
 

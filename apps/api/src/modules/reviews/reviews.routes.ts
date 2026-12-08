@@ -13,7 +13,7 @@ export function reviewsRoutes(ctx: AppContext): Router {
     ...requireWrite(ctx),
     validate("params", idParamSchema),
     validate("body", createReviewSchema),
-    controller.create,
+    controller.create
   );
   return router;
 }

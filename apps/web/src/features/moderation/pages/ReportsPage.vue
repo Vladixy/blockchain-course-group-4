@@ -204,11 +204,7 @@ function targetRoute(report: ReportDto) {
               :data-testid="`report-target-${row.id}`"
               >{{ row.targetTitle }}</AppButton
             >
-            <StateTag
-              v-if="row.targetHidden"
-              state="HIDDEN"
-              :data-testid="`report-hidden-${row.id}`"
-            />
+            <StateTag v-if="row.targetHidden" state="HIDDEN" :data-testid="`report-hidden-${row.id}`" />
           </span>
         </template>
         <template #cell-report="{ row }">
@@ -271,22 +267,14 @@ function targetRoute(report: ReportDto) {
             ><p>{{ formError || error }}</p></NoticeBox
           >
           <template #actions>
-            <AppButton
-              type="submit"
-              kind="secondary"
-              :busy="submitting"
-              data-testid="moderation-confirm"
-              >{{ planned.title }}</AppButton
-            >
+            <AppButton type="submit" kind="secondary" :busy="submitting" data-testid="moderation-confirm">{{
+              planned.title
+            }}</AppButton>
           </template>
         </FormStack>
       </template>
       <template #actions>
-        <AppButton
-          kind="text"
-          :disabled="submitting"
-          data-testid="moderation-cancel"
-          @click="planned = null"
+        <AppButton kind="text" :disabled="submitting" data-testid="moderation-cancel" @click="planned = null"
           >cancel</AppButton
         >
       </template>

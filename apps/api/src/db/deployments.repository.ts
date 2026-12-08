@@ -17,9 +17,7 @@ export interface DeploymentRow {
 }
 
 export function findDeployment(db: Db, deploymentId: string): Promise<DeploymentRow | null> {
-  return one<DeploymentRow>(db, "SELECT * FROM deployments WHERE deployment_id = $1", [
-    deploymentId,
-  ]);
+  return one<DeploymentRow>(db, "SELECT * FROM deployments WHERE deployment_id = $1", [deploymentId]);
 }
 
 export function findActiveDeployment(db: Db): Promise<DeploymentRow | null> {
@@ -32,7 +30,7 @@ export async function insertDeployment(
   manifest: DeploymentManifest,
   keyCheck: string,
   // block before the deployment block
-  cursor: { number: number; hash: string; timestamp: number },
+  cursor: { number: number; hash: string; timestamp: number }
 ): Promise<void> {
   await db.query(
     `INSERT INTO deployments
@@ -50,23 +48,17 @@ export async function insertDeployment(
       cursor.hash,
       cursor.timestamp,
       keyCheck,
-    ],
+    ]
   );
 }
 
 // cascades to every owned row
 export async function deleteAllDeployments(db: Db): Promise<string[]> {
-  const result = await db.query<{ deployment_id: string }>(
-    "DELETE FROM deployments RETURNING deployment_id",
-  );
+  const result = await db.query<{ deployment_id: string }>("DELETE FROM deployments RETURNING deployment_id");
   return result.rows.map((row) => row.deployment_id);
 }
 
-export async function setHalted(
-  db: Db,
-  deploymentId: string,
-  reason: string | null,
-): Promise<void> {
+export async function setHalted(db: Db, deploymentId: string, reason: string | null): Promise<void> {
   await db.query("UPDATE deployments SET halted_reason = $2 WHERE deployment_id = $1", [
     deploymentId,
     reason,
@@ -78,12 +70,12 @@ export async function reserveStorage(
   db: Db,
   deploymentId: string,
   bytes: number,
-  quota: number,
+  quota: number
 ): Promise<boolean> {
   const result = await db.query(
     `UPDATE deployments SET storage_used_bytes = storage_used_bytes + $2
      WHERE deployment_id = $1 AND storage_used_bytes + $2 <= $3`,
-    [deploymentId, bytes, quota],
+    [deploymentId, bytes, quota]
   );
   return result.rowCount === 1;
 }
@@ -91,7 +83,7 @@ export async function reserveStorage(
 export async function releaseStorage(db: Db, deploymentId: string, bytes: number): Promise<void> {
   await db.query(
     `UPDATE deployments SET storage_used_bytes = GREATEST(storage_used_bytes - $2, 0) WHERE deployment_id = $1`,
-    [deploymentId, bytes],
+    [deploymentId, bytes]
   );
 }
 
@@ -101,14 +93,10 @@ export interface CursorUpdate {
   timestamp: number;
 }
 
-export async function advanceCursor(
-  db: Db,
-  deploymentId: string,
-  cursor: CursorUpdate,
-): Promise<void> {
+export async function advanceCursor(db: Db, deploymentId: string, cursor: CursorUpdate): Promise<void> {
   await db.query(
     `UPDATE deployments SET cursor_block = $2, cursor_block_hash = $3, cursor_block_time = $4
      WHERE deployment_id = $1`,
-    [deploymentId, cursor.number, cursor.hash, cursor.timestamp],
+    [deploymentId, cursor.number, cursor.hash, cursor.timestamp]
   );
 }

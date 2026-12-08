@@ -70,9 +70,7 @@ async function load(more: boolean): Promise<void> {
   else loading.value = true;
   error.value = "";
   try {
-    const page = await listingsApi.search(
-      cursor === null ? filter.value : { ...filter.value, cursor },
-    );
+    const page = await listingsApi.search(cursor === null ? filter.value : { ...filter.value, cursor });
     if (mine !== ticket) return;
     items.value = more ? [...items.value, ...page.items] : page.items;
     nextCursor.value = page.nextCursor;
@@ -97,7 +95,7 @@ watch(
     modeChoice.value = queryValue("mode");
     void load(false);
   },
-  { immediate: true },
+  { immediate: true }
 );
 
 async function search(): Promise<void> {
@@ -120,8 +118,7 @@ async function clearCreator(): Promise<void> {
 
 const isFiltered = computed(() => Object.keys(filter.value).length > 0);
 const canSell = computed(
-  () =>
-    session.value !== null && !session.value.user.isArbitrator && !session.value.user.isTreasury,
+  () => session.value !== null && !session.value.user.isArbitrator && !session.value.user.isTreasury
 );
 </script>
 
@@ -131,11 +128,7 @@ const canSell = computed(
     hint="Creators offer work to order. Send a creator a private brief and they answer with a final quote. The prices shown are indicative."
   >
     <template #actions>
-      <AppButton
-        v-if="canSell"
-        kind="text"
-        :to="{ name: 'my-listings' }"
-        data-testid="market-my-listings"
+      <AppButton v-if="canSell" kind="text" :to="{ name: 'my-listings' }" data-testid="market-my-listings"
         >my listings</AppButton
       >
     </template>
@@ -181,11 +174,7 @@ const canSell = computed(
         </CardGrid>
       </Transition>
       <ActionRow v-if="nextCursor !== null">
-        <AppButton
-          :disabled="loadingMore"
-          reason="Loading"
-          data-testid="market-more"
-          @click="load(true)"
+        <AppButton :disabled="loadingMore" reason="Loading" data-testid="market-more" @click="load(true)"
           >Show more</AppButton
         >
       </ActionRow>

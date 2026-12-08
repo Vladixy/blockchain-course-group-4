@@ -14,8 +14,7 @@ async function start(): Promise<void> {
   } catch {
     const root = document.getElementById("app");
     if (root !== null)
-      root.textContent =
-        "The server is not reachable. Start it with `pnpm dev` and reload this page.";
+      root.textContent = "The server is not reachable. Start it with `pnpm dev` and reload this page.";
     return;
   }
   createApp(App).use(router).mount("#app");

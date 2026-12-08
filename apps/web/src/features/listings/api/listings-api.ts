@@ -19,8 +19,7 @@ export const listingsApi = {
   search: (filter: ListingFilter) => api.get<Page<ListingDto>>("listings", {}, { ...filter }),
   get: (id: string) => api.get<ListingDto>("listing", { id }),
   mine: () => api.get<{ items: ListingDto[] }>("myListings"),
-  create: (body: CreateListingRequest, key: string) =>
-    api.post<ListingDto>("listings", {}, body, key),
+  create: (body: CreateListingRequest, key: string) => api.post<ListingDto>("listings", {}, body, key),
   update: (id: string, body: PatchListingRequest, version: number) =>
     api.patch<ListingDto>("listing", { id }, body, version),
   remove: (id: string) => api.remove("listing", { id }),

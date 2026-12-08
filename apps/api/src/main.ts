@@ -20,7 +20,7 @@ export async function run(options: RunOptions): Promise<void> {
   if (!(await nodeIsRunning(config))) {
     throw new ConfigError(
       `No Hardhat node answers on 127.0.0.1:${config.nodePort}. Its chain lived in memory, so this deployment ` +
-        "cannot be continued: run `pnpm demo:reset` to create a fresh one.",
+        "cannot be continued: run `pnpm demo:reset` to create a fresh one."
     );
   }
 
@@ -38,17 +38,17 @@ export async function run(options: RunOptions): Promise<void> {
 
     const application = await startApplication(ctx);
     console.log(
-      `\n/// ${config.deployed ? "deployed" : "local"} mode · chain ${config.chainId} · deployment ${manifest.deploymentId}`,
+      `\n/// ${config.deployed ? "deployed" : "local"} mode · chain ${config.chainId} · deployment ${manifest.deploymentId}`
     );
     console.log(`  - application: ${config.publicOrigin}  (listening on 127.0.0.1:${config.port})`);
     console.log(`  - wallet RPC URL: ${ctx.mode.advertisedRpcUrl}`);
     console.log(
-      `  - wallet: ${config.useDevWallet ? "DEV WALLET (demo keys in the browser, no extension)" : "MetaMask"}`,
+      `  - wallet: ${config.useDevWallet ? "DEV WALLET (demo keys in the browser, no extension)" : "MetaMask"}`
     );
     if (config.deployed && config.useDevWallet) {
       console.warn(
         "  ! anyone with the public link can act as every demo account, admin and arbitrator included.\n" +
-          "    Remove USE_DEV_WALLET from .env and restart to require MetaMask.",
+          "    Remove USE_DEV_WALLET from .env and restart to require MetaMask."
       );
     }
     console.log(`  - malware scanner: ${ctx.storage.scanner.name}`);

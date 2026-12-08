@@ -21,7 +21,7 @@ withDefaults(
     warning: string;
     devWallet: boolean;
   }>(),
-  { side: "start" },
+  { side: "start" }
 );
 
 const route = useRoute();
@@ -58,11 +58,7 @@ function onPointerLeave(event: PointerEvent): void {
 
 function onFocusIn(event: FocusEvent): void {
   // keyboard only, clicks must not pin it open
-  if (
-    !compact.value &&
-    event.target instanceof HTMLElement &&
-    event.target.matches(":focus-visible")
-  )
+  if (!compact.value && event.target instanceof HTMLElement && event.target.matches(":focus-visible"))
     expand();
 }
 
@@ -87,8 +83,7 @@ function onKeydown(event: KeyboardEvent): void {
 function onDocumentPointerDown(event: PointerEvent): void {
   if (!open.value || (event.pointerType === "mouse" && !compact.value)) return;
   const target = event.target;
-  if (target instanceof Node && (panel.value?.contains(target) || toggle.value?.contains(target)))
-    return;
+  if (target instanceof Node && (panel.value?.contains(target) || toggle.value?.contains(target))) return;
   collapse();
 }
 
@@ -109,7 +104,7 @@ watch(
   () => route.fullPath,
   () => {
     if (compact.value || pointer !== "mouse") collapse();
-  },
+  }
 );
 
 onMounted(() => {

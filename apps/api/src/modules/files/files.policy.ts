@@ -29,7 +29,7 @@ async function viaDelivery(
   ctx: AppContext,
   file: FileRow,
   link: DeliveryLink,
-  viewer: string,
+  viewer: string
 ): Promise<FileGrant | null> {
   const grant: FileGrant = { downloadName: file.original_name };
   if (viewer === link.seller_wallet && link.uploader_wallet === viewer) return grant;
@@ -50,7 +50,7 @@ async function viaProduct(
   ctx: AppContext,
   file: FileRow,
   link: ProductLink,
-  viewer: string | null,
+  viewer: string | null
 ): Promise<FileGrant | null> {
   const grant: FileGrant = { downloadName: productFileName(link.title, file.mime) };
   if (viewer === link.creator_wallet) return grant;
@@ -78,7 +78,7 @@ export async function grantFor(
   ctx: AppContext,
   file: FileRow,
   links: FileLinks,
-  viewer: string | null,
+  viewer: string | null
 ): Promise<FileGrant | null> {
   for (const link of links.products) {
     const grant = await viaProduct(ctx, file, link, viewer);

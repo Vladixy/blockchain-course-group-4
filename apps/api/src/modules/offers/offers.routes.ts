@@ -1,10 +1,5 @@
 import { Router } from "express";
-import {
-  API_ROUTES,
-  createOfferSchema,
-  idParamSchema,
-  submitSignatureSchema,
-} from "@group4/shared";
+import { API_ROUTES, createOfferSchema, idParamSchema, submitSignatureSchema } from "@group4/shared";
 import type { AppContext } from "../../context.ts";
 import { validate } from "../../http/middleware/request-context.ts";
 import { requireRead, requireWrite } from "../../http/middleware/session.ts";
@@ -19,7 +14,7 @@ export function offersRoutes(ctx: AppContext): Router {
     ...requireWrite(ctx),
     id,
     validate("body", createOfferSchema),
-    controller.create,
+    controller.create
   );
   router.get(API_ROUTES.orderSigningPayload, ...requireRead(ctx), id, controller.signingPayload);
   router.post(
@@ -27,7 +22,7 @@ export function offersRoutes(ctx: AppContext): Router {
     ...requireWrite(ctx),
     id,
     validate("body", submitSignatureSchema),
-    controller.sign,
+    controller.sign
   );
   return router;
 }

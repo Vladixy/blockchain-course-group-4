@@ -281,20 +281,14 @@ export function createFigure(options: FigureOptions): BackdropFigure {
       .replace(
         "#include <normal_fragment_maps>",
         ShaderChunk.normal_fragment_maps
-          .replace(
-            "vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;",
-            FRAGMENT_RELIEF,
-          )
+          .replace("vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;", FRAGMENT_RELIEF)
           .replace(
             "mapN.xy *= normalScale;",
-            `mapN.xy *= normalScale * (1.0 + backdropCell(vFigurePosition) * ${CELL_RELIEF.toFixed(3)});`,
-          ),
+            `mapN.xy *= normalScale * (1.0 + backdropCell(vFigurePosition) * ${CELL_RELIEF.toFixed(3)});`
+          )
       )
       .replace("#include <aomap_fragment>", `#include <aomap_fragment>\n${FRAGMENT_OCCLUSION}`)
-      .replace(
-        "#include <emissivemap_fragment>",
-        `#include <emissivemap_fragment>\n${FRAGMENT_GLOW}`,
-      )
+      .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>\n${FRAGMENT_GLOW}`)
       .replace("#include <opaque_fragment>", `${FRAGMENT_FADE}\n#include <opaque_fragment>`);
   };
 
@@ -310,7 +304,7 @@ export function createFigure(options: FigureOptions): BackdropFigure {
       group.rotation.set(
         REST_PITCH + frame.pitch,
         REST_YAW + frame.forward * FORWARD_YAW + frame.yaw,
-        REST_ROLL + frame.roll,
+        REST_ROLL + frame.roll
       );
       group.position.set(0, frame.lift, -frame.recoil);
       // grows and sinks into the fog away from landing

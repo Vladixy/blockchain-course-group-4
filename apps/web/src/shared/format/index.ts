@@ -13,14 +13,10 @@ export function formatEth(value: bigint | string | null | undefined, unit = true
   const negative = wei < 0n;
   const absolute = negative ? -wei : wei;
   const whole = absolute / WEI_PER_ETH;
-  const fraction = (absolute % WEI_PER_ETH)
-    .toString()
-    .padStart(ETH_DECIMALS, "0")
-    .slice(0, SHOWN_DECIMALS);
+  const fraction = (absolute % WEI_PER_ETH).toString().padStart(ETH_DECIMALS, "0").slice(0, SHOWN_DECIMALS);
   const trimmed = fraction.replace(/0+$/, "");
   let text = trimmed === "" ? whole.toString() : `${whole}.${trimmed}`;
-  if (absolute > 0n && whole === 0n && trimmed === "")
-    text = `< 0.${"0".repeat(SHOWN_DECIMALS - 1)}1`;
+  if (absolute > 0n && whole === 0n && trimmed === "") text = `< 0.${"0".repeat(SHOWN_DECIMALS - 1)}1`;
   return `${negative ? "-" : ""}${text}${unit ? " ETH" : ""}`;
 }
 

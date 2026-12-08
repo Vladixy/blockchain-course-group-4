@@ -27,9 +27,6 @@ export function liveActionStates(order: OrderDto, chainTime: number): OrderActio
   });
 }
 
-export function findAction(
-  states: OrderActionState[],
-  action: OrderAction,
-): OrderActionState | null {
+export function findAction(states: OrderActionState[], action: OrderAction): OrderActionState | null {
   return states.find((state) => state.action === action) ?? null;
 }

@@ -10,9 +10,7 @@ withDefaults(defineProps<{ listing: ListingDto; label?: string }>(), { label: "L
 <template>
   <UiPanel :label="label" data-testid="listing-summary">
     <p class="summary__title">
-      <RouterLink :to="{ name: 'listing', params: { id: listing.id } }">{{
-        listing.title
-      }}</RouterLink>
+      <RouterLink :to="{ name: 'listing', params: { id: listing.id } }">{{ listing.title }}</RouterLink>
       <StateTag v-if="listing.status !== 'ACTIVE'" :state="listing.status" />
       <StateTag v-if="listing.hidden" state="HIDDEN" />
     </p>

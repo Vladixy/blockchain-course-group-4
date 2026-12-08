@@ -16,7 +16,7 @@ export function deliveriesRoutes(ctx: AppContext): Router {
     API_ROUTES.orderDeliveryDraft,
     ...requireWrite(ctx),
     validate("params", z.object({ id: uuidSchema, deliveryId: uuidSchema })),
-    controller.removeDraft,
+    controller.removeDraft
   );
   return router;
 }

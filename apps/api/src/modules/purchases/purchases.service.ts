@@ -10,7 +10,7 @@ import * as repo from "./purchases.repository.ts";
 // chain-confirmed licences only
 export async function listPurchases(
   ctx: AppContext,
-  auth: AuthContext,
+  auth: AuthContext
 ): Promise<{ items: PurchaseDto[]; indexedBlock: number }> {
   const licences = await repo.licencesOf(ctx.db, ctx.manifest.deploymentId, auth.wallet);
   const items: PurchaseDto[] = [];
@@ -26,7 +26,7 @@ export async function listPurchases(
         ctx.db,
         ctx.manifest.deploymentId,
         licence.resource_key,
-        auth.wallet,
+        auth.wallet
       );
       if (product !== null) {
         resourceId = product.id;
@@ -44,9 +44,7 @@ export async function listPurchases(
     }
 
     const file =
-      finalFileId === null
-        ? undefined
-        : (await fileRows(ctx, ctx.db, [finalFileId])).get(finalFileId);
+      finalFileId === null ? undefined : (await fileRows(ctx, ctx.db, [finalFileId])).get(finalFileId);
     items.push({
       kind: licence.kind === "PRODUCT" ? "PRODUCT" : "COMMISSION",
       resourceId,
@@ -68,7 +66,7 @@ export async function getBalance(ctx: AppContext, auth: AuthContext): Promise<Ba
   // null = unknown, not zero
   const creditWei = await ctx.chain.creditOf(auth.wallet).then(
     (credit) => credit.toString(),
-    () => null,
+    () => null
   );
   return {
     wallet: auth.wallet,

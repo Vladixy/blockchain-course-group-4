@@ -1,25 +1,12 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { RouterView, useRoute, useRouter } from "vue-router";
-import {
-  DevAccountSwitcher,
-  currentWallet,
-  logout,
-  roleLabel,
-  session,
-  switching,
-} from "@/features/auth";
+import { DevAccountSwitcher, currentWallet, logout, roleLabel, session, switching } from "@/features/auth";
 import { disputesNeedingAction, refreshDisputeAttention } from "@/features/disputes";
 import { openReports, refreshReportAttention } from "@/features/moderation";
 import { ordersNeedingAction, refreshOrderAttention } from "@/features/orders";
 import { FOOTER_NOTE } from "@/features/site";
-import {
-  chainClock,
-  pendingTransactions,
-  useChainClock,
-  walletMatches,
-  walletState,
-} from "@/shared/chain";
+import { chainClock, pendingTransactions, useChainClock, walletMatches, walletState } from "@/shared/chain";
 import { useAttentionRefresh } from "@/shared/composables";
 import { runtimeConfig } from "@/shared/config/runtime-config";
 import {
@@ -42,7 +29,7 @@ const config = runtimeConfig;
 useChainClock();
 
 const network = computed(() =>
-  config.value === null ? "" : `${config.value.mode} · chain ${config.value.chainId}`,
+  config.value === null ? "" : `${config.value.mode} · chain ${config.value.chainId}`
 );
 const warning = computed(() => {
   // wallet already moved on, by intent
@@ -54,22 +41,18 @@ const warning = computed(() => {
   return `The wallet is on another network. Switch it to chain ${config.value?.chainId ?? ""}.`;
 });
 const openPending = computed(
-  () => pendingTransactions.value.filter((entry) => entry.outcome === undefined).length,
+  () => pendingTransactions.value.filter((entry) => entry.outcome === undefined).length
 );
 const user = computed(() => session.value?.user ?? null);
 
 // nav counts: things waiting on this account
 useAttentionRefresh(
   () =>
-    user.value === null
-      ? null
-      : `${user.value.wallet}:${user.value.isArbitrator}:${user.value.isModerator}`,
-  [refreshOrderAttention, refreshDisputeAttention, refreshReportAttention],
+    user.value === null ? null : `${user.value.wallet}:${user.value.isArbitrator}:${user.value.isModerator}`,
+  [refreshOrderAttention, refreshDisputeAttention, refreshReportAttention]
 );
 const waitingLabel = (count: number) => `${count} ${count === 1 ? "needs" : "need"} your action`;
-const sells = computed(
-  () => user.value !== null && !user.value.isArbitrator && !user.value.isTreasury,
-);
+const sells = computed(() => user.value !== null && !user.value.isArbitrator && !user.value.isTreasury);
 
 async function leave(): Promise<void> {
   await logout();
@@ -98,9 +81,7 @@ async function leave(): Promise<void> {
     <template #session>
       <DevAccountSwitcher v-if="config?.useDevWallet" />
       <AppButton v-if="user" kind="text" data-testid="logout" @click="leave">log out</AppButton>
-      <AppButton v-else-if="!config?.useDevWallet" kind="text" :to="{ name: 'login' }"
-        >log in</AppButton
-      >
+      <AppButton v-else-if="!config?.useDevWallet" kind="text" :to="{ name: 'login' }">log in</AppButton>
     </template>
 
     <SideNavGroup icon="market" label="market">
@@ -129,12 +110,7 @@ async function leave(): Promise<void> {
           count-badge
           data-testid="nav-orders"
         />
-        <SideNavItem
-          :to="{ name: 'purchases' }"
-          icon="purchases"
-          label="purchases"
-          :match="['purchases']"
-        />
+        <SideNavItem :to="{ name: 'purchases' }" icon="purchases" label="purchases" :match="['purchases']" />
       </SideNavGroup>
       <SideNavGroup v-if="sells" icon="selling" label="selling">
         <SideNavItem
@@ -179,23 +155,12 @@ async function leave(): Promise<void> {
         count-badge
         data-testid="nav-reports"
       />
-      <SideNavItem
-        :to="{ name: 'my-profile' }"
-        icon="profile"
-        label="profile"
-        :match="['my-profile']"
-      />
+      <SideNavItem :to="{ name: 'my-profile' }" icon="profile" label="profile" :match="['my-profile']" />
     </template>
     <SideNavItem :to="{ name: 'about' }" icon="about" label="about" :match="['about']" />
 
     <template #foot>
-      <SideNavItem
-        v-if="user"
-        icon="logout"
-        label="log out"
-        data-testid="nav-logout"
-        @click="leave"
-      />
+      <SideNavItem v-if="user" icon="logout" label="log out" data-testid="nav-logout" @click="leave" />
       <SideNavItem v-else :to="{ name: 'login' }" icon="login" label="log in" :match="['login']" />
     </template>
   </SideNav>
@@ -209,16 +174,16 @@ async function leave(): Promise<void> {
     <div v-if="config?.sync.halted" class="banner">
       <NoticeBox tone="danger" title="[ UNAVAILABLE ] This deployment is no longer served">
         <p>
-          {{ config.sync.haltedReason }}. The chain was reset or replaced. The operator has to run
-          the reset command; until then nothing here can be trusted or changed.
+          {{ config.sync.haltedReason }}. The chain was reset or replaced. The operator has to run the reset
+          command; until then nothing here can be trusted or changed.
         </p>
       </NoticeBox>
     </div>
     <div v-else-if="!chainClock.reachable" class="banner">
       <NoticeBox tone="warn" title="[ NODE UNREACHABLE ] The blockchain node does not answer">
         <p>
-          States and deadlines on this page may be out of date. Transactions cannot be sent until
-          the node is back.
+          States and deadlines on this page may be out of date. Transactions cannot be sent until the node is
+          back.
         </p>
       </NoticeBox>
     </div>

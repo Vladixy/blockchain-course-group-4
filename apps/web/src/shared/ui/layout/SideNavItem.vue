@@ -33,7 +33,7 @@ const props = withDefaults(
     head: false,
     expanded: false,
     current: false,
-  },
+  }
 );
 const emit = defineEmits<{ click: [event: MouseEvent] }>();
 
@@ -82,14 +82,10 @@ onBeforeUnmount(() => {
         </span>
         <span class="item__label">{{ label }}</span>
         <template v-if="count > 0 && countBadge && !head">
-          <span class="item__tail item__badge" aria-hidden="true">{{
-            count > 99 ? "99+" : count
-          }}</span>
+          <span class="item__tail item__badge" aria-hidden="true">{{ count > 99 ? "99+" : count }}</span>
           <span v-if="countLabel" class="visually-hidden">{{ `, ${countLabel}` }}</span>
         </template>
-        <span v-else-if="count > 0 && countLabel" class="item__tail item__tail--count">{{
-          countLabel
-        }}</span>
+        <span v-else-if="count > 0 && countLabel" class="item__tail item__tail--count">{{ countLabel }}</span>
         <span v-if="head" class="item__tail item__tail--chevron"
           ><AppIcon name="chevron" size="small"
         /></span>
@@ -312,9 +308,7 @@ onBeforeUnmount(() => {
   }
 
   .item:hover .item__icon {
-    translate: calc(
-        -1 * (1 - var(--sidebar-icon-motion)) * var(--sidebar-hover-shift) * var(--side-sign, 1)
-      )
+    translate: calc(-1 * (1 - var(--sidebar-icon-motion)) * var(--sidebar-hover-shift) * var(--side-sign, 1))
       0;
   }
 

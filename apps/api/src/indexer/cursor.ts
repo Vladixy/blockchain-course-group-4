@@ -9,9 +9,7 @@ export interface Cursor {
 }
 
 // last fully applied block, moves only in batch tx
-export async function readCursor(
-  ctx: AppContext,
-): Promise<{ cursor: Cursor; haltedReason: string | null }> {
+export async function readCursor(ctx: AppContext): Promise<{ cursor: Cursor; haltedReason: string | null }> {
   const row = await findDeployment(ctx.db, ctx.manifest.deploymentId);
   if (row === null) throw new Error("The active deployment is missing from the database");
   return {

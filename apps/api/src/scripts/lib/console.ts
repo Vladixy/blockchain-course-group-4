@@ -30,6 +30,6 @@ export function runScript(main: () => Promise<void>): void {
     (error: unknown) => {
       console.error(`\nFailed: ${error instanceof Error ? error.message : String(error)}`);
       process.exit(1);
-    },
+    }
   );
 }

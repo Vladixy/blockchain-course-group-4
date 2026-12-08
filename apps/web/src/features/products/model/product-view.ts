@@ -26,7 +26,7 @@ export function sameHash(a: string | null | undefined, b: string | null | undefi
 export function checkFinalizedTerms(
   finalized: FinalizeProductDto,
   deploymentId: string,
-  creator: string,
+  creator: string
 ): string[] {
   const { terms } = finalized;
   const problems: string[] = [];

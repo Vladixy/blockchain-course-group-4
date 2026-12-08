@@ -10,8 +10,6 @@ runScript(async () => {
   heading("Ready");
   step(`deployment ${manifest.deploymentId}`);
   step(`contract ${manifest.contractAddress}`);
-  step(
-    "the Hardhat node keeps running in the background; `pnpm demo:stop` stops it (and loses the chain)",
-  );
+  step("the Hardhat node keeps running in the background; `pnpm demo:stop` stops it (and loses the chain)");
   step("next: `pnpm dev`, then open " + config.publicOrigin);
 });

@@ -14,7 +14,7 @@ withDefaults(
     disabled?: boolean;
     autocomplete?: string;
   }>(),
-  { type: "text", disabled: false, autocomplete: "off" },
+  { type: "text", disabled: false, autocomplete: "off" }
 );
 const model = defineModel<string>({ required: true });
 const id = useId();

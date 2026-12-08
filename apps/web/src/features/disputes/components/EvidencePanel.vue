@@ -30,7 +30,7 @@ const textError = ref("");
 const added = ref(false);
 
 const maxBytes = computed(
-  () => runtimeConfig.value?.fileLimits.maxEvidenceBytes ?? FILE_LIMITS.maxEvidenceBytes,
+  () => runtimeConfig.value?.fileLimits.maxEvidenceBytes ?? FILE_LIMITS.maxEvidenceBytes
 );
 const isParty = computed(() => props.dispute.role === "BUYER" || props.dispute.role === "SELLER");
 const now = computed(() => (clock.value.time > 0 ? clock.value.time : props.dispute.chainTime));
@@ -56,7 +56,7 @@ async function add(): Promise<void> {
   }
   if (file.value !== null && file.value.size > maxBytes.value) return;
   const updated = await submit((key) =>
-    disputesApi.addEvidence(props.dispute.id, text.value.trim(), file.value, key),
+    disputesApi.addEvidence(props.dispute.id, text.value.trim(), file.value, key)
   );
   if (updated === null) return;
   text.value = "";
@@ -88,9 +88,7 @@ async function add(): Promise<void> {
           >
             {{ item.file.name }}
           </AppButton>
-          <span class="muted">
-            · {{ item.file.mime }} · {{ formatBytes(item.file.sizeBytes) }}</span
-          >
+          <span class="muted"> · {{ item.file.mime }} · {{ formatBytes(item.file.sizeBytes) }}</span>
         </p>
       </li>
     </ol>
@@ -135,9 +133,7 @@ async function add(): Promise<void> {
       <NoticeBox v-if="error" tone="danger" title="Not added"
         ><p>{{ error }}</p></NoticeBox
       >
-      <NoticeBox v-if="added" tone="ok" title="Added"
-        ><p>Your evidence is part of the case.</p></NoticeBox
-      >
+      <NoticeBox v-if="added" tone="ok" title="Added"><p>Your evidence is part of the case.</p></NoticeBox>
     </template>
   </UiPanel>
 </template>

@@ -20,16 +20,14 @@ const props = defineProps<{ order: OrderDto; actions: ActionMap }>();
 const chain = computed(() => props.order.chain);
 const outcome = computed(() => chain.value?.outcome ?? "NONE");
 const depositToBuyer = computed(
-  () => chain.value?.depositRecipient?.toLowerCase() === props.order.buyerWallet.toLowerCase(),
+  () => chain.value?.depositRecipient?.toLowerCase() === props.order.buyerWallet.toLowerCase()
 );
 const ownCredit = computed(() => {
   const c = chain.value;
   if (c === null) return 0n;
   if (props.order.role === "SELLER") return BigInt(c.sellerCreditWei ?? "0");
   if (props.order.role === "BUYER")
-    return (
-      BigInt(c.buyerRefundWei ?? "0") + (depositToBuyer.value ? BigInt(c.depositWei ?? "0") : 0n)
-    );
+    return BigInt(c.buyerRefundWei ?? "0") + (depositToBuyer.value ? BigInt(c.depositWei ?? "0") : 0n);
   return 0n;
 });
 const publish = computed(() => props.actions.PUBLISH_RESALE);
@@ -69,18 +67,11 @@ const publish = computed(() => props.actions.PUBLISH_RESALE);
     </KeyValueList>
 
     <NoticeBox v-if="ownCredit > 0n" tone="ok" title="You have credit from this order" class="gap">
-      <p>
-        <EthAmount :wei="ownCredit" strong /> is credited to you on the contract until you withdraw
-        it.
-      </p>
+      <p><EthAmount :wei="ownCredit" strong /> is credited to you on the contract until you withdraw it.</p>
     </NoticeBox>
 
     <ActionRow class="gap">
-      <AppButton
-        v-if="ownCredit > 0n"
-        kind="text"
-        :to="{ name: 'balance' }"
-        data-testid="withdraw-link"
+      <AppButton v-if="ownCredit > 0n" kind="text" :to="{ name: 'balance' }" data-testid="withdraw-link"
         >withdraw your balance</AppButton
       >
       <AppButton

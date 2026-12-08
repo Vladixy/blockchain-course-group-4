@@ -1,13 +1,7 @@
 import type { Db } from "./client.ts";
 
 // sole reader of USE_SOFT_DELETE, sole deleter
-export const DELETABLE_TABLES = [
-  "commission_listings",
-  "orders",
-  "deliveries",
-  "products",
-  "files",
-] as const;
+export const DELETABLE_TABLES = ["commission_listings", "orders", "deliveries", "products", "files"] as const;
 export type DeletableTable = (typeof DELETABLE_TABLES)[number];
 
 // every query on a deletable table uses it
@@ -34,17 +28,15 @@ export async function deleteRecord(
   useSoftDelete: boolean,
   table: DeletableTable,
   id: string,
-  fileIds: string[],
+  fileIds: string[]
 ): Promise<DeleteOutcome> {
   if (!DELETABLE_TABLES.includes(table)) throw new Error(`Table ${table} is not deletable`);
   if (useSoftDelete) {
-    await db.query(`UPDATE ${table} SET deleted_at = now() WHERE id = $1 AND deleted_at IS NULL`, [
-      id,
-    ]);
+    await db.query(`UPDATE ${table} SET deleted_at = now() WHERE id = $1 AND deleted_at IS NULL`, [id]);
     if (fileIds.length > 0) {
       await db.query(
         "UPDATE files SET deleted_at = now() WHERE id = ANY($1::uuid[]) AND deleted_at IS NULL",
-        [fileIds],
+        [fileIds]
       );
     }
     return { erasedFiles: [] };
@@ -58,10 +50,9 @@ export async function deleteRecord(
     storage_name: string;
     purpose: string;
     stored_bytes: number;
-  }>(
-    "DELETE FROM files WHERE id = ANY($1::uuid[]) RETURNING id, storage_name, purpose, stored_bytes",
-    [fileIds],
-  );
+  }>("DELETE FROM files WHERE id = ANY($1::uuid[]) RETURNING id, storage_name, purpose, stored_bytes", [
+    fileIds,
+  ]);
   return {
     erasedFiles: removed.rows.map((row) => ({
       id: row.id,

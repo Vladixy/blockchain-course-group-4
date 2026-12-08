@@ -24,7 +24,7 @@ import { toDraftDto } from "./deliveries.serializer.ts";
 export async function requireUploadableOrder(
   ctx: AppContext,
   auth: AuthContext,
-  orderId: string,
+  orderId: string
 ): Promise<OrderRow> {
   ctx.sync.assertSynced();
   const { row, role } = await loadPartyOrder(ctx, ctx.db, auth.wallet, orderId);
@@ -32,21 +32,17 @@ export async function requireUploadableOrder(
   if (row.chain_state !== "FUNDED" && row.chain_state !== "SUBMITTED") {
     throw errors.conflict(
       "Deliveries can be uploaded only while the order is funded or submitted",
-      "ORDER_STATE_CONFLICT",
+      "ORDER_STATE_CONFLICT"
     );
   }
   return row;
 }
 
-async function draftDtos(
-  ctx: AppContext,
-  db: Db,
-  rows: DeliveryRow[],
-): Promise<DeliveryDraftDto[]> {
+async function draftDtos(ctx: AppContext, db: Db, rows: DeliveryRow[]): Promise<DeliveryDraftDto[]> {
   const files = await fileRows(
     ctx,
     db,
-    rows.flatMap((row) => [row.final_file_id, row.preview_file_id]),
+    rows.flatMap((row) => [row.final_file_id, row.preview_file_id])
   );
   const result: DeliveryDraftDto[] = [];
   for (const row of rows) {
@@ -54,12 +50,7 @@ async function draftDtos(
     if (final === undefined) continue;
     const preview = row.preview_file_id === null ? undefined : files.get(row.preview_file_id);
     result.push(
-      toDraftDto(
-        row,
-        toFileRef(final),
-        preview === undefined ? null : toFileRef(preview),
-        final.checks,
-      ),
+      toDraftDto(row, toFileRef(final), preview === undefined ? null : toFileRef(preview), final.checks)
     );
   }
   return result;
@@ -71,11 +62,10 @@ export async function recordUpload(
   tx: Db,
   auth: AuthContext,
   order: OrderRow,
-  upload: PreparedUpload,
+  upload: PreparedUpload
 ): Promise<DeliveryDraftDto> {
   const final = upload.final;
-  if (final === null || final.encryption === null)
-    throw errors.badRequest("The upload has no final file");
+  if (final === null || final.encryption === null) throw errors.badRequest("The upload has no final file");
   await countUpload(ctx, tx, auth.wallet);
   await persistPreparedFiles(ctx, tx, auth.wallet, [final, upload.preview]);
 
@@ -89,8 +79,7 @@ export async function recordUpload(
       sha256: final.sha256,
       ciphertextSha256: final.encryption.ciphertextSha256,
     },
-    preview:
-      upload.preview === null ? null : { fileId: upload.preview.id, sha256: upload.preview.sha256 },
+    preview: upload.preview === null ? null : { fileId: upload.preview.id, sha256: upload.preview.sha256 },
   });
   const manifestId = randomUUID();
   await repo.insertManifest(tx, {
@@ -118,13 +107,7 @@ export async function recordUpload(
   });
   // hash submitted first, file uploaded later
   if (order.content_hash === contentHash && order.manifest_hash !== null) {
-    await repo.confirmMatchingUpload(
-      tx,
-      order.id,
-      order.seller_wallet,
-      contentHash,
-      order.manifest_hash,
-    );
+    await repo.confirmMatchingUpload(tx, order.id, order.seller_wallet, contentHash, order.manifest_hash);
   }
   const row = await repo.findDelivery(tx, deliveryId);
   if (row === null) throw new Error("Delivery missing after insert");
@@ -138,17 +121,13 @@ const FILE_MISSING: CheckResultDto = { code: "FILE_MISSING", message: CHECK_MESS
 // advisory only; file-missing when no hash match
 export function checksForConfirmed(
   confirmed: { checks: CheckResultDto[] } | null,
-  onChain: boolean,
+  onChain: boolean
 ): CheckResultDto[] {
   if (!onChain) return [];
   return confirmed === null ? [FILE_MISSING] : confirmed.checks;
 }
 
-export async function getDelivery(
-  ctx: AppContext,
-  auth: AuthContext,
-  orderId: string,
-): Promise<DeliveryDto> {
+export async function getDelivery(ctx: AppContext, auth: AuthContext, orderId: string): Promise<DeliveryDto> {
   const { row: order, role } = await loadViewableOrder(ctx, ctx.db, auth.wallet, orderId);
   const onChain =
     order.content_hash !== null && order.manifest_hash !== null && order.review_deadline !== null
@@ -163,10 +142,7 @@ export async function getDelivery(
   let confirmed: DeliveryDto["confirmed"] = null;
   let confirmedChecks: { checks: CheckResultDto[] } | null = null;
   if (confirmedRow !== null && onChain !== null) {
-    const files = await fileRows(ctx, ctx.db, [
-      confirmedRow.final_file_id,
-      confirmedRow.preview_file_id,
-    ]);
+    const files = await fileRows(ctx, ctx.db, [confirmedRow.final_file_id, confirmedRow.preview_file_id]);
     const final = files.get(confirmedRow.final_file_id);
     const manifest = await repo.findManifest(ctx.db, confirmedRow.manifest_id);
     if (final !== undefined && manifest !== null) {
@@ -211,7 +187,7 @@ export async function deleteDraft(
   tx: Db,
   auth: AuthContext,
   orderId: string,
-  deliveryId: string,
+  deliveryId: string
 ) {
   const { row: order, role } = await loadPartyOrder(ctx, tx, auth.wallet, orderId);
   const delivery = await repo.findDelivery(tx, deliveryId);
@@ -226,7 +202,7 @@ export async function deleteDraft(
   if (delivery.submitted) {
     throw errors.conflict(
       "The submitted delivery is part of the order record and cannot be deleted",
-      "NOT_DELETABLE",
+      "NOT_DELETABLE"
     );
   }
   const fileIds = [

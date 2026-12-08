@@ -74,7 +74,7 @@ async function seed(ctx: AppContext): Promise<string> {
 export async function seedDemoData(
   config: AppConfig,
   manifest: DeploymentManifest,
-  connection: DbConnectionConfig,
+  connection: DbConnectionConfig
 ): Promise<string> {
   const ctx = await buildContext(config, manifest, connection);
   try {

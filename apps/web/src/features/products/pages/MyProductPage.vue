@@ -134,9 +134,9 @@ const draftFingerprint = computed(() => {
         data-testid="product-hidden"
       >
         <p>
-          Hidden from public listings: its file matches a commission delivery without a
-          resale-permitted licence, or a moderator hid it after a report. Buyers who hold a licence
-          keep it. Contact the moderator if you think this is wrong.
+          Hidden from public listings: its file matches a commission delivery without a resale-permitted
+          licence, or a moderator hid it after a report. Buyers who hold a licence keep it. Contact the
+          moderator if you think this is wrong.
         </p>
       </NoticeBox>
 
@@ -153,11 +153,7 @@ const draftFingerprint = computed(() => {
               : 'A commissioned product uses the file you delivered in its source order. Nothing is uploaded; the contract checks that the hashes are the delivered ones.'
           "
         >
-          <ArtifactUpload
-            v-if="product.sourceType === 'READY'"
-            :product="product"
-            @uploaded="onUploaded"
-          />
+          <ArtifactUpload v-if="product.sourceType === 'READY'" :product="product" @uploaded="onUploaded" />
           <template v-else>
             <KeyValueList v-if="product.finalFile">
               <dt>Delivered file</dt>
@@ -235,9 +231,7 @@ const draftFingerprint = computed(() => {
             <span v-else>-</span>
           </dd>
           <dt>Product key</dt>
-          <dd>
-            <HashValue v-if="product.productKey" :value="product.productKey" /><span v-else>-</span>
-          </dd>
+          <dd><HashValue v-if="product.productKey" :value="product.productKey" /><span v-else>-</span></dd>
         </KeyValueList>
       </UiPanel>
     </template>

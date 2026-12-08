@@ -11,7 +11,7 @@ export function requestsController(ctx: AppContext) {
       const auth = authOf(res);
       const input = validated<CreateOrderRequest>(res, "body");
       const result = await idempotent(ctx, req, res, 201, (tx) =>
-        service.createRequest(ctx, tx, auth, input),
+        service.createRequest(ctx, tx, auth, input)
       );
       res.status(result.status).json(await service.viewAfter(ctx, auth, result.body.id));
     }),
@@ -25,9 +25,7 @@ export function requestsController(ctx: AppContext) {
       const auth = authOf(res);
       const { id } = validated<{ id: string }>(res, "params");
       const { reason } = validated<RejectOrderRequest>(res, "body");
-      await idempotent(ctx, req, res, 200, (tx) =>
-        service.rejectRequest(ctx, tx, auth, id, reason),
-      );
+      await idempotent(ctx, req, res, 200, (tx) => service.rejectRequest(ctx, tx, auth, id, reason));
       res.json(await service.viewAfter(ctx, auth, id));
     }),
     remove: handler(async (_req, res) => {

@@ -21,25 +21,25 @@ import { FileStorage } from "./storage/file-store.ts";
 export async function buildContext(
   config: AppConfig,
   manifest: DeploymentManifest,
-  connection: DbConnectionConfig,
+  connection: DbConnectionConfig
 ): Promise<AppContext> {
   const db = createPool(connection);
   try {
     const deployment = await findDeployment(db, manifest.deploymentId);
     if (deployment === null || !deployment.active) {
       throw new ConfigError(
-        "The manifest's deployment is not the active one in the database. Run `pnpm demo:reset`.",
+        "The manifest's deployment is not the active one in the database. Run `pnpm demo:reset`."
       );
     }
     const master = loadMasterKey(localPaths(config).masterKey);
     if (master === null) {
       throw new ConfigError(
-        "The master encryption key is missing. Restore the matching backup of .local/keys, or run `pnpm demo:reset`.",
+        "The master encryption key is missing. Restore the matching backup of .local/keys, or run `pnpm demo:reset`."
       );
     }
     if (!verifyKeyCheck(master, deployment.key_check)) {
       throw new ConfigError(
-        "The master encryption key does not match this deployment's data. Restore the matching backup, or run `pnpm demo:reset`.",
+        "The master encryption key does not match this deployment's data. Restore the matching backup, or run `pnpm demo:reset`."
       );
     }
     const scanner = createScanner(config.malwareScanner, config.malwareScannerPath, (message) => {

@@ -34,25 +34,14 @@ export interface OrderViewInput {
 
 // expired before the db catches up
 export function effectiveRequestState(row: OrderRow, now: Date = new Date()): StoredRequestState {
-  if (row.request_state === "REQUESTED" && row.expires_at.getTime() <= now.getTime())
-    return "EXPIRED";
+  if (row.request_state === "REQUESTED" && row.expires_at.getTime() <= now.getTime()) return "EXPIRED";
   return row.request_state;
 }
 
-export function agreementStateOf(
-  row: OrderRow,
-  offer: OfferView | null,
-  chainTime: number,
-): AgreementState {
+export function agreementStateOf(row: OrderRow, offer: OfferView | null, chainTime: number): AgreementState {
   const signed = offer?.signed ?? { buyer: false, seller: false };
   const expiry = offer === null ? null : Number(offer.terms.fundingExpiry);
-  return deriveAgreementState(
-    effectiveRequestState(row),
-    signed,
-    row.invalidated,
-    expiry,
-    chainTime,
-  );
+  return deriveAgreementState(effectiveRequestState(row), signed, row.invalidated, expiry, chainTime);
 }
 
 function chainOf(row: OrderRow): OrderChainDto | null {

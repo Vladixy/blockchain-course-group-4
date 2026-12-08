@@ -3,14 +3,7 @@ import { computed } from "vue";
 import { disputeDepositOf, feeOf, LICENCE_MODE_LABELS } from "@group4/shared";
 import type { OrderDto } from "@group4/shared";
 import { formatTime } from "@/shared/format";
-import {
-  AppButton,
-  DeadlineCountdown,
-  EthAmount,
-  KeyValueList,
-  StateTag,
-  UiPanel,
-} from "@/shared/ui";
+import { AppButton, DeadlineCountdown, EthAmount, KeyValueList, StateTag, UiPanel } from "@/shared/ui";
 import { nextDeadline, priceOf, turnOf } from "../model/order-actions";
 import OrderTimeline from "./OrderTimeline.vue";
 
@@ -26,22 +19,18 @@ const deadline = computed(() => nextDeadline(props.order, props.time));
 // state is shared, the turn is per role
 const turn = computed(() => turnOf(props.order, props.time));
 const fee = computed(() => (price.value === null ? null : feeOf(BigInt(price.value))));
-const deposit = computed(() =>
-  price.value === null ? null : disputeDepositOf(BigInt(price.value)),
-);
+const deposit = computed(() => (price.value === null ? null : disputeDepositOf(BigInt(price.value))));
 const bothSigned = computed(
   () =>
     props.order.chain !== null ||
-    (props.order.offer?.signed.buyer === true && props.order.offer.signed.seller),
+    (props.order.offer?.signed.buyer === true && props.order.offer.signed.seller)
 );
 </script>
 
 <template>
   <UiPanel label="State" data-testid="order-side">
     <p class="state">
-      <span data-testid="order-state" :data-state="displayState"
-        ><StateTag :state="displayState"
-      /></span>
+      <span data-testid="order-state" :data-state="displayState"><StateTag :state="displayState" /></span>
     </p>
     <p
       v-if="turn"
@@ -54,11 +43,7 @@ const bothSigned = computed(
     </p>
     <p class="muted" data-testid="order-role">You are {{ ROLE_WORDS[order.role] }}.</p>
     <p v-if="deadline" class="deadline" data-testid="order-next-deadline">
-      <DeadlineCountdown
-        v-if="deadline.chainTime"
-        :deadline="deadline.at"
-        :label="deadline.label"
-      />
+      <DeadlineCountdown v-if="deadline.chainTime" :deadline="deadline.at" :label="deadline.label" />
       <template v-else>{{ deadline.label }} {{ formatTime(deadline.at) }}</template>
     </p>
   </UiPanel>
@@ -73,9 +58,7 @@ const bothSigned = computed(
         <dt>Platform fee</dt>
         <dd><EthAmount :wei="fee" /> <span class="muted">from the seller's share</span></dd>
         <dt>Dispute deposit</dt>
-        <dd>
-          <EthAmount :wei="deposit" /> <span class="muted">paid only if the buyer disputes</span>
-        </dd>
+        <dd><EthAmount :wei="deposit" /> <span class="muted">paid only if the buyer disputes</span></dd>
       </template>
       <template v-else>
         <dt>Buyer refund</dt>

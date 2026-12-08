@@ -41,7 +41,7 @@ export function requireManifest(config: AppConfig): DeploymentManifest {
   if (manifest.chainId !== config.chainId) {
     throw new ConfigError(
       `The deployment was created for chain ${manifest.chainId} but CHAIN_ID is ${config.chainId}. ` +
-        "Changing the mode or chain needs `pnpm demo:reset`.",
+        "Changing the mode or chain needs `pnpm demo:reset`."
     );
   }
   return manifest;

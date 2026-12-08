@@ -22,14 +22,14 @@ export function listingsRoutes(ctx: AppContext): Router {
     API_ROUTES.listings,
     ...requireWrite(ctx),
     validate("body", createListingSchema),
-    controller.create,
+    controller.create
   );
   router.patch(
     API_ROUTES.listing,
     ...requireWrite(ctx),
     id,
     validate("body", patchListingSchema),
-    controller.patch,
+    controller.patch
   );
   router.delete(API_ROUTES.listing, ...requireWrite(ctx), id, controller.remove);
   return router;

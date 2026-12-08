@@ -13,7 +13,7 @@ export class ApiError extends Error {
     code: string,
     message: string,
     details: unknown = null,
-    requestId: string | null = null,
+    requestId: string | null = null
   ) {
     super(message);
     this.status = status;
@@ -70,7 +70,7 @@ async function send<T>(
   method: string,
   route: ApiRouteName,
   params: Params,
-  options: SendOptions = {},
+  options: SendOptions = {}
 ): Promise<T> {
   const headers: Record<string, string> = { accept: options.accept ?? "application/json" };
   const deploymentId = runtimeConfig.value?.deploymentId;
@@ -96,11 +96,7 @@ async function send<T>(
       credentials: "same-origin",
     });
   } catch {
-    throw new ApiError(
-      0,
-      "NETWORK",
-      "The server cannot be reached. Check that it is running and try again.",
-    );
+    throw new ApiError(0, "NETWORK", "The server cannot be reached. Check that it is running and try again.");
   }
   if (response.status === 204) return undefined as T;
   const isJson = (response.headers.get("content-type") ?? "").includes("application/json");
@@ -123,8 +119,7 @@ export const api = {
     send<T>("GET", route, params, { accept }),
   post: <T>(route: ApiRouteName, params: Params = {}, body: unknown = {}, key?: string) =>
     send<T>("POST", route, params, key === undefined ? { body } : { body, key }),
-  put: <T>(route: ApiRouteName, params: Params, body: unknown) =>
-    send<T>("PUT", route, params, { body }),
+  put: <T>(route: ApiRouteName, params: Params, body: unknown) => send<T>("PUT", route, params, { body }),
   patch: <T>(route: ApiRouteName, params: Params, body: unknown, version?: number) =>
     send<T>("PATCH", route, params, version === undefined ? { body } : { body, version }),
   remove: (route: ApiRouteName, params: Params) => send<undefined>("DELETE", route, params),

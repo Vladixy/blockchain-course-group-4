@@ -22,9 +22,7 @@ const columns: Column[] = [
   { key: "found", label: "Found" },
   { key: "status", label: "Result" },
 ];
-const mismatches = computed(
-  () => rows.value?.filter((entry) => entry.status === "mismatch").length ?? 0,
-);
+const mismatches = computed(() => rows.value?.filter((entry) => entry.status === "mismatch").length ?? 0);
 const WORDS = { match: "MATCH", mismatch: "MISMATCH", absent: "NOT YET" } as const;
 
 async function verify(): Promise<void> {
@@ -34,7 +32,7 @@ async function verify(): Promise<void> {
     const chain = await readChainRecord(
       props.record.orderKey,
       props.record.typedData.message,
-      props.record.transactions.map((tx) => tx.txHash),
+      props.record.transactions.map((tx) => tx.txHash)
     );
     block.value = chain.block;
     rows.value = verifyRecord(props.record, chain, runtimeConfig.value);
@@ -83,9 +81,8 @@ async function verify(): Promise<void> {
         data-result="mismatch"
       >
         <p>
-          Checked at block {{ block }}; the record reflects block {{ record.reflectsBlock.number }}.
-          A later delivery or settlement also shows as a mismatch: reload the record and verify
-          again.
+          Checked at block {{ block }}; the record reflects block {{ record.reflectsBlock.number }}. A later
+          delivery or settlement also shows as a mismatch: reload the record and verify again.
         </p>
       </NoticeBox>
       <DataTable

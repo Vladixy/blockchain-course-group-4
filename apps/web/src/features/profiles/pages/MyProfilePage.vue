@@ -23,9 +23,7 @@ const router = useRouter();
 const next = computed(() => {
   const target = route.query["next"];
   // in-app paths only, no open redirect
-  return typeof target === "string" && target.startsWith("/") && !target.startsWith("//")
-    ? target
-    : null;
+  return typeof target === "string" && target.startsWith("/") && !target.startsWith("//") ? target : null;
 });
 
 const displayName = ref("");
@@ -61,15 +59,13 @@ async function savePublic(): Promise<void> {
   publicError.value = "";
   const parsed = patchProfileSchema.safeParse({ displayName: displayName.value, bio: bio.value });
   const failed = new Set(
-    parsed.success ? [] : parsed.error.issues.map((issue) => String(issue.path[0] ?? "")),
+    parsed.success ? [] : parsed.error.issues.map((issue) => String(issue.path[0] ?? ""))
   );
   publicFieldError.value = {
     displayName: failed.has("displayName")
       ? `Enter a display name of up to ${TEXT_LIMITS.displayName} characters.`
       : "",
-    bio: failed.has("bio")
-      ? `Up to ${TEXT_LIMITS.bio} characters, without control characters.`
-      : "",
+    bio: failed.has("bio") ? `Up to ${TEXT_LIMITS.bio} characters, without control characters.` : "",
   };
   if (!parsed.success) return;
   publicBusy.value = true;
@@ -142,12 +138,7 @@ async function saveLegal(): Promise<void> {
       >
     </template>
 
-    <NoticeBox
-      v-if="next"
-      tone="warn"
-      title="Legal identity needed"
-      data-testid="profile-next-notice"
-    >
+    <NoticeBox v-if="next" tone="warn" title="Legal identity needed" data-testid="profile-next-notice">
       <p>Declare your legal identity below. After saving you return to the page you came from.</p>
       <AppButton kind="text" :to="next">go back without saving</AppButton>
     </NoticeBox>
@@ -199,27 +190,20 @@ async function saveLegal(): Promise<void> {
         </FormStack>
       </UiPanel>
 
-      <UiPanel
-        label="Private: declared legal identity"
-        tone="raised"
-        data-testid="legal-identity-form"
-      >
+      <UiPanel label="Private: declared legal identity" tone="raised" data-testid="legal-identity-form">
         <div class="private-note">
           <p class="strong">
-            Private: never on your profile, never on-chain, not visible to moderators or
-            arbitrators. Self-declared and not verified.
+            Private: never on your profile, never on-chain, not visible to moderators or arbitrators.
+            Self-declared and not verified.
           </p>
           <details>
             <summary>How it is used</summary>
             <ul>
               <li>Needed before you send a commission request or make an offer.</li>
               <li>
-                Each offer seals a snapshot of both parties' details under a hash that both of you
-                sign.
+                Each offer seals a snapshot of both parties' details under a hash that both of you sign.
               </li>
-              <li>
-                The other party can read your snapshot only if a dispute is opened on that order.
-              </li>
+              <li>The other party can read your snapshot only if a dispute is opened on that order.</li>
               <li>Changes apply to future offers only.</li>
               <li>Deleted with the deployment at reset.</li>
             </ul>

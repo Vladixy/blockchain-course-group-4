@@ -20,20 +20,16 @@ export function disputeWaiting(dispute: DisputeDto, clockTime: number): string |
   if (dispute.status !== "ACTIVE" || dispute.outcome !== null) return null;
   if (dispute.arbitrationDeadline === null || disputeStep(dispute, clockTime) !== null) return null;
   const timely = Math.max(dispute.chainTime, clockTime) <= dispute.arbitrationDeadline;
-  return timely
-    ? "Waiting for the arbitrator to decide"
-    : "Deadline passed; the buyer can claim a refund";
+  return timely ? "Waiting for the arbitrator to decide" : "Deadline passed; the buyer can claim a refund";
 }
 
 const list = attentionList(() =>
-  session.value === null ? null : disputesApi.list("active").then((page) => page.items),
+  session.value === null ? null : disputesApi.list("active").then((page) => page.items)
 );
 
 export const refreshDisputeAttention = list.refresh;
 export const noteDisputes = list.note;
 
 export const disputesNeedingAction = computed(
-  () =>
-    list.items.value.filter((dispute) => disputeStep(dispute, chainClock.value.time) !== null)
-      .length,
+  () => list.items.value.filter((dispute) => disputeStep(dispute, chainClock.value.time) !== null).length
 );

@@ -58,7 +58,7 @@ watch(
   () => nav?.open.value,
   (open) => {
     if (open === false) now(false);
-  },
+  }
 );
 
 onBeforeUnmount(() => window.clearTimeout(timer));

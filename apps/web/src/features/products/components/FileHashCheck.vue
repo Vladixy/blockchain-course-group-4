@@ -56,16 +56,8 @@ const maxBytes = runtimeConfig.value?.fileLimits.maxFinalFileBytes ?? Number.MAX
       >
         <p>This file is byte for byte the file recorded on-chain.</p>
       </NoticeBox>
-      <NoticeBox
-        v-else
-        tone="danger"
-        title="No match"
-        data-testid="hash-check-result"
-        data-match="false"
-      >
-        <p>
-          This file differs from the recorded file. Its SHA-256 is <HashValue :value="actual" />.
-        </p>
+      <NoticeBox v-else tone="danger" title="No match" data-testid="hash-check-result" data-match="false">
+        <p>This file differs from the recorded file. Its SHA-256 is <HashValue :value="actual" />.</p>
       </NoticeBox>
     </template>
   </div>

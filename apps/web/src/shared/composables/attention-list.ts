@@ -12,7 +12,7 @@ export interface AttentionList<T> {
 
 // load returns null when nothing applies to this user
 export function attentionList<T extends { id: string }>(
-  load: () => Promise<readonly T[]> | null,
+  load: () => Promise<readonly T[]> | null
 ): AttentionList<T> {
   const items = shallowRef<readonly T[]>([]);
   let request = 0;
@@ -49,7 +49,7 @@ const POLL_MS = 30_000;
 // once, in the app shell: account switch, navigation, slow poll
 export function useAttentionRefresh(
   account: () => unknown,
-  refreshers: readonly (() => Promise<void>)[],
+  refreshers: readonly (() => Promise<void>)[]
 ): void {
   const route = useRoute();
   let timer: number | null = null;
@@ -60,7 +60,7 @@ export function useAttentionRefresh(
     () => route.name,
     () => {
       if (account() !== null) refreshAll();
-    },
+    }
   );
   onMounted(() => {
     timer = window.setInterval(() => {

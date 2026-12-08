@@ -1,12 +1,7 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import {
-  createListingSchema,
-  LICENCE_MODE_LABELS,
-  patchListingSchema,
-  TEXT_LIMITS,
-} from "@group4/shared";
+import { createListingSchema, LICENCE_MODE_LABELS, patchListingSchema, TEXT_LIMITS } from "@group4/shared";
 import type { ListingDto, ListingStatus } from "@group4/shared";
 import { ApiError } from "@/shared/api/client";
 import { useLoader, useSubmit } from "@/shared/composables";
@@ -31,9 +26,7 @@ const route = useRoute();
 const router = useRouter();
 
 const editId = computed(() =>
-  route.name === "listing-edit" && typeof route.params["id"] === "string"
-    ? route.params["id"]
-    : null,
+  route.name === "listing-edit" && typeof route.params["id"] === "string" ? route.params["id"] : null
 );
 const isNew = computed(() => editId.value === null);
 
@@ -63,10 +56,7 @@ const form = reactive<ListingForm>(emptyForm());
 const errors = ref<Record<string, string>>({});
 const conflict = ref(false);
 
-const existing = useLoader(
-  async () => (editId.value === null ? null : listingsApi.get(editId.value)),
-  false,
-);
+const existing = useLoader(async () => (editId.value === null ? null : listingsApi.get(editId.value)), false);
 
 function fill(listing: ListingDto): void {
   form.title = listing.title;
@@ -92,18 +82,16 @@ watch(
     if (id === null) Object.assign(form, emptyForm());
     else void loadExisting();
   },
-  { immediate: true },
+  { immediate: true }
 );
 
 const isOwner = computed(
   () =>
     isNew.value ||
-    (existing.data.value !== null &&
-      existing.data.value.creatorWallet === session.value?.user.wallet),
+    (existing.data.value !== null && existing.data.value.creatorWallet === session.value?.user.wallet)
 );
 const isReserved = computed(
-  () =>
-    session.value !== null && (session.value.user.isArbitrator || session.value.user.isTreasury),
+  () => session.value !== null && (session.value.user.isArbitrator || session.value.user.isTreasury)
 );
 
 // published can't return to draft
@@ -111,10 +99,7 @@ const statusOptions = computed(() => {
   const current: ListingStatus | undefined = isNew.value ? undefined : existing.data.value?.status;
   const published = { value: "ACTIVE", label: "Published: shown in the market, open to requests" };
   if (current === "ACTIVE" || current === "INACTIVE") {
-    return [
-      published,
-      { value: "INACTIVE", label: "Inactive: hidden from the market, no new requests" },
-    ];
+    return [published, { value: "INACTIVE", label: "Inactive: hidden from the market, no new requests" }];
   }
   return [{ value: "DRAFT", label: "Draft: only you can see it" }, published];
 });
@@ -133,9 +118,7 @@ function body() {
 
 // same schema as the api
 function validate() {
-  const result = isNew.value
-    ? createListingSchema.safeParse(body())
-    : patchListingSchema.safeParse(body());
+  const result = isNew.value ? createListingSchema.safeParse(body()) : patchListingSchema.safeParse(body());
   const found: Record<string, string> = {};
   if (!result.success) {
     for (const issue of result.error.issues) {
@@ -156,8 +139,7 @@ async function save(): Promise<void> {
   const saved = await submit(async (key) => {
     try {
       if (editId.value === null) {
-        if (input.status === "INACTIVE")
-          throw new Error("A new listing is either a draft or published");
+        if (input.status === "INACTIVE") throw new Error("A new listing is either a draft or published");
         return await listingsApi.create({ ...input, status: input.status }, key);
       }
       return await listingsApi.update(editId.value, input, existing.data.value?.version ?? 0);
@@ -186,10 +168,7 @@ const blockedReason = computed(() => {
       v-if="!isNew && existing.loading.value && existing.data.value === null"
       label="Loading listing"
     />
-    <NoticeBox
-      v-else-if="!isNew && existing.error.value"
-      tone="danger"
-      title="Listing not available"
+    <NoticeBox v-else-if="!isNew && existing.error.value" tone="danger" title="Listing not available"
       ><p>{{ existing.error.value }}</p></NoticeBox
     >
     <NoticeBox v-else-if="!isOwner" tone="danger" title="Not your listing"
@@ -265,11 +244,7 @@ const blockedReason = computed(() => {
 
           <NoticeBox v-if="error" tone="danger" title="Not saved">
             <p>{{ error }}</p>
-            <AppButton
-              v-if="conflict"
-              kind="text"
-              data-testid="listing-reload"
-              @click="loadExisting"
+            <AppButton v-if="conflict" kind="text" data-testid="listing-reload" @click="loadExisting"
               >reload the listing (discards your changes)</AppButton
             >
           </NoticeBox>

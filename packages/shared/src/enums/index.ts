@@ -20,13 +20,7 @@ export const SETTLEMENT_OUTCOMES = [
 export type SettlementOutcome = (typeof SETTLEMENT_OUTCOMES)[number];
 
 // signature states are derived, never stored
-export const STORED_REQUEST_STATES = [
-  "REQUESTED",
-  "OFFERED",
-  "REJECTED",
-  "CANCELLED",
-  "EXPIRED",
-] as const;
+export const STORED_REQUEST_STATES = ["REQUESTED", "OFFERED", "REJECTED", "CANCELLED", "EXPIRED"] as const;
 export type StoredRequestState = (typeof STORED_REQUEST_STATES)[number];
 
 export const AGREEMENT_STATES = [
@@ -75,12 +69,10 @@ export const CHECK_CODES = [
 export type CheckCode = (typeof CHECK_CODES)[number];
 
 export const CHECK_MESSAGES: Record<CheckCode, string> = {
-  FILE_MISSING:
-    "It seems no file was uploaded: nothing the seller uploaded matches the hash on-chain.",
+  FILE_MISSING: "It seems no file was uploaded: nothing the seller uploaded matches the hash on-chain.",
   UNEXPECTED_TYPE:
     "Unexpected file type: not a PNG, JPEG, PDF, or ZIP, or the content does not match the extension.",
-  ARCHIVE_BOMB:
-    "Possible archive bomb: the ZIP declares an extreme number of entries or uncompressed size.",
+  ARCHIVE_BOMB: "Possible archive bomb: the ZIP declares an extreme number of entries or uncompressed size.",
   MALWARE: "Possible malware: the scanner flagged this file.",
   NOT_SCANNED: "Not scanned: no malware scan result is available for this file.",
   NO_PREVIEW: "No preview: the preview source was missing or not a valid image.",

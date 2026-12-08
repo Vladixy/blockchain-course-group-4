@@ -64,8 +64,7 @@ export async function getHealth(ctx: AppContext): Promise<HealthDto> {
     database,
     node: sync.nodeReachable,
     storage: ctx.storage.isWritable(),
-    indexer:
-      !sync.halted && sync.nodeReachable && (sync.lagBlocks ?? Infinity) <= INDEXER_MAX_LAG_BLOCKS,
+    indexer: !sync.halted && sync.nodeReachable && (sync.lagBlocks ?? Infinity) <= INDEXER_MAX_LAG_BLOCKS,
   };
   return { live: true, ready: Object.values(checks).every(Boolean), checks };
 }

@@ -1,11 +1,5 @@
 import { deriveAgreementState, orderActionStates } from "@group4/shared";
-import type {
-  AgreementState,
-  OrderAction,
-  OrderActionState,
-  OrderDto,
-  OrderRole,
-} from "@group4/shared";
+import type { AgreementState, OrderAction, OrderActionState, OrderDto, OrderRole } from "@group4/shared";
 
 // never earlier than the server saw
 export function effectiveTime(order: OrderDto, clockTime: number): number {
@@ -19,13 +13,7 @@ export function fundingExpiryOf(order: OrderDto): number | null {
 // offers expire without a server update
 export function liveAgreementState(order: OrderDto, time: number): AgreementState {
   const signed = order.offer?.signed ?? { buyer: false, seller: false };
-  return deriveAgreementState(
-    order.requestState,
-    signed,
-    order.invalidated,
-    fundingExpiryOf(order),
-    time,
-  );
+  return deriveAgreementState(order.requestState, signed, order.invalidated, fundingExpiryOf(order), time);
 }
 
 // agreement before funding, chain after
@@ -37,7 +25,7 @@ export function liveDisplayState(order: OrderDto, time: number): string {
 export function liveActionStates(
   order: OrderDto,
   time: number,
-  role: OrderRole = order.role,
+  role: OrderRole = order.role
 ): OrderActionState[] {
   const chain = order.chain;
   return orderActionStates({
@@ -86,7 +74,7 @@ const NEXT_STEPS: { action: OrderAction; label: string; roles: OrderDto["role"][
 // null when waiting on someone else
 export function nextStep(
   order: OrderDto,
-  states: OrderActionState[],
+  states: OrderActionState[]
 ): { action: OrderAction; label: string } | null {
   const map = actionMap(states);
   for (const step of NEXT_STEPS) {
@@ -191,10 +179,7 @@ export function nextDeadline(order: OrderDto, time: number): NextDeadline | null
     };
   }
   const expiry = fundingExpiryOf(order);
-  if (
-    (state === "OFFERED" || state === "PARTIALLY_SIGNED" || state === "READY_TO_FUND") &&
-    expiry !== null
-  ) {
+  if ((state === "OFFERED" || state === "PARTIALLY_SIGNED" || state === "READY_TO_FUND") && expiry !== null) {
     return { label: "Funding expires", at: expiry, chainTime: true };
   }
   return null;

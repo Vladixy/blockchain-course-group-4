@@ -30,7 +30,7 @@ export function orderHasReview(ctx: AppContext, orderId: string): Promise<boolea
 
 export async function reviewSummaryFor(
   ctx: AppContext,
-  wallet: string,
+  wallet: string
 ): Promise<ProfileDto["reviewSummary"]> {
   const summary = await repo.summaryForSeller(ctx.db, ctx.manifest.deploymentId, wallet);
   return {
@@ -45,7 +45,7 @@ export async function createReview(
   tx: Db,
   auth: AuthContext,
   orderId: string,
-  input: CreateReviewRequest,
+  input: CreateReviewRequest
 ): Promise<ReviewDto> {
   ctx.sync.assertSynced();
   const { row: order, role } = await loadPartyOrder(ctx, tx, auth.wallet, orderId);
@@ -79,20 +79,18 @@ export async function createReview(
 export async function listSellerReviews(
   ctx: AppContext,
   seller: string,
-  query: { cursor?: string | undefined; limit: number },
+  query: { cursor?: string | undefined; limit: number }
 ): Promise<Page<ReviewDto>> {
   const rows = await repo.listForSeller(
     ctx.db,
     ctx.manifest.deploymentId,
     seller,
     decodeCursor(query.cursor),
-    query.limit,
+    query.limit
   );
   const nameOf = await displayNames(
     ctx,
-    rows.map((row) => row.buyer_wallet),
+    rows.map((row) => row.buyer_wallet)
   );
-  return toPage(rows, query.limit, ctx.sync.indexedBlock, (row) =>
-    toDto(row, nameOf(row.buyer_wallet)),
-  );
+  return toPage(rows, query.limit, ctx.sync.indexedBlock, (row) => toDto(row, nameOf(row.buyer_wallet)));
 }

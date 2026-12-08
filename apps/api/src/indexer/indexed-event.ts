@@ -16,15 +16,13 @@ export type EventHandler = (ctx: AppContext, tx: Db, event: IndexedEvent) => Pro
 
 export function text(event: IndexedEvent, name: string): string {
   const value = event.args[name];
-  if (typeof value !== "string")
-    throw new Error(`Event ${event.name} has no text argument ${name}`);
+  if (typeof value !== "string") throw new Error(`Event ${event.name} has no text argument ${name}`);
   return value;
 }
 
 export function flag(event: IndexedEvent, name: string): boolean {
   const value = event.args[name];
-  if (typeof value !== "boolean")
-    throw new Error(`Event ${event.name} has no boolean argument ${name}`);
+  if (typeof value !== "boolean") throw new Error(`Event ${event.name} has no boolean argument ${name}`);
   return value;
 }
 

@@ -9,7 +9,7 @@ export async function insertEvent(
   db: Db,
   deploymentId: string,
   e: IndexedEvent,
-  resourceKey: string | null,
+  resourceKey: string | null
 ): Promise<boolean> {
   const result = await db.query(
     `INSERT INTO chain_events (deployment_id, tx_hash, log_index, block_number, block_hash, block_time, name, args, resource_key)
@@ -24,7 +24,7 @@ export async function insertEvent(
       e.name,
       JSON.stringify(e.args),
       resourceKey,
-    ],
+    ]
   );
   return result.rowCount === 1;
 }
@@ -33,13 +33,13 @@ export async function addCredit(
   db: Db,
   deploymentId: string,
   wallet: string,
-  amountWei: string,
+  amountWei: string
 ): Promise<void> {
   if (amountWei === "0") return;
   await db.query(
     `INSERT INTO credits (deployment_id, wallet, credited_wei) VALUES ($1, $2, $3)
      ON CONFLICT (deployment_id, wallet) DO UPDATE SET credited_wei = credits.credited_wei + EXCLUDED.credited_wei`,
-    [deploymentId, wallet, amountWei],
+    [deploymentId, wallet, amountWei]
   );
 }
 
@@ -47,23 +47,19 @@ export async function addWithdrawal(
   db: Db,
   deploymentId: string,
   wallet: string,
-  amountWei: string,
+  amountWei: string
 ): Promise<void> {
   await db.query(
     `INSERT INTO credits (deployment_id, wallet, withdrawn_wei) VALUES ($1, $2, $3)
      ON CONFLICT (deployment_id, wallet) DO UPDATE SET withdrawn_wei = credits.withdrawn_wei + EXCLUDED.withdrawn_wei`,
-    [deploymentId, wallet, amountWei],
+    [deploymentId, wallet, amountWei]
   );
 }
 
-export async function markInvalidated(
-  db: Db,
-  deploymentId: string,
-  orderKey: string,
-): Promise<void> {
+export async function markInvalidated(db: Db, deploymentId: string, orderKey: string): Promise<void> {
   await db.query(
     "UPDATE orders SET invalidated = true, version = version + 1 WHERE deployment_id = $1 AND order_key = $2",
-    [deploymentId, orderKey],
+    [deploymentId, orderKey]
   );
 }
 
@@ -82,11 +78,7 @@ export interface FundedProjection {
 }
 
 // unknown orders get a minimal row
-export async function projectFunded(
-  db: Db,
-  deploymentId: string,
-  f: FundedProjection,
-): Promise<void> {
+export async function projectFunded(db: Db, deploymentId: string, f: FundedProjection): Promise<void> {
   const updated = await db.query(
     `UPDATE orders SET chain_state = 'FUNDED', price_wei = $3, arbitrator_wallet = $4, funded_at = $5, delivery_deadline = $6,
                        review_duration = $7, arbitration_duration = $8, version = version + 1
@@ -100,7 +92,7 @@ export async function projectFunded(
       f.deliveryDeadline,
       f.reviewDuration,
       f.arbitrationDuration,
-    ],
+    ]
   );
   if (updated.rowCount !== 0) return;
   await db.query(
@@ -123,7 +115,7 @@ export async function projectFunded(
       f.deliveryDeadline,
       f.reviewDuration,
       f.arbitrationDuration,
-    ],
+    ]
   );
 }
 
@@ -137,13 +129,13 @@ export function projectDelivery(
   db: Db,
   deploymentId: string,
   orderKey: string,
-  d: { contentHash: string; manifestHash: string; reviewDeadline: number },
+  d: { contentHash: string; manifestHash: string; reviewDeadline: number }
 ): Promise<OrderIdentity | null> {
   return one<OrderIdentity>(
     db,
     `UPDATE orders SET chain_state = 'SUBMITTED', content_hash = $3, manifest_hash = $4, review_deadline = $5, version = version + 1
      WHERE deployment_id = $1 AND order_key = $2 RETURNING id, buyer_wallet, seller_wallet`,
-    [deploymentId, orderKey, d.contentHash, d.manifestHash, d.reviewDeadline],
+    [deploymentId, orderKey, d.contentHash, d.manifestHash, d.reviewDeadline]
   );
 }
 
@@ -151,14 +143,14 @@ export function projectDisputeOpened(
   db: Db,
   deploymentId: string,
   orderKey: string,
-  d: { reasonHash: string; depositWei: string; arbitrationDeadline: number },
+  d: { reasonHash: string; depositWei: string; arbitrationDeadline: number }
 ): Promise<OrderIdentity | null> {
   return one<OrderIdentity>(
     db,
     `UPDATE orders SET chain_state = 'DISPUTED', reason_hash = $3, deposit_wei = $4, arbitration_deadline = $5,
                        dispute_opened = true, version = version + 1
      WHERE deployment_id = $1 AND order_key = $2 RETURNING id, buyer_wallet, seller_wallet`,
-    [deploymentId, orderKey, d.reasonHash, d.depositWei, d.arbitrationDeadline],
+    [deploymentId, orderKey, d.reasonHash, d.depositWei, d.arbitrationDeadline]
   );
 }
 
@@ -172,7 +164,7 @@ export async function activateDispute(
     reasonHash: string;
     openedAt: number;
     arbitrationDeadline: number;
-  },
+  }
 ): Promise<void> {
   await db.query(
     `INSERT INTO disputes (id, deployment_id, order_id, opener_wallet, reason, reason_canonical, reason_hash, status, opened_at, arbitration_deadline)
@@ -182,15 +174,7 @@ export async function activateDispute(
        reason = CASE WHEN disputes.reason_hash = EXCLUDED.reason_hash THEN disputes.reason ELSE NULL END,
        reason_canonical = CASE WHEN disputes.reason_hash = EXCLUDED.reason_hash THEN disputes.reason_canonical ELSE NULL END,
        reason_hash = EXCLUDED.reason_hash`,
-    [
-      randomUUID(),
-      deploymentId,
-      d.orderId,
-      d.opener,
-      d.reasonHash,
-      d.openedAt,
-      d.arbitrationDeadline,
-    ],
+    [randomUUID(), deploymentId, d.orderId, d.opener, d.reasonHash, d.openedAt, d.arbitrationDeadline]
   );
 }
 
@@ -210,7 +194,7 @@ export function projectSettled(
   db: Db,
   deploymentId: string,
   orderKey: string,
-  s: SettledProjection,
+  s: SettledProjection
 ): Promise<OrderIdentity | null> {
   return one<OrderIdentity>(
     db,
@@ -230,20 +214,16 @@ export function projectSettled(
       s.depositRecipient,
       s.depositWei,
       s.settledAt,
-    ],
+    ]
   );
 }
 
 // unsent draft is abandoned
-export async function closeDispute(
-  db: Db,
-  orderId: string,
-  endStatus: DisputeStatus,
-): Promise<void> {
+export async function closeDispute(db: Db, orderId: string, endStatus: DisputeStatus): Promise<void> {
   await db.query(
     `UPDATE disputes SET status = CASE WHEN status = 'ACTIVE' THEN $2 ELSE 'ABANDONED' END
      WHERE order_id = $1 AND status IN ('ACTIVE', 'DRAFT')`,
-    [orderId, endStatus],
+    [orderId, endStatus]
   );
 }
 
@@ -257,21 +237,12 @@ export async function insertLicence(
     templateHash: string;
     txHash: string;
     grantedAt: number;
-  },
+  }
 ): Promise<void> {
   await db.query(
     `INSERT INTO licences (id, deployment_id, kind, resource_key, licensee_wallet, template_hash, tx_hash, granted_at)
      VALUES ($1, $2, $3, $4, $5, $6, $7, $8) ON CONFLICT DO NOTHING`,
-    [
-      randomUUID(),
-      deploymentId,
-      l.kind,
-      l.resourceKey,
-      l.licensee,
-      l.templateHash,
-      l.txHash,
-      l.grantedAt,
-    ],
+    [randomUUID(), deploymentId, l.kind, l.resourceKey, l.licensee, l.templateHash, l.txHash, l.grantedAt]
   );
 }
 
@@ -300,12 +271,12 @@ interface SnapshotRow {
 export async function projectPublished(
   db: Db,
   deploymentId: string,
-  p: PublishedProjection,
+  p: PublishedProjection
 ): Promise<{ id: string }> {
   const existing = await one<{ id: string }>(
     db,
     "SELECT id FROM products WHERE deployment_id = $1 AND product_key = $2",
-    [deploymentId, p.productKey],
+    [deploymentId, p.productKey]
   );
   const chainColumns = [
     p.contentHash,
@@ -331,7 +302,7 @@ export async function projectPublished(
         ...chainColumns,
         p.productId,
         p.productKey,
-      ],
+      ]
     );
     return { id };
   }
@@ -339,7 +310,7 @@ export async function projectPublished(
     db,
     `SELECT id, title, description, final_file_id, preview_file_id FROM product_snapshots
      WHERE product_id = $1 AND metadata_hash = $2 AND manifest_hash = $3`,
-    [existing.id, p.metadataHash, p.manifestHash],
+    [existing.id, p.metadataHash, p.manifestHash]
   );
   await db.query(
     `UPDATE products SET status = 'PUBLISHED', active = true, content_hash = $2, preview_hash = $3, manifest_hash = $4,
@@ -357,7 +328,7 @@ export async function projectPublished(
       snapshot?.description ?? null,
       snapshot?.final_file_id ?? null,
       snapshot?.preview_file_id ?? null,
-    ],
+    ]
   );
   return existing;
 }
@@ -365,12 +336,12 @@ export async function projectPublished(
 export async function markOrderProductPublished(
   db: Db,
   deploymentId: string,
-  orderKey: string,
+  orderKey: string
 ): Promise<void> {
-  await db.query(
-    "UPDATE orders SET product_published = true WHERE deployment_id = $1 AND order_key = $2",
-    [deploymentId, orderKey],
-  );
+  await db.query("UPDATE orders SET product_published = true WHERE deployment_id = $1 AND order_key = $2", [
+    deploymentId,
+    orderKey,
+  ]);
 }
 
 // exclusive, someone else's, or unlicensed delivery
@@ -378,13 +349,13 @@ export async function repeatsIneligibleDelivery(
   db: Db,
   deploymentId: string,
   contentHash: string,
-  creator: string,
+  creator: string
 ): Promise<boolean> {
   const row = await one(
     db,
     `SELECT 1 FROM orders WHERE deployment_id = $1 AND content_hash = $2
        AND (licence_mode = 'EXCLUSIVE' OR seller_wallet <> $3 OR chain_state <> 'SETTLED' OR NOT licence_granted) LIMIT 1`,
-    [deploymentId, contentHash, creator],
+    [deploymentId, contentHash, creator]
   );
   return row !== null;
 }
@@ -393,11 +364,11 @@ export async function setProductPrice(
   db: Db,
   deploymentId: string,
   productKey: string,
-  priceWei: string,
+  priceWei: string
 ): Promise<void> {
   await db.query(
     "UPDATE products SET price_wei = $3, version = version + 1 WHERE deployment_id = $1 AND product_key = $2",
-    [deploymentId, productKey, priceWei],
+    [deploymentId, productKey, priceWei]
   );
 }
 
@@ -405,11 +376,11 @@ export async function setProductActive(
   db: Db,
   deploymentId: string,
   productKey: string,
-  active: boolean,
+  active: boolean
 ): Promise<void> {
   await db.query(
     "UPDATE products SET active = $3, version = version + 1 WHERE deployment_id = $1 AND product_key = $2",
-    [deploymentId, productKey, active],
+    [deploymentId, productKey, active]
   );
 }
 
@@ -428,7 +399,7 @@ export interface PurchaseProjection {
 export async function insertPurchase(
   db: Db,
   deploymentId: string,
-  p: PurchaseProjection,
+  p: PurchaseProjection
 ): Promise<string | null> {
   await db.query(
     `INSERT INTO purchases (id, deployment_id, product_key, purchaser_wallet, price_wei, seller_credit_wei, fee_wei, tx_hash, log_index, purchased_at)
@@ -444,12 +415,12 @@ export async function insertPurchase(
       p.txHash,
       p.logIndex,
       p.purchasedAt,
-    ],
+    ]
   );
   const product = await one<{ creator_wallet: string }>(
     db,
     "SELECT creator_wallet FROM products WHERE deployment_id = $1 AND product_key = $2",
-    [deploymentId, p.productKey],
+    [deploymentId, p.productKey]
   );
   return product?.creator_wallet ?? null;
 }

@@ -36,13 +36,12 @@ const rowKey = (row: PurchaseRow) => `${row.kind}:${row.resourceKey}`;
 function licenceLabel(row: PurchaseRow): string {
   if (row.kind === "PRODUCT") return "Product · non-exclusive";
   if (row.licenceMode === "EXCLUSIVE") return "Commission · exclusive";
-  if (row.licenceMode === "RESALE_PERMITTED")
-    return "Commission · non-exclusive, creator may resell";
+  if (row.licenceMode === "RESALE_PERMITTED") return "Commission · non-exclusive, creator may resell";
   return "Commission · see the agreement record";
 }
 
 const checked = computed(
-  () => loader.data.value?.items.find((row) => rowKey(row) === checking.value) ?? null,
+  () => loader.data.value?.items.find((row) => rowKey(row) === checking.value) ?? null
 );
 </script>
 
@@ -65,19 +64,15 @@ const checked = computed(
         data-testid="purchases"
       >
         <template #cell-title="{ row }">
-          <span
-            :data-testid="`purchase-${row.kind.toLowerCase()}-${row.resourceId ?? row.resourceKey}`"
-          >
+          <span :data-testid="`purchase-${row.kind.toLowerCase()}-${row.resourceId ?? row.resourceKey}`">
             <RouterLink
               v-if="row.resourceId && row.kind === 'PRODUCT'"
               :to="{ name: 'product', params: { id: row.resourceId } }"
               >{{ row.title }}</RouterLink
             >
-            <RouterLink
-              v-else-if="row.resourceId"
-              :to="{ name: 'order', params: { id: row.resourceId } }"
-              >{{ row.title }}</RouterLink
-            >
+            <RouterLink v-else-if="row.resourceId" :to="{ name: 'order', params: { id: row.resourceId } }">{{
+              row.title
+            }}</RouterLink>
             <span v-else>{{ row.title }}</span>
           </span>
           <AppButton
@@ -103,11 +98,7 @@ const checked = computed(
               data-testid="purchase-download"
               >Download</AppButton
             >
-            <AppButton
-              kind="text"
-              size="table"
-              data-testid="purchase-verify"
-              @click="checking = rowKey(row)"
+            <AppButton kind="text" size="table" data-testid="purchase-verify" @click="checking = rowKey(row)"
               >Check hash</AppButton
             >
           </ActionRow>

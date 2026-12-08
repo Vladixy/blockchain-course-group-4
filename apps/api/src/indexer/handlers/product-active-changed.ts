@@ -7,6 +7,6 @@ export const productActiveChanged: EventHandler = async (ctx, tx, event) => {
     tx,
     ctx.manifest.deploymentId,
     text(event, "productKey"),
-    flag(event, "active"),
+    flag(event, "active")
   );
 };

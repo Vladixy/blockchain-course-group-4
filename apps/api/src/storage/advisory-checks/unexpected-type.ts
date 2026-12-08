@@ -38,10 +38,7 @@ export async function detectType(path: string): Promise<DetectedType | null> {
     const head = Buffer.alloc(MAGIC_BYTES);
     const { bytesRead } = await handle.read(head, 0, MAGIC_BYTES, 0);
     for (const candidate of TYPES) {
-      if (
-        bytesRead >= candidate.magic.length &&
-        candidate.magic.every((byte, i) => head[i] === byte)
-      ) {
+      if (bytesRead >= candidate.magic.length && candidate.magic.every((byte, i) => head[i] === byte)) {
         return candidate.type;
       }
     }

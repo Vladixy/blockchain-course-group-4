@@ -36,12 +36,8 @@ const props = defineProps<{
 const emit = defineEmits<{ changed: []; mined: [blockNumber: number] }>();
 
 const limits = computed(() => runtimeConfig.value?.fileLimits);
-const maxFinal = computed(
-  () => limits.value?.maxFinalFileBytes ?? FILE_LIMITS.defaultMaxFinalFileBytes,
-);
-const maxPreview = computed(
-  () => limits.value?.maxPreviewSourceBytes ?? FILE_LIMITS.maxPreviewSourceBytes,
-);
+const maxFinal = computed(() => limits.value?.maxFinalFileBytes ?? FILE_LIMITS.defaultMaxFinalFileBytes);
+const maxPreview = computed(() => limits.value?.maxPreviewSourceBytes ?? FILE_LIMITS.maxPreviewSourceBytes);
 
 const finalFile = ref<File | null>(null);
 const previewFile = ref<File | null>(null);
@@ -58,7 +54,7 @@ const submitAction = computed(() => props.actions.SUBMIT_DELIVERY);
 const onChain = computed(() => props.delivery?.onChain ?? null);
 const drafts = computed<DeliveryDraftDto[]>(() => props.delivery?.drafts ?? []);
 const fileMissing = computed(
-  () => props.delivery?.checks.some((check) => check.code === "FILE_MISSING") ?? false,
+  () => props.delivery?.checks.some((check) => check.code === "FILE_MISSING") ?? false
 );
 const reviewSeconds = computed(() => Number(props.order.offer?.terms.reviewDuration ?? 0));
 
@@ -69,32 +65,30 @@ watch(
     if (!list.some((draft) => draft.deliveryId === selectedId.value))
       selectedId.value = list[list.length - 1]?.deliveryId ?? "";
   },
-  { immediate: true },
+  { immediate: true }
 );
 
-const selected = computed(
-  () => drafts.value.find((draft) => draft.deliveryId === selectedId.value) ?? null,
-);
+const selected = computed(() => drafts.value.find((draft) => draft.deliveryId === selectedId.value) ?? null);
 const draftOptions = computed(() =>
   drafts.value.map((draft) => ({
     value: draft.deliveryId,
     label: `${draft.finalFile.name} · ${formatBytes(draft.finalFile.sizeBytes)} · ${formatTime(draft.createdAt)}`,
-  })),
+  }))
 );
 const selectedBrowserHash = computed(() =>
-  selected.value === null ? null : (browserHashes.value[selected.value.deliveryId] ?? null),
+  selected.value === null ? null : (browserHashes.value[selected.value.deliveryId] ?? null)
 );
 const hashMismatch = computed(
   () =>
     selected.value !== null &&
     selectedBrowserHash.value !== null &&
-    selectedBrowserHash.value !== selected.value.contentHash,
+    selectedBrowserHash.value !== selected.value.contentHash
 );
 
 const tooLarge = computed(
   () =>
     (finalFile.value !== null && finalFile.value.size > maxFinal.value) ||
-    (previewFile.value !== null && previewFile.value.size > maxPreview.value),
+    (previewFile.value !== null && previewFile.value.size > maxPreview.value)
 );
 const uploadReason = computed(() => {
   if (uploadAction.value?.enabled === false) return uploadAction.value.reason;
@@ -105,14 +99,13 @@ const uploadReason = computed(() => {
 });
 const submitReason = computed(() => {
   if (submitAction.value?.enabled === false) return submitAction.value.reason;
-  if (selected.value === null)
-    return "Upload the file first, or submit a hash without upload below";
+  if (selected.value === null) return "Upload the file first, or submit a hash without upload below";
   if (hashMismatch.value) return "The server's hash differs from your file's hash";
   return tx.busy.value ? "Waiting for the wallet" : "";
 });
 // one primary at a time
 const primaryIsSubmit = computed(
-  () => props.primary && submitAction.value !== undefined && selected.value !== null,
+  () => props.primary && submitAction.value !== undefined && selected.value !== null
 );
 
 const onChainMismatch = ref<string | null>(null);
@@ -124,7 +117,7 @@ async function send(): Promise<void> {
   onChainMismatch.value =
     onChain.value !== null && onChain.value.contentHash !== localHash ? localHash : null;
   const result = await upload.submit((key) =>
-    ordersApi.uploadDelivery(props.order.id, file, previewFile.value, key),
+    ordersApi.uploadDelivery(props.order.id, file, previewFile.value, key)
   );
   if (result === null) return;
   browserHashes.value = { ...browserHashes.value, [result.deliveryId]: localHash };
@@ -139,16 +132,14 @@ async function submitSelected(): Promise<void> {
   const draft = selected.value;
   if (draft === null || submitReason.value !== "") return;
   const mined = await tx.run(
-    submitDeliveryTx(props.order, draft.contentHash, draft.manifestHash, currentWallet.value),
+    submitDeliveryTx(props.order, draft.contentHash, draft.manifestHash, currentWallet.value)
   );
   if (mined !== null) emit("mined", mined.blockNumber);
 }
 
 async function submitHashes(contentHash: string, manifestHash: string): Promise<void> {
   if (tx.busy.value || submitAction.value?.enabled !== true) return;
-  const mined = await tx.run(
-    submitDeliveryTx(props.order, contentHash, manifestHash, currentWallet.value),
-  );
+  const mined = await tx.run(submitDeliveryTx(props.order, contentHash, manifestHash, currentWallet.value));
   if (mined !== null) emit("mined", mined.blockNumber);
 }
 
@@ -166,8 +157,8 @@ async function removeDraft(draft: DeliveryDraftDto): Promise<void> {
 <template>
   <UiPanel label="Your delivery" data-testid="delivery-upload">
     <template v-if="submitAction" #hint>
-      The buyer sees only a watermarked preview until they accept. Uploading changes nothing
-      on-chain: the review window of
+      The buyer sees only a watermarked preview until they accept. Uploading changes nothing on-chain: the
+      review window of
       {{ formatDuration(reviewSeconds) }} starts when you submit the hashes.
     </template>
     <template v-if="submitAction">
@@ -177,9 +168,7 @@ async function removeDraft(draft: DeliveryDraftDto): Promise<void> {
     </template>
     <template v-else-if="fileMissing">
       <NoticeBox tone="warn" title="The buyer sees “file missing”">
-        <p>
-          No upload of yours matches the content hash on-chain. Upload the exact file you hashed.
-        </p>
+        <p>No upload of yours matches the content hash on-chain. Upload the exact file you hashed.</p>
       </NoticeBox>
       <p v-if="onChain">On-chain content hash <HashValue :value="onChain.contentHash" /></p>
     </template>
@@ -207,8 +196,8 @@ async function removeDraft(draft: DeliveryDraftDto): Promise<void> {
       >
       <NoticeBox v-if="onChainMismatch" tone="warn" title="This file is not the one on-chain">
         <p>
-          Its SHA-256 <HashValue :value="onChainMismatch" /> differs from the submitted content
-          hash, so it will not clear the warning.
+          Its SHA-256 <HashValue :value="onChainMismatch" /> differs from the submitted content hash, so it
+          will not clear the warning.
         </p>
       </NoticeBox>
       <template #actions>
@@ -253,9 +242,7 @@ async function removeDraft(draft: DeliveryDraftDto): Promise<void> {
         <dt>Your browser's SHA-256</dt>
         <dd
           data-testid="upload-hash-match"
-          :data-result="
-            selectedBrowserHash === null ? 'unknown' : hashMismatch ? 'mismatch' : 'match'
-          "
+          :data-result="selectedBrowserHash === null ? 'unknown' : hashMismatch ? 'mismatch' : 'match'"
         >
           <template v-if="selectedBrowserHash === null"
             ><span class="muted">Not computed: uploaded earlier</span></template
@@ -263,9 +250,7 @@ async function removeDraft(draft: DeliveryDraftDto): Promise<void> {
           <template v-else-if="hashMismatch"
             ><span class="bad">[ MISMATCH ]</span> <HashValue :value="selectedBrowserHash"
           /></template>
-          <template v-else
-            ><span class="good">[ MATCH ]</span> the server stored exactly your file</template
-          >
+          <template v-else><span class="good">[ MATCH ]</span> the server stored exactly your file</template>
         </dd>
         <dt>Manifest hash</dt>
         <dd><HashValue :value="selected.manifestHash" /></dd>

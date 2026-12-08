@@ -12,8 +12,7 @@ const computing = ref(false);
 const actual = ref<string | null>(null);
 
 // delivered files never exceed this
-const maxBytes =
-  runtimeConfig.value?.fileLimits.maxFinalFileBytes ?? FILE_LIMITS.hardCapFinalFileBytes;
+const maxBytes = runtimeConfig.value?.fileLimits.maxFinalFileBytes ?? FILE_LIMITS.hardCapFinalFileBytes;
 
 watch(file, async (picked) => {
   actual.value = null;

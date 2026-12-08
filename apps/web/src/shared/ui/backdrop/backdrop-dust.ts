@@ -128,7 +128,7 @@ export function createDust(colour: Color): BackdropDust {
   const geometry = new InstancedBufferGeometry();
   geometry.setAttribute(
     "position",
-    new BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3),
+    new BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3)
   );
   geometry.setIndex([0, 1, 2, 0, 2, 3]);
   geometry.instanceCount = COUNT;
@@ -197,7 +197,7 @@ export function createDust(colour: Color): BackdropDust {
           mote.y * limitY -
             frame.pointerY * POINTER_PARALLAX * mote.depth +
             frame.shift * SCROLL_PARALLAX * mote.depth,
-          mote.depth > FRONT_DEPTH ? CLIP_IN_FRONT : CLIP_BEHIND,
+          mote.depth > FRONT_DEPTH ? CLIP_IN_FRONT : CLIP_BEHIND
         );
       });
       centres.needsUpdate = true;

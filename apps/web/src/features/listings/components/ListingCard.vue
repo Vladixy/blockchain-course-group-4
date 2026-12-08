@@ -10,11 +10,9 @@ defineProps<{ listing: ListingDto }>();
 <template>
   <UiPanel interactive class="card" data-testid="listing-card">
     <h2 class="card__title">
-      <RouterLink
-        :to="{ name: 'listing', params: { id: listing.id } }"
-        data-testid="listing-card-link"
-        >{{ listing.title }}</RouterLink
-      >
+      <RouterLink :to="{ name: 'listing', params: { id: listing.id } }" data-testid="listing-card-link">{{
+        listing.title
+      }}</RouterLink>
     </h2>
     <p class="card__seller muted">
       by

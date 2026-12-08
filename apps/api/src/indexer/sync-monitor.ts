@@ -51,7 +51,7 @@ export class SyncMonitor {
     if (this.haltReason !== null) {
       throw errors.unavailable(
         `This deployment is no longer served: ${this.haltReason}. The operator must run the reset workflow.`,
-        "SYNC_UNAVAILABLE",
+        "SYNC_UNAVAILABLE"
       );
     }
   }
@@ -65,7 +65,7 @@ export class SyncMonitor {
     if (this.head - this.indexed.number > INDEXER_MAX_LAG_BLOCKS) {
       throw errors.unavailable(
         "The indexer is still catching up with the chain; try again shortly",
-        "SYNC_UNAVAILABLE",
+        "SYNC_UNAVAILABLE"
       );
     }
   }

@@ -7,6 +7,6 @@ export const withdrawal: EventHandler = async (ctx, tx, event) => {
     tx,
     ctx.manifest.deploymentId,
     text(event, "account"),
-    text(event, "amountWei"),
+    text(event, "amountWei")
   );
 };

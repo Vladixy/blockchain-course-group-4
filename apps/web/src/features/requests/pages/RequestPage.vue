@@ -1,12 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import {
-  createOrderSchema,
-  LICENCE_MODES,
-  REQUEST_EXPIRY_SECONDS,
-  TEXT_LIMITS,
-} from "@group4/shared";
+import { createOrderSchema, LICENCE_MODES, REQUEST_EXPIRY_SECONDS, TEXT_LIMITS } from "@group4/shared";
 import type { LicenceMode } from "@group4/shared";
 import { ApiError } from "@/shared/api/client";
 import { useLoader, useSubmit } from "@/shared/composables";
@@ -25,20 +20,13 @@ import {
   UiPanel,
 } from "@/shared/ui";
 import { refreshSession, session } from "@/features/auth";
-import {
-  fetchListing,
-  LicenceModeExplainer,
-  ListingSummary,
-  offeredModes,
-} from "@/features/listings";
+import { fetchListing, LicenceModeExplainer, ListingSummary, offeredModes } from "@/features/listings";
 import { requestsApi } from "../api/requests-api";
 import ArbitratorShortlist from "../components/ArbitratorShortlist.vue";
 
 const route = useRoute();
 const router = useRouter();
-const listingId = computed(() =>
-  typeof route.params["id"] === "string" ? route.params["id"] : "",
-);
+const listingId = computed(() => (typeof route.params["id"] === "string" ? route.params["id"] : ""));
 
 const listing = useLoader(() => fetchListing(listingId.value), false);
 const modes = computed(() => (listing.data.value === null ? [] : offeredModes(listing.data.value)));
@@ -72,15 +60,13 @@ onMounted(() => {
 const arbitrators = computed(() => runtimeConfig.value?.arbitrators ?? []);
 const feeBps = computed(() => runtimeConfig.value?.feeBps ?? 0);
 const isOwner = computed(
-  () =>
-    listing.data.value !== null && listing.data.value.creatorWallet === session.value?.user.wallet,
+  () => listing.data.value !== null && listing.data.value.creatorWallet === session.value?.user.wallet
 );
 const isReserved = computed(
-  () =>
-    session.value !== null && (session.value.user.isArbitrator || session.value.user.isTreasury),
+  () => session.value !== null && (session.value.user.isArbitrator || session.value.user.isTreasury)
 );
 const identityMissing = computed(
-  () => identityRefused.value || session.value?.user.hasLegalIdentity === false,
+  () => identityRefused.value || session.value?.user.hasLegalIdentity === false
 );
 
 const modeOptions = computed(() => [
@@ -88,10 +74,10 @@ const modeOptions = computed(() => [
   ...modes.value.map((entry) => ({ value: entry.mode, label: entry.label })),
 ]);
 const chosenMode = computed<LicenceMode | undefined>(() =>
-  LICENCE_MODES.find((entry) => entry === mode.value),
+  LICENCE_MODES.find((entry) => entry === mode.value)
 );
 const chosenPrice = computed(
-  () => modes.value.find((entry) => entry.mode === chosenMode.value)?.priceWei ?? null,
+  () => modes.value.find((entry) => entry.mode === chosenMode.value)?.priceWei ?? null
 );
 
 function validate() {
@@ -128,8 +114,7 @@ async function send(): Promise<void> {
     } catch (caught) {
       if (caught instanceof ApiError && caught.code === "LEGAL_IDENTITY_REQUIRED")
         identityRefused.value = true;
-      if (caught instanceof ApiError && caught.code === "VERSION_CONFLICT")
-        listingChanged.value = true;
+      if (caught instanceof ApiError && caught.code === "VERSION_CONFLICT") listingChanged.value = true;
       throw caught;
     }
   });
@@ -160,10 +145,7 @@ const blockedReason = computed(() => {
       </ol>
     </template>
 
-    <LoadingCursor
-      v-if="listing.loading.value && listing.data.value === null"
-      label="Loading listing"
-    />
+    <LoadingCursor v-if="listing.loading.value && listing.data.value === null" label="Loading listing" />
     <NoticeBox v-else-if="listing.error.value" tone="danger" title="Listing not available">
       <p>{{ listing.error.value }}</p>
       <AppButton kind="text" :to="{ name: 'market' }">back to the market</AppButton>
@@ -186,8 +168,8 @@ const blockedReason = computed(() => {
         data-testid="request-identity-required"
       >
         <p>
-          A request needs your legal name, country, and contact email. They never go on-chain; the
-          creator sees them only if a dispute is opened.
+          A request needs your legal name, country, and contact email. They never go on-chain; the creator
+          sees them only if a dispute is opened.
         </p>
         <AppButton
           :to="{ name: 'my-profile', query: { next: route.fullPath } }"
@@ -266,9 +248,7 @@ const blockedReason = computed(() => {
           <dd><EthAmount :wei="chosenPrice" /></dd>
           <dt>Arbitrators</dt>
           <dd data-testid="request-summary-arbitrators">
-            {{
-              accepted.length === 0 ? "None ticked" : `${accepted.length} of ${arbitrators.length}`
-            }}
+            {{ accepted.length === 0 ? "None ticked" : `${accepted.length} of ${arbitrators.length}` }}
           </dd>
         </KeyValueList>
       </UiPanel>

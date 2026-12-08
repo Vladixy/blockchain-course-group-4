@@ -12,16 +12,14 @@ const props = defineProps<{ order: OrderDto; enabled: boolean; reason: string }>
 const emit = defineEmits<{ submit: [contentHash: string, manifestHash: string] }>();
 
 const maxBytes = computed(
-  () => runtimeConfig.value?.fileLimits.maxFinalFileBytes ?? FILE_LIMITS.defaultMaxFinalFileBytes,
+  () => runtimeConfig.value?.fileLimits.maxFinalFileBytes ?? FILE_LIMITS.defaultMaxFinalFileBytes
 );
 const localFile = ref<File | null>(null);
 const prepared = ref<HashOnlyDelivery | null>(null);
 
 watch(localFile, async (file) => {
   prepared.value =
-    file === null
-      ? null
-      : await hashOnlyDelivery(file, props.order.orderKey, props.order.sellerWallet);
+    file === null ? null : await hashOnlyDelivery(file, props.order.orderKey, props.order.sellerWallet);
 });
 
 function submit(): void {
@@ -37,8 +35,8 @@ function submit(): void {
         Use this only if you cannot upload the file now
       </summary>
       <p>
-        The file is hashed here, not uploaded. The buyer will see “it seems no file was uploaded”
-        and has nothing to preview until you upload the same file. They may dispute on that basis.
+        The file is hashed here, not uploaded. The buyer will see “it seems no file was uploaded” and has
+        nothing to preview until you upload the same file. They may dispute on that basis.
       </p>
       <FileField
         v-model="localFile"

@@ -26,31 +26,25 @@ const openAction = computed(() => findAction(actions.value, "OPEN_DISPUTE"));
 const timeoutAction = computed(() => findAction(actions.value, "CLAIM_ARBITRATION_TIMEOUT"));
 
 const chain = computed(() => props.order.chain);
-const caseExists = computed(
-  () => props.order.dispute !== null && props.order.dispute.status !== "DRAFT",
-);
+const caseExists = computed(() => props.order.dispute !== null && props.order.dispute.status !== "DRAFT");
 const canOpen = computed(
-  () =>
-    chain.value?.state === "SUBMITTED" && props.order.role === "BUYER" && openAction.value !== null,
+  () => chain.value?.state === "SUBMITTED" && props.order.role === "BUYER" && openAction.value !== null
 );
 const wasDisputed = computed(
   () =>
     chain.value?.state === "DISPUTED" ||
     caseExists.value ||
     chain.value?.outcome === "ARBITRATED" ||
-    chain.value?.outcome === "ARBITRATION_TIMEOUT",
+    chain.value?.outcome === "ARBITRATION_TIMEOUT"
 );
 const isParty = computed(() => props.order.role === "BUYER" || props.order.role === "SELLER");
 const shownState = computed(() =>
-  caseExists.value && props.order.dispute !== null
-    ? props.order.dispute.status
-    : (chain.value?.state ?? ""),
+  caseExists.value && props.order.dispute !== null ? props.order.dispute.status : (chain.value?.state ?? "")
 );
 
 const depositNote = computed(() => {
   const recipient = chain.value?.depositRecipient;
-  if (recipient === null || recipient === undefined)
-    return "Held by the contract until the dispute ends";
+  if (recipient === null || recipient === undefined) return "Held by the contract until the dispute ends";
   if (recipient === props.order.buyerWallet) return "Returned to the buyer";
   return `Paid to the arbitrator, ${arbitratorName(recipient)}`;
 });
@@ -86,10 +80,7 @@ const depositNote = computed(() => {
         <template v-if="chain.state === 'DISPUTED' && chain.arbitrationDeadline !== null">
           <dt>Arbitration deadline</dt>
           <dd>
-            <DeadlineCountdown
-              :deadline="chain.arbitrationDeadline"
-              data-testid="arbitration-deadline"
-            />
+            <DeadlineCountdown :deadline="chain.arbitrationDeadline" data-testid="arbitration-deadline" />
           </dd>
         </template>
         <template v-if="chain.state === 'SETTLED' && chain.outcome">

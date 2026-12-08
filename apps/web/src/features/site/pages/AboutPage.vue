@@ -10,8 +10,8 @@ const config = runtimeConfig;
   <PageLayout title="About and credits">
     <UiPanel label="The project">
       <p>
-        A freelance marketplace prototype with on-chain escrow, deadlines, arbitration, and recorded
-        licences. It runs on a local Hardhat test chain; nothing here has monetary value.
+        A freelance marketplace prototype with on-chain escrow, deadlines, arbitration, and recorded licences.
+        It runs on a local Hardhat test chain; nothing here has monetary value.
       </p>
       <p>
         Contact: <span class="strong">{{ config?.contactEmail }}</span>
@@ -20,10 +20,9 @@ const config = runtimeConfig;
 
     <UiPanel label="Release of a party's details on request">
       <p>
-        The other party sees your legal name, country, and contact email only if a dispute is
-        opened. For an order settled without a dispute, write to the contact address with the order
-        key and the reason. The admin answers by email; the answer can be checked against the
-        details hash in the agreement record.
+        The other party sees your legal name, country, and contact email only if a dispute is opened. For an
+        order settled without a dispute, write to the contact address with the order key and the reason. The
+        admin answers by email; the answer can be checked against the details hash in the agreement record.
       </p>
     </UiPanel>
 

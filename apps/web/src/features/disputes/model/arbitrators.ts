@@ -5,7 +5,7 @@ import { shortHash } from "@/shared/format";
 export function arbitratorName(address: string): string {
   const wanted = address.toLowerCase();
   const entry = runtimeConfig.value?.arbitrators.find(
-    (arbitrator) => arbitrator.address.toLowerCase() === wanted,
+    (arbitrator) => arbitrator.address.toLowerCase() === wanted
   );
   return entry?.displayName ?? shortHash(address);
 }

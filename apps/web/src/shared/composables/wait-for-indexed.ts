@@ -4,7 +4,7 @@ const TIMEOUT_MS = 30_000;
 // returns last value even on timeout
 export async function waitForIndexed<T extends { indexedBlock: number }>(
   blockNumber: number,
-  refetch: () => Promise<T | null>,
+  refetch: () => Promise<T | null>
 ): Promise<T | null> {
   const deadline = Date.now() + TIMEOUT_MS;
   let latest = await refetch();

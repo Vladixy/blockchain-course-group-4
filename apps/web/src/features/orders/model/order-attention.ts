@@ -16,5 +16,5 @@ export const refreshOrderAttention = list.refresh;
 export const noteOrders = list.note;
 
 export const ordersNeedingAction = computed(
-  () => list.items.value.filter((order) => needsAction(order, chainClock.value.time)).length,
+  () => list.items.value.filter((order) => needsAction(order, chainClock.value.time)).length
 );

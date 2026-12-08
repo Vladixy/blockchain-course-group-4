@@ -84,11 +84,7 @@ function agreementActions(ctx: OrderActionContext): OrderActionState[] {
   if (!ownSigned) actions.push(on("SIGN_OFFER"));
   if (isBuyer) {
     actions.push(
-      when(
-        "FUND",
-        ctx.signed.buyer && ctx.signed.seller,
-        "Available once both parties have signed",
-      ),
+      when("FUND", ctx.signed.buyer && ctx.signed.seller, "Available once both parties have signed")
     );
   }
   actions.push(on("INVALIDATE_OFFER"));
@@ -124,23 +120,17 @@ function fundedActions(ctx: OrderActionContext, chain: NonNullable<OrderActionCo
     if (ctx.role === "ARBITRATOR") {
       actions.push(when("RESOLVE_DISPUTE", timely, "The arbitration deadline has passed"));
     }
-    actions.push(
-      when("CLAIM_ARBITRATION_TIMEOUT", !timely, "Available after the arbitration deadline"),
-    );
+    actions.push(when("CLAIM_ARBITRATION_TIMEOUT", !timely, "Available after the arbitration deadline"));
   } else {
     if (isBuyer) {
       if (!ctx.hasReview) actions.push(on("REVIEW"));
-      actions.push(
-        when("DOWNLOAD_FINAL", chain.licenceGranted, "No licence was granted for this order"),
-      );
+      actions.push(when("DOWNLOAD_FINAL", chain.licenceGranted, "No licence was granted for this order"));
     }
     if (isSeller && ctx.licenceMode === "RESALE_PERMITTED") {
       if (!chain.licenceGranted) {
         actions.push(off("PUBLISH_RESALE", "Resale needs an order settled with a licence"));
       } else {
-        actions.push(
-          when("PUBLISH_RESALE", !chain.productPublished, "Already published for resale"),
-        );
+        actions.push(when("PUBLISH_RESALE", !chain.productPublished, "Already published for resale"));
       }
     }
   }
@@ -163,7 +153,7 @@ export function deriveAgreementState(
   signed: { buyer: boolean; seller: boolean },
   invalidated: boolean,
   fundingExpiry: number | null,
-  chainTime: number,
+  chainTime: number
 ): AgreementState {
   if (stored !== "OFFERED") return stored;
   if (invalidated) return "CANCELLED";

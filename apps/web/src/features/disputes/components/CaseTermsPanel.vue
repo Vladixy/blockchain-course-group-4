@@ -3,15 +3,7 @@ import { computed } from "vue";
 import { LICENCE_MODE_LABELS } from "@group4/shared";
 import type { DisputeDto, OrderDto } from "@group4/shared";
 import { formatDuration, formatTime } from "@/shared/format";
-import {
-  AppButton,
-  EthAmount,
-  HashValue,
-  InfoTip,
-  KeyValueList,
-  NoticeBox,
-  UiPanel,
-} from "@/shared/ui";
+import { AppButton, EthAmount, HashValue, InfoTip, KeyValueList, NoticeBox, UiPanel } from "@/shared/ui";
 import { arbitratorName } from "../model/arbitrators";
 
 const props = defineProps<{ dispute: DisputeDto; order: OrderDto | null }>();
@@ -21,25 +13,18 @@ const terms = computed(() => props.order?.offer?.terms ?? null);
 <template>
   <UiPanel label="Agreed terms" data-testid="case-terms">
     <template v-if="order" #actions>
-      <AppButton
-        kind="text"
-        :to="{ name: 'order', params: { id: order.id } }"
-        data-testid="case-order-link"
+      <AppButton kind="text" :to="{ name: 'order', params: { id: order.id } }" data-testid="case-order-link"
         >order</AppButton
       >
     </template>
     <KeyValueList>
       <dt>Buyer</dt>
       <dd>
-        <span v-if="order">{{ `${order.buyerName} ` }}</span><HashValue
-          :value="dispute.buyerWallet"
-        />
+        <span v-if="order">{{ `${order.buyerName} ` }}</span><HashValue :value="dispute.buyerWallet" />
       </dd>
       <dt>Seller</dt>
       <dd>
-        <span v-if="order">{{ `${order.sellerName} ` }}</span><HashValue
-          :value="dispute.sellerWallet"
-        />
+        <span v-if="order">{{ `${order.sellerName} ` }}</span><HashValue :value="dispute.sellerWallet" />
       </dd>
       <dt>Arbitrator</dt>
       <dd>{{ arbitratorName(dispute.arbitrator) }} <HashValue :value="dispute.arbitrator" /></dd>

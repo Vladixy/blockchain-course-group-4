@@ -12,7 +12,7 @@ withDefaults(
     rows?: number;
     disabled?: boolean;
   }>(),
-  { rows: 5, disabled: false },
+  { rows: 5, disabled: false }
 );
 const model = defineModel<string>({ required: true });
 const id = useId();

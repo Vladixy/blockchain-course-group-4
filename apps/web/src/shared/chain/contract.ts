@@ -14,18 +14,14 @@ export function readContract(): Marketplace {
   return new Contract(
     requireConfig().contractAddress,
     MARKETPLACE_ABI,
-    readProvider(),
+    readProvider()
   ) as unknown as Marketplace;
 }
 
 export async function writeContract(): Promise<Marketplace> {
   const signer = await getSigner();
   // same as above
-  return new Contract(
-    requireConfig().contractAddress,
-    MARKETPLACE_ABI,
-    signer,
-  ) as unknown as Marketplace;
+  return new Contract(requireConfig().contractAddress, MARKETPLACE_ABI, signer) as unknown as Marketplace;
 }
 
 const REVERT_TEXT: Readonly<Record<string, string>> = {
@@ -50,8 +46,7 @@ const REVERT_TEXT: Readonly<Record<string, string>> = {
   NotOrderParty: "Only a party of this order can do this.",
   NotArbitrator: "Only the arbitrator named in this order can do this.",
   NotCreator: "Only the creator of this product can do this.",
-  WrongOrderState:
-    "The order is not in the state this action needs. It may have changed; reload the page.",
+  WrongOrderState: "The order is not in the state this action needs. It may have changed; reload the page.",
   DeadlinePassed: "The deadline for this action has passed.",
   DeadlineNotPassed: "This is available only after the deadline.",
   InvalidAllocation: "This split of the escrow is not allowed.",
@@ -73,12 +68,7 @@ const REVERT_TEXT: Readonly<Record<string, string>> = {
 
 function revertData(error: unknown): string | null {
   if (isError(error, "CALL_EXCEPTION") && typeof error.data === "string") return error.data;
-  if (
-    typeof error === "object" &&
-    error !== null &&
-    "data" in error &&
-    typeof error.data === "string"
-  )
+  if (typeof error === "object" && error !== null && "data" in error && typeof error.data === "string")
     return error.data;
   return null;
 }

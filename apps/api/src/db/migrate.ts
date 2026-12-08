@@ -9,12 +9,10 @@ const MIGRATIONS_DIR = join(dirname(fileURLToPath(import.meta.url)), "migrations
 // name order, one transaction each
 export async function migrate(pool: DbPool): Promise<string[]> {
   await pool.query(
-    "CREATE TABLE IF NOT EXISTS schema_migrations (name text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())",
+    "CREATE TABLE IF NOT EXISTS schema_migrations (name text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())"
   );
   const done = new Set(
-    (await pool.query<{ name: string }>("SELECT name FROM schema_migrations")).rows.map(
-      (row) => row.name,
-    ),
+    (await pool.query<{ name: string }>("SELECT name FROM schema_migrations")).rows.map((row) => row.name)
   );
   const applied: string[] = [];
   const files = readdirSync(MIGRATIONS_DIR)

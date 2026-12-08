@@ -74,9 +74,7 @@ export class FileStorage {
     return { ...meta, storageName };
   }
 
-  async storePreview(
-    image: Buffer,
-  ): Promise<{ storageName: string; sha256: string; sizeBytes: number }> {
+  async storePreview(image: Buffer): Promise<{ storageName: string; sha256: string; sizeBytes: number }> {
     const storageName = `${randomUUID()}.jpg`;
     await writeFile(this.pathOf("PREVIEW", storageName), image, { flag: "wx" });
     return {
@@ -98,9 +96,7 @@ export class FileStorage {
   }
 
   // never releases unauthenticated plaintext; caller cleans up
-  async openVerified(
-    file: StoredFileMeta,
-  ): Promise<{ path: string; cleanup: () => Promise<void> }> {
+  async openVerified(file: StoredFileMeta): Promise<{ path: string; cleanup: () => Promise<void> }> {
     if (
       file.iv === null ||
       file.authTag === null ||
@@ -126,7 +122,7 @@ export class FileStorage {
       if (error instanceof IntegrityError) {
         throw errors.unavailable(
           "This file is missing or failed its integrity check, so it cannot be served",
-          "FILE_UNAVAILABLE",
+          "FILE_UNAVAILABLE"
         );
       }
       throw error;

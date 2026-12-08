@@ -28,7 +28,7 @@ export async function insertManifest(
     previewFileId: string | null;
     resourceKey: string;
     creator: string;
-  },
+  }
 ): Promise<void> {
   await db.query(
     `INSERT INTO artifact_manifests (id, deployment_id, manifest_hash, canonical, final_file_id, preview_file_id, resource_key, creator_wallet)
@@ -42,13 +42,13 @@ export async function insertManifest(
       m.previewFileId,
       m.resourceKey,
       m.creator,
-    ],
+    ]
   );
 }
 
 export function findManifest(
   db: Db,
-  id: string,
+  id: string
 ): Promise<{ id: string; manifest_hash: string; canonical: string } | null> {
   return one(db, "SELECT id, manifest_hash, canonical FROM artifact_manifests WHERE id = $1", [id]);
 }
@@ -65,7 +65,7 @@ export async function insertDelivery(
     manifestId: string;
     contentHash: string;
     manifestHash: string;
-  },
+  }
 ): Promise<void> {
   await db.query(
     `INSERT INTO deliveries (id, deployment_id, order_id, uploader_wallet, final_file_id, preview_file_id, manifest_id, content_hash, manifest_hash)
@@ -80,7 +80,7 @@ export async function insertDelivery(
       d.manifestId,
       d.contentHash,
       d.manifestHash,
-    ],
+    ]
   );
 }
 
@@ -92,7 +92,7 @@ export function confirmedDelivery(db: Db, orderId: string): Promise<DeliveryRow 
   return one<DeliveryRow>(
     db,
     `SELECT * FROM deliveries d WHERE d.order_id = $1 AND d.submitted AND ${LIVE}`,
-    [orderId],
+    [orderId]
   );
 }
 
@@ -100,7 +100,7 @@ export function uploadsOf(db: Db, orderId: string, uploader: string): Promise<De
   return many<DeliveryRow>(
     db,
     `SELECT * FROM deliveries d WHERE d.order_id = $1 AND d.uploader_wallet = $2 AND ${LIVE} ORDER BY d.created_at DESC`,
-    [orderId, uploader],
+    [orderId, uploader]
   );
 }
 
@@ -110,7 +110,7 @@ export async function confirmMatchingUpload(
   orderId: string,
   seller: string,
   contentHash: string,
-  manifestHash: string,
+  manifestHash: string
 ): Promise<void> {
   await db.query(
     `UPDATE deliveries SET submitted = true
@@ -120,6 +120,6 @@ export async function confirmMatchingUpload(
          AND NOT EXISTS (SELECT 1 FROM deliveries x WHERE x.order_id = $1 AND x.submitted)
        ORDER BY (d.manifest_hash = $4) DESC, d.created_at ASC LIMIT 1
      )`,
-    [orderId, seller, contentHash, manifestHash],
+    [orderId, seller, contentHash, manifestHash]
   );
 }

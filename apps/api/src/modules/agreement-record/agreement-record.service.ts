@@ -49,7 +49,7 @@ const orNull = <T>(present: boolean, value: T): T | null => (present ? value : n
 export async function buildRecord(
   ctx: AppContext,
   auth: AuthContext,
-  orderId: string,
+  orderId: string
 ): Promise<AgreementRecordDto> {
   const { row, role } = await loadPartyOrder(ctx, ctx.db, auth.wallet, orderId);
   const record = await offerRecordForOrder(ctx.db, row.id);
@@ -64,7 +64,7 @@ export async function buildRecord(
   ) {
     throw errors.conflict(
       "The agreement record exists once both parties have signed the offer",
-      "ORDER_STATE_CONFLICT",
+      "ORDER_STATE_CONFLICT"
     );
   }
   const { offer } = record;
@@ -101,13 +101,13 @@ export async function buildRecord(
       row.buyer_wallet,
       offer.buyer_details_hash,
       offer.buyer_details_canonical,
-      released || role === "BUYER",
+      released || role === "BUYER"
     ),
     seller: party(
       row.seller_wallet,
       offer.seller_details_hash,
       offer.seller_details_canonical,
-      released || role === "SELLER",
+      released || role === "SELLER"
     ),
     partyDetailsHash: offer.party_details_hash,
     detailsReleased: released,

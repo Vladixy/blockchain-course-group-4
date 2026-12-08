@@ -30,7 +30,7 @@ export const purchasesApi = {
           ...item,
           licenceMode: item.resourceId === null ? null : await commissionMode(item.resourceId),
         };
-      }),
+      })
     );
     return { items, indexedBlock: result.indexedBlock };
   },

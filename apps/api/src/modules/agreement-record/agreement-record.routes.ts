@@ -30,7 +30,7 @@ export function agreementRecordRoutes(ctx: AppContext): Router {
     API_ROUTES.orderAgreementRecord,
     ...requireRead(ctx),
     validate("params", idParamSchema),
-    controller.record,
+    controller.record
   );
   return router;
 }

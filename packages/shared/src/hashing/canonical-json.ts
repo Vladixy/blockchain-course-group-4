@@ -1,10 +1,5 @@
 export type CanonicalValue =
-  | string
-  | number
-  | boolean
-  | null
-  | readonly CanonicalValue[]
-  | { readonly [key: string]: CanonicalValue };
+  string | number | boolean | null | readonly CanonicalValue[] | { readonly [key: string]: CanonicalValue };
 
 // RFC 8785 subset, amounts as decimal strings
 export function canonicalize(value: CanonicalValue): string {

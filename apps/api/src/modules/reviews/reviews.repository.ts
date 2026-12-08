@@ -26,12 +26,12 @@ export async function insertReview(
     rating: number;
     body: string;
     outcome: string;
-  },
+  }
 ): Promise<void> {
   await db.query(
     `INSERT INTO reviews (id, deployment_id, order_id, buyer_wallet, seller_wallet, rating, body, outcome)
      VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
-    [r.id, r.deploymentId, r.orderId, r.buyer, r.seller, r.rating, r.body, r.outcome],
+    [r.id, r.deploymentId, r.orderId, r.buyer, r.seller, r.rating, r.body, r.outcome]
   );
 }
 
@@ -48,7 +48,7 @@ export function listForSeller(
   deploymentId: string,
   seller: string,
   cursor: Cursor | null,
-  limit: number,
+  limit: number
 ): Promise<ReviewRow[]> {
   const values: unknown[] = [deploymentId, seller];
   let page = "";
@@ -61,19 +61,19 @@ export function listForSeller(
     db,
     `SELECT * FROM reviews WHERE deployment_id = $1 AND seller_wallet = $2 ${page}
      ORDER BY created_at DESC, id DESC LIMIT $${values.length}`,
-    values,
+    values
   );
 }
 
 export async function summaryForSeller(
   db: Db,
   deploymentId: string,
-  seller: string,
+  seller: string
 ): Promise<{ count: number; average: number | null }> {
   const row = await one<{ count: string; average: string | null }>(
     db,
     "SELECT count(*) AS count, avg(rating) AS average FROM reviews WHERE deployment_id = $1 AND seller_wallet = $2",
-    [deploymentId, seller],
+    [deploymentId, seller]
   );
   return {
     count: Number(row?.count ?? 0),

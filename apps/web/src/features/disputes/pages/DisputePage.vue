@@ -80,13 +80,11 @@ watch(
   () => loader.data.value?.dispute,
   (dispute) => {
     if (dispute) noteDisputes([dispute]);
-  },
+  }
 );
 
 const view = computed(() => loader.data.value);
-const notFound = computed(
-  () => !loader.loading.value && loader.error.value === "" && view.value === null,
-);
+const notFound = computed(() => !loader.loading.value && loader.error.value === "" && view.value === null);
 
 const ROLE_TEXT: Record<DisputeDto["role"], string> = {
   BUYER: "You are the buyer in this case.",
@@ -158,16 +156,14 @@ function evidenceAdded(dispute: DisputeDto): void {
     <template v-else-if="view">
       <NoticeBox v-if="view.dispute.status === 'DRAFT'" tone="warn" title="Not open yet">
         <p>
-          The dispute opens only once the deposit transaction is mined before the review deadline.
-          Send it from the order page.
+          The dispute opens only once the deposit transaction is mined before the review deadline. Send it
+          from the order page.
         </p>
       </NoticeBox>
 
       <UiPanel label="Reason of the buyer" data-testid="dispute-reason-panel">
         <p v-if="view.dispute.reason !== null" class="reason">{{ view.dispute.reason }}</p>
-        <p v-else class="muted">
-          Reason not stored: the dispute was opened outside the application.
-        </p>
+        <p v-else class="muted">Reason not stored: the dispute was opened outside the application.</p>
         <KeyValueList class="hashes">
           <dt>Reason hash</dt>
           <dd><HashValue :value="view.dispute.reasonHash" /></dd>
@@ -176,11 +172,7 @@ function evidenceAdded(dispute: DisputeDto): void {
         </KeyValueList>
       </UiPanel>
 
-      <OutcomePanel
-        v-if="view.dispute.outcome"
-        :dispute="view.dispute"
-        :outcome="view.dispute.outcome"
-      />
+      <OutcomePanel v-if="view.dispute.outcome" :dispute="view.dispute" :outcome="view.dispute.outcome" />
 
       <ResolutionForm
         v-if="canResolve"
@@ -191,11 +183,7 @@ function evidenceAdded(dispute: DisputeDto): void {
 
       <CaseTermsPanel :dispute="view.dispute" :order="view.order" />
       <CaseDeliveryPanel :delivery="view.delivery" />
-      <EvidencePanel
-        :dispute="view.dispute"
-        :blocked-reason="evidenceBlocked"
-        @updated="evidenceAdded"
-      />
+      <EvidencePanel :dispute="view.dispute" :blocked-reason="evidenceBlocked" @updated="evidenceAdded" />
       <PartyDetailsPanel
         v-if="view.dispute.role !== 'ARBITRATOR'"
         :order-id="view.dispute.orderId"

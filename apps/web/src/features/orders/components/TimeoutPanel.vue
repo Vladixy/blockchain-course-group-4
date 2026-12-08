@@ -49,8 +49,8 @@ async function runSettle(): Promise<void> {
     </template>
     <template v-if="settle">
       <p>
-        After the review deadline anyone can settle the order as accepted: the seller is paid and
-        the buyer's licence is recorded.
+        After the review deadline anyone can settle the order as accepted: the seller is paid and the buyer's
+        licence is recorded.
       </p>
       <p v-if="order.chain.reviewDeadline">
         <DeadlineCountdown :deadline="order.chain.reviewDeadline" label="Review deadline" />

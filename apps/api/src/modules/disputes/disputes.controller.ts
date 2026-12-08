@@ -15,7 +15,7 @@ export function disputesController(ctx: AppContext) {
       const auth = authOf(res);
       const { reason } = validated<CreateDisputeRequest>(res, "body");
       const result = await idempotent(ctx, req, res, 201, (tx) =>
-        service.createDraft(ctx, tx, auth, idOf(res), reason),
+        service.createDraft(ctx, tx, auth, idOf(res), reason)
       );
       res.status(result.status).json(result.body);
     }),
@@ -34,15 +34,14 @@ export function disputesController(ctx: AppContext) {
       const upload = await intakeEvidence(ctx, req);
       try {
         const fields = evidenceFieldsSchema.safeParse(upload.fields);
-        if (!fields.success)
-          throw errors.unprocessable("Evidence needs a text of 1 to 4,000 characters");
+        if (!fields.success) throw errors.unprocessable("Evidence needs a text of 1 to 4,000 characters");
         const result = await idempotent(
           ctx,
           req,
           res,
           201,
           (tx) => service.addEvidence(ctx, tx, auth, id, fields.data.text, upload),
-          `${fields.data.text}:${upload.final?.sha256 ?? ""}`,
+          `${fields.data.text}:${upload.final?.sha256 ?? ""}`
         );
         if (result.replayed) await upload.discard();
         res.status(result.status).json(await service.getDispute(ctx, auth, id));
@@ -55,7 +54,7 @@ export function disputesController(ctx: AppContext) {
       const auth = authOf(res);
       const input = validated<ResolutionRequest>(res, "body");
       const result = await idempotent(ctx, req, res, 201, (tx) =>
-        service.prepareResolution(ctx, tx, auth, idOf(res), input),
+        service.prepareResolution(ctx, tx, auth, idOf(res), input)
       );
       res.status(result.status).json(result.body);
     }),

@@ -9,9 +9,7 @@ export function moderationController(ctx: AppContext) {
     report: handler(async (req, res) => {
       const auth = authOf(res);
       const input = validated<CreateReportRequest>(res, "body");
-      const result = await idempotent(ctx, req, res, 201, (tx) =>
-        service.createReport(ctx, tx, auth, input),
-      );
+      const result = await idempotent(ctx, req, res, 201, (tx) => service.createReport(ctx, tx, auth, input));
       res.status(result.status).json(result.body);
     }),
     listReports: handler(async (_req, res) => {
@@ -21,9 +19,7 @@ export function moderationController(ctx: AppContext) {
     act: handler(async (req, res) => {
       const auth = authOf(res);
       const input = validated<ModerationActionRequest>(res, "body");
-      const result = await idempotent(ctx, req, res, 201, (tx) =>
-        service.applyAction(ctx, tx, auth, input),
-      );
+      const result = await idempotent(ctx, req, res, 201, (tx) => service.applyAction(ctx, tx, auth, input));
       res.status(result.status).json(result.body);
     }),
   };

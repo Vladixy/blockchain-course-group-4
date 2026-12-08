@@ -12,20 +12,8 @@ export function requestsRoutes(ctx: AppContext): Router {
   const id = validate("params", idParamSchema);
   const write = requireWrite(ctx);
   router.post(API_ROUTES.orders, ...write, validate("body", createOrderSchema), controller.create);
-  router.post(
-    API_ROUTES.orderCancel,
-    ...write,
-    id,
-    validate("body", z.object({})),
-    controller.cancel,
-  );
-  router.post(
-    API_ROUTES.orderReject,
-    ...write,
-    id,
-    validate("body", rejectOrderSchema),
-    controller.reject,
-  );
+  router.post(API_ROUTES.orderCancel, ...write, id, validate("body", z.object({})), controller.cancel);
+  router.post(API_ROUTES.orderReject, ...write, id, validate("body", rejectOrderSchema), controller.reject);
   router.delete(API_ROUTES.order, ...write, id, controller.remove);
   return router;
 }

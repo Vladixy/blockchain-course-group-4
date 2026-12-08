@@ -12,15 +12,14 @@ export function fundOrderTx(
   payload: SigningPayloadDto,
   buyerSignature: string,
   sellerSignature: string,
-  wallet: string | null,
+  wallet: string | null
 ): TransactionRequest {
   const terms = payload.typedData.message;
   const value = BigInt(terms.priceWei);
   return {
     label: "Fund the order",
     expectedWallet: wallet,
-    simulate: (contract) =>
-      contract.fundOrder.staticCall(terms, buyerSignature, sellerSignature, { value }),
+    simulate: (contract) => contract.fundOrder.staticCall(terms, buyerSignature, sellerSignature, { value }),
     send: (contract) => contract.fundOrder(terms, buyerSignature, sellerSignature, { value }),
   };
 }
@@ -39,13 +38,12 @@ export function submitDeliveryTx(
   order: OrderDto,
   contentHash: string,
   manifestHash: string,
-  wallet: string | null,
+  wallet: string | null
 ): TransactionRequest {
   return {
     label: "Submit the delivery",
     expectedWallet: wallet,
-    simulate: (contract) =>
-      contract.submitDelivery.staticCall(order.orderKey, contentHash, manifestHash),
+    simulate: (contract) => contract.submitDelivery.staticCall(order.orderKey, contentHash, manifestHash),
     send: (contract) => contract.submitDelivery(order.orderKey, contentHash, manifestHash),
   };
 }

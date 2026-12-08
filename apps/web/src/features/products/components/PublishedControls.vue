@@ -46,9 +46,7 @@ async function apply(request: Omit<TransactionRequest, "expectedWallet">): Promi
   waiting.value = true;
   try {
     await live.reload();
-    const indexed = await waitForIndexed(mined.blockNumber, () =>
-      productsApi.get(props.product.id),
-    );
+    const indexed = await waitForIndexed(mined.blockNumber, () => productsApi.get(props.product.id));
     if (indexed !== null) emit("changed", indexed);
     if (indexed === null || indexed.indexedBlock < mined.blockNumber)
       notice.value = "Done on-chain; the server has not caught up yet. Reload in a moment.";

@@ -17,24 +17,15 @@ export function computeOrderKey(
   deploymentId: string,
   buyer: string,
   seller: string,
-  requestId: string,
+  requestId: string
 ): string {
   return keccak256(
-    coder.encode(
-      ["bytes32", "address", "address", "bytes32"],
-      [deploymentId, buyer, seller, requestId],
-    ),
+    coder.encode(["bytes32", "address", "address", "bytes32"], [deploymentId, buyer, seller, requestId])
   );
 }
 
-export function computeProductKey(
-  deploymentId: string,
-  creator: string,
-  productId: string,
-): string {
-  return keccak256(
-    coder.encode(["bytes32", "address", "bytes32"], [deploymentId, creator, productId]),
-  );
+export function computeProductKey(deploymentId: string, creator: string, productId: string): string {
+  return keccak256(coder.encode(["bytes32", "address", "bytes32"], [deploymentId, creator, productId]));
 }
 
 // buyer hash first, then seller

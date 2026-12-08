@@ -102,7 +102,7 @@ export function createAtmosphere(colours: AtmosphereColours, grain: boolean): Ba
   const geometry = new BufferGeometry();
   geometry.setAttribute(
     "position",
-    new BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3),
+    new BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)
   );
 
   const offset = new Vector2();
@@ -130,10 +130,7 @@ export function createAtmosphere(colours: AtmosphereColours, grain: boolean): Ba
   return {
     mesh,
     update(frame, aspect) {
-      offset.set(
-        frame.pointerX * HAZE_PARALLAX,
-        frame.pointerY * HAZE_PARALLAX - frame.shift * 0.5,
-      );
+      offset.set(frame.pointerX * HAZE_PARALLAX, frame.pointerY * HAZE_PARALLAX - frame.shift * 0.5);
       uniforms.uAspect.value = aspect;
       uniforms.uTime.value = frame.time;
       uniforms.uFlare.value = frame.flare * FLARE_GAIN;

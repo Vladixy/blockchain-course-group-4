@@ -21,7 +21,7 @@ const props = withDefaults(
     disabled: false,
     invalid: false,
     size: "default",
-  },
+  }
 );
 const model = defineModel<string>({ required: true });
 const emit = defineEmits<{ change: [value: string] }>();
@@ -64,13 +64,9 @@ let closeTimer: number | undefined;
 let typed = "";
 let typedTimer: number | undefined;
 
-const selectedIndex = computed(() =>
-  props.options.findIndex((option) => option.value === model.value),
-);
+const selectedIndex = computed(() => props.options.findIndex((option) => option.value === model.value));
 const selectedLabel = computed(() => props.options[selectedIndex.value]?.label ?? "");
-const activeId = computed(() =>
-  open.value && active.value >= 0 ? `${listId}-${active.value}` : undefined,
-);
+const activeId = computed(() => (open.value && active.value >= 0 ? `${listId}-${active.value}` : undefined));
 
 function usable(index: number): boolean {
   const option = props.options[index];
@@ -151,7 +147,7 @@ watch(
   () => {
     if (shown.value) placeHighlight();
   },
-  { flush: "post" },
+  { flush: "post" }
 );
 
 watch(open, async (on) => {
@@ -180,9 +176,7 @@ watch(open, async (on) => {
   if (element === null) return;
   void element.offsetHeight;
   // a reversed motion settles as cancelled
-  await Promise.allSettled(
-    element.getAnimations({ subtree: true }).map((animation) => animation.finished),
-  );
+  await Promise.allSettled(element.getAnimations({ subtree: true }).map((animation) => animation.finished));
   if (mine !== run) return;
   popover(element, false);
   listen(false);
@@ -232,8 +226,7 @@ function typeAhead(key: string, from: number): number {
   const offset = repeated || typed.length === 1 ? 1 : 0;
   for (let step = 0; step < count; step += 1) {
     const index = (from + offset + step + count) % count;
-    if (usable(index) && props.options[index]?.label.toLowerCase().startsWith(needle) === true)
-      return index;
+    if (usable(index) && props.options[index]?.label.toLowerCase().startsWith(needle) === true) return index;
   }
   return -1;
 }
@@ -290,10 +283,8 @@ function onEnter(event: PointerEvent): void {
 }
 
 function onMove(event: PointerEvent): void {
-  if (event.pointerType !== "mouse" || entered === null || open.value || openTimer !== undefined)
-    return;
-  if (Math.abs(event.clientX - entered.x) + Math.abs(event.clientY - entered.y) < HOVER_TRAVEL_PX)
-    return;
+  if (event.pointerType !== "mouse" || entered === null || open.value || openTimer !== undefined) return;
+  if (Math.abs(event.clientX - entered.x) + Math.abs(event.clientY - entered.y) < HOVER_TRAVEL_PX) return;
   openTimer = window.setTimeout(() => show(false), HOVER_OPEN_MS);
 }
 
@@ -308,8 +299,7 @@ function onLeave(event: PointerEvent): void {
 }
 
 function onFocusOut(event: FocusEvent): void {
-  if (event.relatedTarget instanceof Node && root.value?.contains(event.relatedTarget) === true)
-    return;
+  if (event.relatedTarget instanceof Node && root.value?.contains(event.relatedTarget) === true) return;
   hide();
 }
 
@@ -317,7 +307,7 @@ watch(
   () => props.disabled,
   (disabled) => {
     if (disabled) hide();
-  },
+  }
 );
 
 onBeforeUnmount(() => {
@@ -381,14 +371,7 @@ onBeforeUnmount(() => {
       @mousedown.prevent
     >
       <div class="dropdown__clip">
-        <ul
-          :id="listId"
-          ref="box"
-          class="dropdown__options"
-          role="listbox"
-          :aria-label="label"
-          tabindex="-1"
-        >
+        <ul :id="listId" ref="box" class="dropdown__options" role="listbox" :aria-label="label" tabindex="-1">
           <li
             v-for="(option, index) in options"
             :id="`${listId}-${index}`"

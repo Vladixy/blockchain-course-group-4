@@ -3,7 +3,7 @@ import { runtimeConfig } from "@/shared/config/runtime-config";
 // from /config
 export function arbitratorName(address: string): string {
   const match = runtimeConfig.value?.arbitrators.find(
-    (entry) => entry.address.toLowerCase() === address.toLowerCase(),
+    (entry) => entry.address.toLowerCase() === address.toLowerCase()
   );
   return match?.displayName ?? "Unknown arbitrator";
 }

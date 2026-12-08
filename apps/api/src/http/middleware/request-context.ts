@@ -53,8 +53,7 @@ type Source = "body" | "params" | "query";
 
 export function validate(source: Source, schema: z.ZodType): RequestHandler {
   return (req: Request, res: Response, next: NextFunction) => {
-    const raw: unknown =
-      source === "body" ? req.body : source === "params" ? req.params : req.query;
+    const raw: unknown = source === "body" ? req.body : source === "params" ? req.params : req.query;
     const parsed = schema.safeParse(raw ?? {});
     if (!parsed.success) {
       const issues = parsed.error.issues.map((issue) => ({
@@ -65,7 +64,7 @@ export function validate(source: Source, schema: z.ZodType): RequestHandler {
       next(
         source === "body"
           ? errors.unprocessable("The request body is not valid", "VALIDATION_FAILED", { issues })
-          : errors.badRequest("The request is malformed", "BAD_REQUEST", { issues }),
+          : errors.badRequest("The request is malformed", "BAD_REQUEST", { issues })
       );
       return;
     }

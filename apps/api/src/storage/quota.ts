@@ -7,16 +7,13 @@ export async function reserveQuota(
   db: Db,
   deploymentId: string,
   bytes: number,
-  quotaBytes: number,
+  quotaBytes: number
 ): Promise<void> {
   if (!(await reserveStorage(db, deploymentId, bytes, quotaBytes))) {
-    throw errors.quotaExceeded(
-      "The storage quota of this deployment is full; the upload was not stored",
-      {
-        quotaBytes,
-        reason: "QUOTA_EXCEEDED",
-      },
-    );
+    throw errors.quotaExceeded("The storage quota of this deployment is full; the upload was not stored", {
+      quotaBytes,
+      reason: "QUOTA_EXCEEDED",
+    });
   }
 }
 

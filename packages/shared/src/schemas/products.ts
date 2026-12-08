@@ -21,7 +21,7 @@ export const createProductSchema = z
   })
   .refine(
     (value) => (value.sourceType === "COMMISSION") === (value.sourceOrderId !== undefined),
-    "A commission product names its source order; a ready-made product has none",
+    "A commission product names its source order; a ready-made product has none"
   );
 export type CreateProductRequest = z.infer<typeof createProductSchema>;
 

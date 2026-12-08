@@ -23,7 +23,7 @@ export const errorHandler: ErrorRequestHandler = (error: unknown, _req, res, _ne
   } else {
     console.error(
       `[${requestIdOf(res)}] unexpected error:`,
-      error instanceof Error ? error.message : "unknown",
+      error instanceof Error ? error.message : "unknown"
     );
     appError = new AppError(500, "INTERNAL", "Something went wrong on the server");
   }

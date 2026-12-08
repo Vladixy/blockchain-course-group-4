@@ -12,9 +12,7 @@ const emit = defineEmits<{ changed: [] }>();
 const tx = useTransaction();
 
 async function claim(): Promise<void> {
-  const mined = await tx.run(
-    claimArbitrationTimeoutTransaction(currentWallet.value, props.orderKey),
-  );
+  const mined = await tx.run(claimArbitrationTimeoutTransaction(currentWallet.value, props.orderKey));
   if (mined === null) return;
   await waitForIndexed(mined.blockNumber, () => disputesApi.order(props.orderId));
   emit("changed");
@@ -24,8 +22,8 @@ async function claim(): Promise<void> {
 <template>
   <div class="timeout">
     <p class="muted">
-      After the arbitration deadline anyone may settle the order: the buyer gets the full price and
-      the deposit back as credit, and no licence is granted.
+      After the arbitration deadline anyone may settle the order: the buyer gets the full price and the
+      deposit back as credit, and no licence is granted.
     </p>
     <AppButton
       kind="secondary"

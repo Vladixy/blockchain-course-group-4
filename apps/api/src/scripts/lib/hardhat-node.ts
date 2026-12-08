@@ -43,7 +43,7 @@ export async function verifyNode(config: AppConfig, provider: JsonRpcProvider): 
   const chainIdHex: unknown = await provider.send("eth_chainId", []);
   if (typeof chainIdHex !== "string" || Number(chainIdHex) !== config.chainId) {
     throw new Error(
-      `The node at ${config.rpcUrl} reports chain ${String(chainIdHex)}, expected ${config.chainId}`,
+      `The node at ${config.rpcUrl} reports chain ${String(chainIdHex)}, expected ${config.chainId}`
     );
   }
   const client: unknown = await provider.send("web3_clientVersion", []);
@@ -54,9 +54,7 @@ export async function verifyNode(config: AppConfig, provider: JsonRpcProvider): 
   await sleep(2500);
   const second = await provider.getBlockNumber();
   if (second <= first) {
-    throw new Error(
-      "The node is not interval mining: its block height does not advance on its own",
-    );
+    throw new Error("The node is not interval mining: its block height does not advance on its own");
   }
 }
 
@@ -77,7 +75,7 @@ export async function startNode(config: AppConfig): Promise<number> {
       detached: true,
       stdio: ["ignore", log, log],
       windowsHide: true,
-    },
+    }
   );
   if (child.pid === undefined) throw new Error("Could not start the Hardhat node");
   child.unref();
@@ -97,7 +95,7 @@ export async function stopNode(config: AppConfig): Promise<boolean> {
   if (!existsSync(paths.nodePid)) {
     if (await nodeIsRunning(config)) {
       throw new Error(
-        `Something is listening on port ${config.nodePort} but this project has no record of starting it. Stop it by hand.`,
+        `Something is listening on port ${config.nodePort} but this project has no record of starting it. Stop it by hand.`
       );
     }
     return false;
@@ -111,8 +109,7 @@ export async function stopNode(config: AppConfig): Promise<boolean> {
   const deadline = Date.now() + 15_000;
   while (Date.now() < deadline && (await nodeIsRunning(config))) await sleep(POLL_MS);
   rmSync(paths.nodePid, { force: true });
-  if (await nodeIsRunning(config))
-    throw new Error(`The node on port ${config.nodePort} did not stop`);
+  if (await nodeIsRunning(config)) throw new Error(`The node on port ${config.nodePort} did not stop`);
   return true;
 }
 

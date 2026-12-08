@@ -32,9 +32,7 @@ async function run(): Promise<void> {
 
 <template>
   <UiPanel v-if="accept && order.chain" label="Accept the delivery">
-    <p>
-      Accepting settles the order now. It cannot be undone, and you can no longer open a dispute.
-    </p>
+    <p>Accepting settles the order now. It cannot be undone, and you can no longer open a dispute.</p>
     <KeyValueList>
       <dt>Released to the seller</dt>
       <dd><EthAmount :wei="price - fee" strong /></dd>
@@ -44,8 +42,7 @@ async function run(): Promise<void> {
       <dd><EthAmount :wei="0n" strong /></dd>
       <dt>Your licence</dt>
       <dd>
-        {{ LICENCE_MODE_LABELS[order.licenceMode] }}, recorded on-chain. The clean file becomes
-        downloadable.
+        {{ LICENCE_MODE_LABELS[order.licenceMode] }}, recorded on-chain. The clean file becomes downloadable.
       </dd>
       <dt v-if="order.chain.reviewDeadline">
         Review deadline

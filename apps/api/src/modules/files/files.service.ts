@@ -16,13 +16,8 @@ export type { FileRow } from "./files.repository.ts";
 export { toFileRef } from "./files.serializer.ts";
 
 export async function countUpload(ctx: AppContext, db: Db, wallet: string): Promise<void> {
-  if (
-    (await repo.uploadsInLastHour(db, ctx.manifest.deploymentId, wallet)) >=
-    FILE_LIMITS.uploadsPerHour
-  ) {
-    throw errors.rateLimited(
-      `Upload limit reached: at most ${FILE_LIMITS.uploadsPerHour} uploads per hour`,
-    );
+  if ((await repo.uploadsInLastHour(db, ctx.manifest.deploymentId, wallet)) >= FILE_LIMITS.uploadsPerHour) {
+    throw errors.rateLimited(`Upload limit reached: at most ${FILE_LIMITS.uploadsPerHour} uploads per hour`);
   }
   await repo.recordUploadEvent(db, ctx.manifest.deploymentId, wallet);
 }
@@ -32,7 +27,7 @@ export async function persistPreparedFiles(
   ctx: AppContext,
   tx: Db,
   owner: string,
-  files: (PreparedFile | null)[],
+  files: (PreparedFile | null)[]
 ): Promise<void> {
   const present = files.filter((file): file is PreparedFile => file !== null);
   const bytes = present.reduce((sum, file) => sum + file.storedBytes, 0);
@@ -51,7 +46,7 @@ export async function eraseDeleted(ctx: AppContext, outcome: DeleteOutcome): Pro
 export async function fileRefs(
   ctx: AppContext,
   db: Db,
-  ids: (string | null)[],
+  ids: (string | null)[]
 ): Promise<Map<string, FileRefDto>> {
   const wanted = ids.filter((id): id is string => id !== null);
   const rows = await repo.findFiles(db, ctx.manifest.deploymentId, wanted);
@@ -61,7 +56,7 @@ export async function fileRefs(
 export async function fileRows(
   ctx: AppContext,
   db: Db,
-  ids: (string | null)[],
+  ids: (string | null)[]
 ): Promise<Map<string, FileRow>> {
   const wanted = ids.filter((id): id is string => id !== null);
   const rows = await repo.findFiles(db, ctx.manifest.deploymentId, wanted);
@@ -77,7 +72,7 @@ export async function authorizeFile(
   ctx: AppContext,
   viewer: string | null,
   fileId: string,
-  kind: "meta" | "preview" | "download",
+  kind: "meta" | "preview" | "download"
 ): Promise<{ file: FileRow; grant: FileGrant }> {
   ctx.sync.assertServing();
   const file = await repo.findFile(ctx.db, ctx.manifest.deploymentId, fileId);

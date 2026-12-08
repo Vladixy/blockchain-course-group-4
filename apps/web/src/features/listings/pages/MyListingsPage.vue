@@ -34,8 +34,7 @@ const columns: Column[] = [
 ];
 
 const isReserved = computed(
-  () =>
-    session.value !== null && (session.value.user.isArbitrator || session.value.user.isTreasury),
+  () => session.value !== null && (session.value.user.isArbitrator || session.value.user.isTreasury)
 );
 // stays set until the list has reloaded, so the row changes once
 const pending = ref<{ id: string; kind: "status" | "delete" } | null>(null);
@@ -174,8 +173,7 @@ async function confirmDelete(): Promise<void> {
         </template>
       </DataTable>
       <p v-if="listings.data.value.length > 0" class="muted">
-        A published listing cannot be deleted or made a draft again. Deactivate it to stop new
-        requests.
+        A published listing cannot be deleted or made a draft again. Deactivate it to stop new requests.
       </p>
     </template>
 

@@ -67,7 +67,7 @@ try {
     if (message.type() === "error") console.error(`Page: ${message.text()}`);
   });
   await page.route(`${origin}${PAGE_PATH}`, (route) =>
-    route.fulfill({ contentType: "text/html", body: PAGE }),
+    route.fulfill({ contentType: "text/html", body: PAGE })
   );
   await page.goto(`${origin}${PAGE_PATH}`);
   for (const { forward, file } of STILLS) {

@@ -35,9 +35,7 @@ const priceWei = ref<string | null>(null);
 const formError = ref("");
 const { submitting, error, submit } = useSubmit();
 
-const order = useLoader(async () =>
-  orderId.value === null ? null : productsApi.sourceOrder(orderId.value),
-);
+const order = useLoader(async () => (orderId.value === null ? null : productsApi.sourceOrder(orderId.value)));
 
 // mirrors API and contract resale rule
 function ineligibility(source: OrderDto): string {
@@ -45,8 +43,7 @@ function ineligibility(source: OrderDto): string {
     return "Only the seller of an order can resell its work. The commissioning buyer cannot.";
   if (source.licenceMode !== "RESALE_PERMITTED")
     return "This order is exclusive. Its work cannot be sold on this platform.";
-  if (source.chain === null || source.chain.state !== "SETTLED")
-    return "This order has not settled yet.";
+  if (source.chain === null || source.chain.state !== "SETTLED") return "This order has not settled yet.";
   if (!source.chain.licenceGranted)
     return "This order settled without a licence for the buyer (a refund), so its work cannot be resold.";
   if (source.chain.productPublished)
@@ -82,8 +79,7 @@ async function create(): Promise<void> {
       fields.has("description") ? "a description" : "",
       fields.has("priceWei") ? "a price above zero" : "",
     ].filter((part) => part !== "");
-    formError.value =
-      missing.length > 0 ? `Fill in ${missing.join(", ")}.` : "Check the form and try again.";
+    formError.value = missing.length > 0 ? `Fill in ${missing.join(", ")}.` : "Check the form and try again.";
     return;
   }
   const created = await submit((key) => productsApi.create(parsed.data, key));
@@ -115,9 +111,7 @@ async function create(): Promise<void> {
             }}</RouterLink>
           </dd>
           <dt>Buyer</dt>
-          <dd>
-            {{ order.data.value.buyerName }} · <HashValue :value="order.data.value.buyerWallet" />
-          </dd>
+          <dd>{{ order.data.value.buyerName }} · <HashValue :value="order.data.value.buyerWallet" /></dd>
           <dt>Licence mode</dt>
           <dd>{{ LICENCE_MODE_LABELS[order.data.value.licenceMode] }}</dd>
           <dt>State</dt>

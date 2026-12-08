@@ -17,19 +17,19 @@ export function moderationRoutes(ctx: AppContext): Router {
     API_ROUTES.reports,
     ...requireWrite(ctx),
     validate("body", createReportSchema),
-    controller.report,
+    controller.report
   );
   router.get(
     API_ROUTES.moderationReports,
     ...requireRead(ctx),
     validate("query", paginationQuerySchema),
-    controller.listReports,
+    controller.listReports
   );
   router.post(
     API_ROUTES.moderationActions,
     ...requireWrite(ctx),
     validate("body", moderationActionSchema),
-    controller.act,
+    controller.act
   );
   return router;
 }

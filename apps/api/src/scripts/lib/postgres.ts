@@ -38,14 +38,7 @@ function pgCtl(): string {
   const program = process.platform === "win32" ? "pg_ctl.exe" : "pg_ctl";
   let dir = dirname(library);
   while (dirname(dir) !== dir) {
-    const candidate = join(
-      dir,
-      "@embedded-postgres",
-      `${os}-${process.arch}`,
-      "native",
-      "bin",
-      program,
-    );
+    const candidate = join(dir, "@embedded-postgres", `${os}-${process.arch}`, "native", "bin", program);
     if (existsSync(candidate)) return candidate;
     dir = dirname(dir);
   }
@@ -85,7 +78,7 @@ export async function startPostgres(config: AppConfig): Promise<RunningPostgres>
     // ours only if the pid file is here
     if (!hasPidFile(config)) {
       throw new Error(
-        `Port ${connection.port} is used by a program that is not this project's PostgreSQL. Stop it, or set DB_PORT.`,
+        `Port ${connection.port} is used by a program that is not this project's PostgreSQL. Stop it, or set DB_PORT.`
       );
     }
     return { connection, stop: async () => undefined };
@@ -128,9 +121,7 @@ export async function startPostgres(config: AppConfig): Promise<RunningPostgres>
   const admin = cluster.getPgClient("postgres", "127.0.0.1");
   await admin.connect();
   try {
-    const found = await admin.query("SELECT 1 FROM pg_database WHERE datname = $1", [
-      connection.database,
-    ]);
+    const found = await admin.query("SELECT 1 FROM pg_database WHERE datname = $1", [connection.database]);
     if (found.rowCount === 0) {
       // name is generated, not user input
       await admin.query(`CREATE DATABASE "${connection.database}"`);

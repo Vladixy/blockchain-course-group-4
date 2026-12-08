@@ -29,13 +29,13 @@ export function checkPrerequisites(): void {
   const major = Number(process.versions.node.split(".")[0]);
   if (major !== SUPPORTED_NODE_MAJOR) {
     throw new Error(
-      `Node.js ${SUPPORTED_NODE_MAJOR} is required; this is Node.js ${process.versions.node}. See .nvmrc.`,
+      `Node.js ${SUPPORTED_NODE_MAJOR} is required; this is Node.js ${process.versions.node}. See .nvmrc.`
     );
   }
   const agent = packageManagerAgent();
   if (agent !== null && !agent.startsWith("pnpm/")) {
     throw new Error(
-      `Run this through pnpm (corepack pnpm ...), not ${agent.split(" ")[0] ?? "another package manager"}.`,
+      `Run this through pnpm (corepack pnpm ...), not ${agent.split(" ")[0] ?? "another package manager"}.`
     );
   }
 }
@@ -72,7 +72,7 @@ export interface BootstrapOptions {
 // journalled, so a crashed run resumes
 export async function runBootstrap(
   config: AppConfig,
-  options: BootstrapOptions,
+  options: BootstrapOptions
 ): Promise<DeploymentManifest> {
   checkPrerequisites();
   const release = acquireLock(config);
@@ -91,27 +91,26 @@ async function pipeline(config: AppConfig, options: BootstrapOptions): Promise<D
   if (published !== null && journal?.completedAt !== null && journal !== null) {
     throw new Error(
       `Deployment ${published.deploymentId} already exists. It is never replaced silently: ` +
-        "use `pnpm dev` to run it, or `pnpm demo:reset` to destroy it and start again.",
+        "use `pnpm dev` to run it, or `pnpm demo:reset` to destroy it and start again."
     );
   }
 
   if (journal === null) {
-    if (published !== null)
-      throw new Error("A manifest exists without its journal. Run `pnpm demo:reset`.");
+    if (published !== null) throw new Error("A manifest exists without its journal. Run `pnpm demo:reset`.");
     let key = loadMasterKey(paths.masterKey);
     if (key === null) {
       // only generate secrets on a truly empty init
       if (!isEmpty(config)) {
         throw new Error(
           "Data exists under .local but the master key is missing. Restore the matching backup of .local/keys, " +
-            "or run `pnpm demo:reset` to discard the data.",
+            "or run `pnpm demo:reset` to discard the data."
         );
       }
       key = generateMasterKey(paths.masterKey);
       step("generated the master encryption key (.local/keys, never committed)");
     } else if (options.afterReset !== true && existsSync(paths.postgresData)) {
       throw new Error(
-        "A database exists without a journal or manifest. Run `pnpm demo:reset` to start cleanly.",
+        "A database exists without a journal or manifest. Run `pnpm demo:reset` to start cleanly."
       );
     }
     journal = newJournal(config, key);
@@ -121,12 +120,12 @@ async function pipeline(config: AppConfig, options: BootstrapOptions): Promise<D
     const key = loadMasterKey(paths.masterKey);
     if (key === null || keyFingerprint(key) !== journal.masterKeyFingerprint) {
       throw new Error(
-        "The master key is missing or is not the one this initialisation started with. Restore it or run `pnpm demo:reset`.",
+        "The master key is missing or is not the one this initialisation started with. Restore it or run `pnpm demo:reset`."
       );
     }
     if (journal.chainId !== config.chainId) {
       throw new Error(
-        `This initialisation was started for chain ${journal.chainId}; CHAIN_ID is now ${config.chainId}. Run \`pnpm demo:reset\`.`,
+        `This initialisation was started for chain ${journal.chainId}; CHAIN_ID is now ${config.chainId}. Run \`pnpm demo:reset\`.`
       );
     }
     step(`resuming the interrupted initialisation of deployment ${journal.deploymentId}`);
@@ -138,9 +137,7 @@ async function pipeline(config: AppConfig, options: BootstrapOptions): Promise<D
   };
 
   if (await isPortOpen(config.port)) {
-    throw new Error(
-      `Port ${config.port} is in use: stop the running application before initialising.`,
-    );
+    throw new Error(`Port ${config.port} is in use: stop the running application before initialising.`);
   }
 
   const postgres = await startPostgres(config);
@@ -152,15 +149,13 @@ async function pipeline(config: AppConfig, options: BootstrapOptions): Promise<D
     const applied = await migrate(pool);
     record((steps) => (steps.migrated = true));
     step(
-      applied.length === 0
-        ? "database schema is up to date"
-        : `applied migrations: ${applied.join(", ")}`,
+      applied.length === 0 ? "database schema is up to date" : `applied migrations: ${applied.join(", ")}`
     );
 
     if (!(await nodeIsRunning(config))) {
       if (current.steps.deployTxHash !== undefined) {
         throw new Error(
-          "The Hardhat node stopped after the contract was deployed, so that chain is gone. Run `pnpm demo:reset`.",
+          "The Hardhat node stopped after the contract was deployed, so that chain is gone. Run `pnpm demo:reset`."
         );
       }
       const pid = await startNode(config);
@@ -180,16 +175,12 @@ async function pipeline(config: AppConfig, options: BootstrapOptions): Promise<D
       if (txHash === undefined) throw new Error("The deployment transaction was not recorded");
       const deployed = current.steps.deployed ?? (await confirmDeployment(provider, txHash));
       record((steps) => (steps.deployed = deployed));
-      step(
-        `FreelanceMarketplace is deployed at ${deployed.address} (block ${deployed.blockNumber})`,
-      );
+      step(`FreelanceMarketplace is deployed at ${deployed.address} (block ${deployed.blockNumber})`);
 
       const funded = await fundDemoAccounts(provider);
       record((steps) => (steps.funded = true));
       step(
-        funded === 0
-          ? "demo accounts are already funded"
-          : `funded ${funded} demo accounts with test ETH`,
+        funded === 0 ? "demo accounts are already funded" : `funded ${funded} demo accounts with test ETH`
       );
 
       const manifest = buildManifest(current.deploymentId, config.chainId, txHash, deployed);
@@ -227,8 +218,7 @@ async function pipeline(config: AppConfig, options: BootstrapOptions): Promise<D
 // idempotent
 export async function runSeed(config: AppConfig): Promise<string> {
   const manifest = readManifest(config);
-  if (manifest === null)
-    throw new Error("No deployment manifest found. Run `pnpm demo:init` first.");
+  if (manifest === null) throw new Error("No deployment manifest found. Run `pnpm demo:init` first.");
   const release = acquireLock(config);
   const postgres = await startPostgres(config);
   try {
@@ -246,8 +236,7 @@ export interface ResetTarget {
 
 export function describeResetTarget(config: AppConfig): ResetTarget {
   const paths = localPaths(config);
-  const deploymentId =
-    readManifest(config)?.deploymentId ?? readJournal(config)?.deploymentId ?? null;
+  const deploymentId = readManifest(config)?.deploymentId ?? readJournal(config)?.deploymentId ?? null;
   return { deploymentId, paths: [paths.filesRoot, paths.tmp, paths.manifest, paths.journal] };
 }
 
@@ -266,7 +255,7 @@ export async function runReset(config: AppConfig): Promise<DeploymentManifest> {
   checkPrerequisites();
   if (await isPortOpen(config.port)) {
     throw new Error(
-      `The application is still running on port ${config.port}. Stop it first, so no write is in flight.`,
+      `The application is still running on port ${config.port}. Stop it first, so no write is in flight.`
     );
   }
   const release = acquireLock(config);
@@ -281,7 +270,7 @@ export async function runReset(config: AppConfig): Promise<DeploymentManifest> {
         step(
           removed.length === 0
             ? "no deployment rows to remove"
-            : `removed database rows of ${removed.join(", ")}`,
+            : `removed database rows of ${removed.join(", ")}`
         );
         for (const id of removed) {
           rmSync(assertInsideLocal(config, deploymentFilesDir(config, id)), {

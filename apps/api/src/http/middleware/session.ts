@@ -40,12 +40,7 @@ export function requireSameOrigin(ctx: AppContext): RequestHandler {
       return;
     }
     if (req.get("origin") !== ctx.config.publicOrigin) {
-      next(
-        errors.forbidden(
-          "This request did not come from the application's origin",
-          "ORIGIN_NOT_ALLOWED",
-        ),
-      );
+      next(errors.forbidden("This request did not come from the application's origin", "ORIGIN_NOT_ALLOWED"));
       return;
     }
     next();
@@ -83,8 +78,8 @@ export function requireDeployment(ctx: AppContext): RequestHandler {
       next(
         errors.conflict(
           "This request was made for a different deployment; reload the application",
-          "DEPLOYMENT_MISMATCH",
-        ),
+          "DEPLOYMENT_MISMATCH"
+        )
       );
       return;
     }

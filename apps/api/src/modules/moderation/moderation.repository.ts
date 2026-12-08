@@ -1,9 +1,4 @@
-import type {
-  ModerationActionKind,
-  ReportCategory,
-  ReportStatus,
-  ReportTargetType,
-} from "@group4/shared";
+import type { ModerationActionKind, ReportCategory, ReportStatus, ReportTargetType } from "@group4/shared";
 import type { Db } from "../../db/client.ts";
 import { many, one } from "../../db/client.ts";
 import type { Cursor } from "../../http/pagination.ts";
@@ -29,27 +24,24 @@ export async function insertReport(
     targetId: string;
     category: ReportCategory;
     reason: string;
-  },
+  }
 ): Promise<void> {
   await db.query(
     `INSERT INTO reports (id, deployment_id, reporter_wallet, target_type, target_id, category, reason)
      VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-    [r.id, r.deploymentId, r.reporter, r.targetType, r.targetId, r.category, r.reason],
+    [r.id, r.deploymentId, r.reporter, r.targetType, r.targetId, r.category, r.reason]
   );
 }
 
 export function findReport(db: Db, deploymentId: string, id: string): Promise<ReportRow | null> {
-  return one<ReportRow>(db, "SELECT * FROM reports WHERE deployment_id = $1 AND id = $2", [
-    deploymentId,
-    id,
-  ]);
+  return one<ReportRow>(db, "SELECT * FROM reports WHERE deployment_id = $1 AND id = $2", [deploymentId, id]);
 }
 
 export function listReports(
   db: Db,
   deploymentId: string,
   cursor: Cursor | null,
-  limit: number,
+  limit: number
 ): Promise<ReportRow[]> {
   const values: unknown[] = [deploymentId];
   let page = "";
@@ -61,7 +53,7 @@ export function listReports(
   return many<ReportRow>(
     db,
     `SELECT * FROM reports WHERE deployment_id = $1 ${page} ORDER BY created_at DESC, id DESC LIMIT $${values.length}`,
-    values,
+    values
   );
 }
 
@@ -92,12 +84,12 @@ export async function insertAction(
     action: ModerationActionKind;
     reason: string;
     reportId: string | null;
-  },
+  }
 ): Promise<ActionRow> {
   const result = await db.query<ActionRow>(
     `INSERT INTO moderation_actions (id, deployment_id, actor_wallet, target_type, target_id, action, reason, report_id)
      VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *`,
-    [a.id, a.deploymentId, a.actor, a.targetType, a.targetId, a.action, a.reason, a.reportId],
+    [a.id, a.deploymentId, a.actor, a.targetType, a.targetId, a.action, a.reason, a.reportId]
   );
   const row = result.rows[0];
   if (row === undefined) throw new Error("Moderation action missing after insert");

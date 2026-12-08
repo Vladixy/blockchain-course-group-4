@@ -17,7 +17,7 @@ export interface DbConnectionConfig {
 export interface Db {
   query<Row extends QueryResultRow = QueryResultRow>(
     text: string,
-    values?: unknown[],
+    values?: unknown[]
   ): Promise<{ rows: Row[]; rowCount: number | null }>;
 }
 
@@ -48,7 +48,7 @@ export async function withTransaction<T>(pool: DbPool, work: (tx: Db) => Promise
 export async function one<Row extends QueryResultRow>(
   db: Db,
   text: string,
-  values: unknown[] = [],
+  values: unknown[] = []
 ): Promise<Row | null> {
   const result = await db.query<Row>(text, values);
   return result.rows[0] ?? null;
@@ -57,7 +57,7 @@ export async function one<Row extends QueryResultRow>(
 export async function many<Row extends QueryResultRow>(
   db: Db,
   text: string,
-  values: unknown[] = [],
+  values: unknown[] = []
 ): Promise<Row[]> {
   const result = await db.query<Row>(text, values);
   return result.rows;

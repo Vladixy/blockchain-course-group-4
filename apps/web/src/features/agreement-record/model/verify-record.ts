@@ -24,7 +24,7 @@ function row(
   label: string,
   printed: string | null,
   found: string,
-  source: VerificationRow["source"],
+  source: VerificationRow["source"]
 ): VerificationRow {
   if (printed === null) {
     const empty = found === "" || found === ZERO_HASH;
@@ -44,7 +44,7 @@ function recovered(record: AgreementRecordDto, signature: string): string {
     return recoverOrderTermsSigner(
       record.typedData.domain,
       record.typedData.message,
-      signature,
+      signature
     ).toLowerCase();
   } catch {
     return "not recoverable";
@@ -54,42 +54,30 @@ function recovered(record: AgreementRecordDto, signature: string): string {
 export function verifyRecord(
   record: AgreementRecordDto,
   chain: ChainRecordView,
-  config: ConfigDto | null,
+  config: ConfigDto | null
 ): VerificationRow[] {
   const terms = record.typedData.message;
   const order = chain.order;
   const funded = order.state !== "NONE";
   const templateOnChain =
-    record.licence.mode === "EXCLUSIVE"
-      ? chain.templateHashes.exclusive
-      : chain.templateHashes.nonExclusive;
+    record.licence.mode === "EXCLUSIVE" ? chain.templateHashes.exclusive : chain.templateHashes.nonExclusive;
 
   const rows: VerificationRow[] = [
-    row(
-      "Contract address",
-      record.deployment.contractAddress,
-      config?.contractAddress ?? "",
-      "browser",
-    ),
+    row("Contract address", record.deployment.contractAddress, config?.contractAddress ?? "", "browser"),
     row("Deployment ID", record.deployment.deploymentId, chain.deploymentId, "contract"),
     row("Signed terms digest", record.typedData.digest, chain.digest, "contract"),
     row(
       "Terms digest recomputed",
       record.typedData.digest,
       hashOrderTerms(record.typedData.domain, terms),
-      "browser",
+      "browser"
     ),
-    row(
-      "Buyer signature signer",
-      record.buyer.wallet,
-      recovered(record, record.signatures.buyer),
-      "browser",
-    ),
+    row("Buyer signature signer", record.buyer.wallet, recovered(record, record.signatures.buyer), "browser"),
     row(
       "Seller signature signer",
       record.seller.wallet,
       recovered(record, record.signatures.seller),
-      "browser",
+      "browser"
     ),
     row("Brief hash", record.brief.hash, hashCanonicalText(record.brief.canonical), "browser"),
     row("Brief hash in the signed terms", record.brief.hash, terms.briefHash, "browser"),
@@ -97,14 +85,9 @@ export function verifyRecord(
       "Party details hash",
       record.partyDetailsHash,
       combinePartyDetailsHashes(record.buyer.detailsHash, record.seller.detailsHash),
-      "browser",
+      "browser"
     ),
-    row(
-      "Party details hash in the signed terms",
-      record.partyDetailsHash,
-      terms.partyDetailsHash,
-      "browser",
-    ),
+    row("Party details hash in the signed terms", record.partyDetailsHash, terms.partyDetailsHash, "browser"),
     row("Licence template hash", record.licence.templateHash, templateOnChain, "contract"),
   ];
   for (const [name, party] of [
@@ -113,12 +96,7 @@ export function verifyRecord(
   ] as const) {
     if (party.detailsCanonical !== null)
       rows.push(
-        row(
-          `${name} details hash`,
-          party.detailsHash,
-          hashCanonicalText(party.detailsCanonical),
-          "browser",
-        ),
+        row(`${name} details hash`, party.detailsHash, hashCanonicalText(party.detailsCanonical), "browser")
       );
   }
 
@@ -128,7 +106,7 @@ export function verifyRecord(
       row("Buyer on-chain", record.buyer.wallet, order.buyer, "contract"),
       row("Seller on-chain", record.seller.wallet, order.seller, "contract"),
       row("Arbitrator on-chain", record.arbitrator.wallet, order.arbitrator, "contract"),
-      row("Price on-chain (wei)", record.price.priceWei, order.priceWei, "contract"),
+      row("Price on-chain (wei)", record.price.priceWei, order.priceWei, "contract")
     );
   } else {
     rows.push(row("Offer cancelled on-chain", "no", chain.invalidated ? "yes" : "no", "contract"));
@@ -137,12 +115,12 @@ export function verifyRecord(
     row("Delivered content hash", record.chain.contentHash, order.contentHash, "contract"),
     row("Delivered manifest hash", record.chain.manifestHash, order.manifestHash, "contract"),
     row("Dispute reason hash", record.chain.reasonHash, order.reasonHash, "contract"),
-    row("Resolution hash", record.chain.resolutionHash, order.resolutionHash, "contract"),
+    row("Resolution hash", record.chain.resolutionHash, order.resolutionHash, "contract")
   );
   if (record.chain.outcome !== null) {
     rows.push(
       row("Settlement outcome", record.chain.outcome, order.outcome, "contract"),
-      row("Buyer refund (wei)", record.chain.buyerRefundWei, order.buyerRefundWei, "contract"),
+      row("Buyer refund (wei)", record.chain.buyerRefundWei, order.buyerRefundWei, "contract")
     );
   }
   rows.push(
@@ -150,8 +128,8 @@ export function verifyRecord(
       "Licence granted",
       record.chain.licenceGranted ? "yes" : "no",
       order.licenceGranted ? "yes" : "no",
-      "contract",
-    ),
+      "contract"
+    )
   );
 
   for (const tx of record.transactions) {

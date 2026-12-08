@@ -55,9 +55,7 @@ async function signIn(): Promise<void> {
       <template v-if="!session && !config?.useDevWallet && walletState.available" #hint>
         <ol>
           <li>MetaMask asks which account to connect.</li>
-          <li>
-            It switches to the demo network (chain {{ config?.chainId }}), adding it if needed.
-          </li>
+          <li>It switches to the demo network (chain {{ config?.chainId }}), adding it if needed.</li>
           <li>You sign a login message that names this site, this chain, and a one-time code.</li>
         </ol>
       </template>

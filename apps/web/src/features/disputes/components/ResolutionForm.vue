@@ -42,7 +42,7 @@ const formError = ref("");
 const priceWei = computed(() => BigInt(props.dispute.priceWei));
 const refund = computed(() => refundOf(split.value, partial.value, priceWei.value));
 const allocation = computed(() =>
-  refund.value === null ? null : allocationOf(priceWei.value, refund.value),
+  refund.value === null ? null : allocationOf(priceWei.value, refund.value)
 );
 const grant = computed(() => licence.value === "GRANT");
 const busy = computed(() => prepare.submitting.value || tx.busy.value);
@@ -141,8 +141,8 @@ async function sign(): Promise<void> {
           grantLicence: grant.value,
           reason: reason.value.trim(),
         },
-        key,
-      ),
+        key
+      )
     );
     if (prepared.value === null) return;
   }
@@ -153,8 +153,7 @@ async function sign(): Promise<void> {
     ready.grantLicence !== grant.value ||
     ready.orderKey !== props.dispute.orderKey
   ) {
-    prepare.error.value =
-      "The prepared resolution does not match the form. Reload the page and try again.";
+    prepare.error.value = "The prepared resolution does not match the form. Reload the page and try again.";
     return;
   }
   const mined = await tx.run(
@@ -163,8 +162,8 @@ async function sign(): Promise<void> {
       ready.orderKey,
       buyerRefundWei,
       ready.grantLicence,
-      ready.resolutionHash,
-    ),
+      ready.resolutionHash
+    )
   );
   if (mined === null) return;
   await waitForIndexed(mined.blockNumber, () => disputesApi.get(props.dispute.id));
@@ -175,8 +174,8 @@ async function sign(): Promise<void> {
 <template>
   <UiPanel label="Resolution" data-testid="resolution-form">
     <p v-if="dispute.arbitrationDeadline !== null" class="deadline">
-      Decide before <DeadlineCountdown :deadline="dispute.arbitrationDeadline" />. After it, anyone
-      can settle with a full refund and the deposit returns to the buyer.
+      Decide before <DeadlineCountdown :deadline="dispute.arbitrationDeadline" />. After it, anyone can settle
+      with a full refund and the deposit returns to the buyer.
     </p>
 
     <FormStack v-if="!reviewing" @submit="review">
@@ -244,33 +243,27 @@ async function sign(): Promise<void> {
         <dd>{{ licenceConsequence }}</dd>
         <dt>Dispute deposit</dt>
         <dd>
-          <EthAmount :wei="dispute.depositWei" strong data-testid="summary-deposit" /> credited to
-          you, whichever side the decision favours
+          <EthAmount :wei="dispute.depositWei" strong data-testid="summary-deposit" /> credited to you,
+          whichever side the decision favours
         </dd>
         <dt>Reasoning</dt>
         <dd class="reason">{{ reason.trim() }}</dd>
       </KeyValueList>
       <p class="muted">
-        The decision is final once mined. All amounts become withdrawal credit; nobody's wallet is
-        paid directly.
+        The decision is final once mined. All amounts become withdrawal credit; nobody's wallet is paid
+        directly.
       </p>
       <div class="actions">
         <AppButton
           kind="primary"
           :disabled="busy || late"
-          :reason="
-            late ? 'The arbitration deadline has passed' : 'Waiting for the server or the wallet'
-          "
+          :reason="late ? 'The arbitration deadline has passed' : 'Waiting for the server or the wallet'"
           data-testid="sign-resolution"
           @click="sign"
         >
           Sign and send the resolution
         </AppButton>
-        <AppButton
-          kind="text"
-          :disabled="busy"
-          data-testid="change-resolution"
-          @click="reviewing = false"
+        <AppButton kind="text" :disabled="busy" data-testid="change-resolution" @click="reviewing = false"
           >change</AppButton
         >
       </div>
@@ -290,8 +283,7 @@ async function sign(): Promise<void> {
       </h3>
       <ul class="drafts">
         <li v-for="draft in dispute.resolutionDrafts" :key="draft.resolutionHash">
-          <span>{{ formatTime(draft.createdAt) }}</span> · refund
-          <EthAmount :wei="draft.buyerRefundWei" /> ·
+          <span>{{ formatTime(draft.createdAt) }}</span> · refund <EthAmount :wei="draft.buyerRefundWei" /> ·
           {{ draft.grantLicence ? "licence granted" : "no licence" }}
         </li>
       </ul>

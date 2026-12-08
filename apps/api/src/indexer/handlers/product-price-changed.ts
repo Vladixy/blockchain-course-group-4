@@ -7,6 +7,6 @@ export const productPriceChanged: EventHandler = async (ctx, tx, event) => {
     tx,
     ctx.manifest.deploymentId,
     text(event, "productKey"),
-    text(event, "newPriceWei"),
+    text(event, "newPriceWei")
   );
 };

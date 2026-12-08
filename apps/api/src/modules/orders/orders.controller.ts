@@ -11,9 +11,7 @@ export function ordersController(ctx: AppContext) {
     }),
     get: handler(async (_req, res) => {
       res.setHeader("Cache-Control", "no-store");
-      res.json(
-        await service.getOrder(ctx, authOf(res), validated<{ id: string }>(res, "params").id),
-      );
+      res.json(await service.getOrder(ctx, authOf(res), validated<{ id: string }>(res, "params").id));
     }),
   };
 }

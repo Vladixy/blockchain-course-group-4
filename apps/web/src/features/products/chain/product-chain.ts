@@ -32,8 +32,7 @@ export function buyProductCall(productKey: string, expectedPriceWei: bigint): Co
   return {
     simulate: (contract) =>
       contract.buyProduct.staticCall(productKey, expectedPriceWei, { value: expectedPriceWei }),
-    send: (contract) =>
-      contract.buyProduct(productKey, expectedPriceWei, { value: expectedPriceWei }),
+    send: (contract) => contract.buyProduct(productKey, expectedPriceWei, { value: expectedPriceWei }),
   };
 }
 

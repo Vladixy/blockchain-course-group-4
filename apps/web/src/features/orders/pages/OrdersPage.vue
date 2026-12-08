@@ -47,11 +47,11 @@ watch(
   () => loader.data.value,
   (items) => {
     if (items) noteOrders(items);
-  },
+  }
 );
 
 const rows = computed(() =>
-  [...(loader.data.value ?? []), ...extra.value].map((order) => toRow(order, clock.value.time)),
+  [...(loader.data.value ?? []), ...extra.value].map((order) => toRow(order, clock.value.time))
 );
 const buying = computed(() => sortRows(rows.value.filter((row) => row.order.role === "BUYER")));
 const selling = computed(() => sortRows(rows.value.filter((row) => row.order.role === "SELLER")));
@@ -75,14 +75,8 @@ const waiting = computed(() => rows.value.filter((row) => row.step !== null).len
     </UiPanel>
 
     <template v-else>
-      <LoadingCursor
-        v-if="loader.loading.value && !loader.data.value"
-        label="Loading your orders"
-      />
-      <NoticeBox
-        v-else-if="loader.error.value"
-        tone="danger"
-        title="Your orders could not be loaded"
+      <LoadingCursor v-if="loader.loading.value && !loader.data.value" label="Loading your orders" />
+      <NoticeBox v-else-if="loader.error.value" tone="danger" title="Your orders could not be loaded"
         ><p>{{ loader.error.value }}</p></NoticeBox
       >
 
@@ -114,11 +108,7 @@ const waiting = computed(() => rows.value.filter((row) => row.step !== null).len
         </UiPanel>
 
         <p v-if="cursor !== null">
-          <AppButton
-            kind="secondary"
-            :busy="loadingMore"
-            data-testid="orders-load-more"
-            @click="loadMore"
+          <AppButton kind="secondary" :busy="loadingMore" data-testid="orders-load-more" @click="loadMore"
             >Load older orders</AppButton
           >
         </p>

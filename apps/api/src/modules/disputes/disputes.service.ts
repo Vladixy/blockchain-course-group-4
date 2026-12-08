@@ -28,7 +28,7 @@ const randomSalt = () => `0x${randomBytes(32).toString("hex")}`;
 export async function disputeSummaryForOrder(
   _ctx: AppContext,
   orderId: string,
-  includeDraft: boolean,
+  includeDraft: boolean
 ): Promise<{ id: string; status: DisputeStatus } | null> {
   const row = await repo.findByOrder(_ctx.db, orderId);
   if (row === null || row.status === "ABANDONED") return null;
@@ -42,26 +42,19 @@ export async function createDraft(
   tx: Db,
   auth: AuthContext,
   orderId: string,
-  reason: string,
+  reason: string
 ): Promise<DisputeDraftDto> {
   ctx.sync.assertSynced();
   const { row: order, role } = await loadPartyOrder(ctx, tx, auth.wallet, orderId, true);
   if (role !== "BUYER") throw errors.forbidden("Only the buyer can dispute a delivery");
-  if (
-    order.chain_state !== "SUBMITTED" ||
-    order.review_deadline === null ||
-    order.price_wei === null
-  ) {
-    throw errors.conflict(
-      "A dispute can be opened only on a submitted delivery",
-      "ORDER_STATE_CONFLICT",
-    );
+  if (order.chain_state !== "SUBMITTED" || order.review_deadline === null || order.price_wei === null) {
+    throw errors.conflict("A dispute can be opened only on a submitted delivery", "ORDER_STATE_CONFLICT");
   }
   const head = await ctx.chain.head();
   if (head.timestamp > order.review_deadline) {
     throw errors.conflict(
       "The review deadline has passed; a dispute is no longer timely",
-      "ORDER_STATE_CONFLICT",
+      "ORDER_STATE_CONFLICT"
     );
   }
   const depositWei = disputeDepositOf(BigInt(order.price_wei)).toString();
@@ -109,7 +102,7 @@ async function loadCase(
   ctx: AppContext,
   db: Db,
   wallet: string,
-  id: string,
+  id: string
 ): Promise<{ dispute: DisputeRow; order: OrderRow; role: OrderRole }> {
   const dispute = await repo.findById(db, ctx.manifest.deploymentId, id);
   const order = dispute === null ? null : await findOrderById(ctx, db, dispute.order_id);
@@ -122,13 +115,13 @@ async function toDto(
   ctx: AppContext,
   dispute: DisputeRow,
   order: OrderRow,
-  role: OrderRole,
+  role: OrderRole
 ): Promise<DisputeDto> {
   const evidenceRows = await repo.evidenceOf(ctx.db, dispute.id);
   const refs = await fileRefs(
     ctx,
     ctx.db,
-    evidenceRows.map((row) => row.file_id),
+    evidenceRows.map((row) => row.file_id)
   );
   const evidence: EvidenceDto[] = evidenceRows.map((row) => ({
     id: row.id,
@@ -141,8 +134,7 @@ async function toDto(
   const resolutions = await repo.resolutionsOf(ctx.db, dispute.id);
   // on-chain resolution, matched by hash
   const confirmed = resolutions.find((r) => r.resolution_hash === order.resolution_hash) ?? null;
-  const settled =
-    order.chain_state === "SETTLED" && order.outcome !== null && order.settled_at !== null;
+  const settled = order.chain_state === "SETTLED" && order.outcome !== null && order.settled_at !== null;
   return {
     id: dispute.id,
     orderId: order.id,
@@ -186,11 +178,7 @@ async function toDto(
   };
 }
 
-export async function getDispute(
-  ctx: AppContext,
-  auth: AuthContext,
-  id: string,
-): Promise<DisputeDto> {
+export async function getDispute(ctx: AppContext, auth: AuthContext, id: string): Promise<DisputeDto> {
   const { dispute, order, role } = await loadCase(ctx, ctx.db, auth.wallet, id);
   return toDto(ctx, dispute, order, role);
 }
@@ -198,7 +186,7 @@ export async function getDispute(
 export async function listDisputes(
   ctx: AppContext,
   auth: AuthContext,
-  query: { status?: "active" | "terminal" | undefined; cursor?: string | undefined; limit: number },
+  query: { status?: "active" | "terminal" | undefined; cursor?: string | undefined; limit: number }
 ): Promise<Page<DisputeDto>> {
   const rows = await repo.listForWallet(
     ctx.db,
@@ -206,7 +194,7 @@ export async function listDisputes(
     auth.wallet,
     query.status,
     decodeCursor(query.cursor),
-    query.limit,
+    query.limit
   );
   const dtos = new Map<string, DisputeDto>();
   for (const row of rows) {
@@ -232,11 +220,7 @@ async function requireActiveCase(ctx: AppContext, db: Db, wallet: string, id: st
 }
 
 // runs before any byte is received
-export async function requireEvidenceAllowed(
-  ctx: AppContext,
-  auth: AuthContext,
-  id: string,
-): Promise<void> {
+export async function requireEvidenceAllowed(ctx: AppContext, auth: AuthContext, id: string): Promise<void> {
   const { role } = await requireActiveCase(ctx, ctx.db, auth.wallet, id);
   if (role === "ARBITRATOR") throw errors.forbidden("Only the order parties can add evidence");
 }
@@ -247,7 +231,7 @@ export async function addEvidence(
   auth: AuthContext,
   id: string,
   text: string,
-  upload: PreparedUpload,
+  upload: PreparedUpload
 ): Promise<{ id: string }> {
   const { dispute, role } = await requireActiveCase(ctx, tx, auth.wallet, id);
   if (role === "ARBITRATOR") throw errors.forbidden("Only the order parties can add evidence");
@@ -273,17 +257,16 @@ export async function prepareResolution(
   tx: Db,
   auth: AuthContext,
   id: string,
-  input: ResolutionRequest,
+  input: ResolutionRequest
 ): Promise<ResolutionPreparedDto> {
   const { dispute, order, role } = await requireActiveCase(ctx, tx, auth.wallet, id);
-  if (role !== "ARBITRATOR")
-    throw errors.forbidden("Only the arbitrator named in this order can resolve it");
+  if (role !== "ARBITRATOR") throw errors.forbidden("Only the arbitrator named in this order can resolve it");
   const price = BigInt(order.price_wei ?? "0");
   const refund = BigInt(input.buyerRefundWei);
   if (refund > price) throw errors.unprocessable("The buyer refund cannot exceed the order price");
   if (input.grantLicence && refund === price) {
     throw errors.unprocessable(
-      "A full refund cannot grant a licence: granting one needs a positive seller allocation",
+      "A full refund cannot grant a licence: granting one needs a positive seller allocation"
     );
   }
   const doc = buildResolution({

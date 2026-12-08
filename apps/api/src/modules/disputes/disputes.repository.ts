@@ -37,12 +37,12 @@ export async function insertDraft(
     reason: string;
     canonical: string;
     hash: string;
-  },
+  }
 ): Promise<void> {
   await db.query(
     `INSERT INTO disputes (id, deployment_id, order_id, opener_wallet, reason, reason_canonical, reason_hash, status)
      VALUES ($1, $2, $3, $4, $5, $6, $7, 'DRAFT')`,
-    [d.id, d.deploymentId, d.orderId, d.opener, d.reason, d.canonical, d.hash],
+    [d.id, d.deploymentId, d.orderId, d.opener, d.reason, d.canonical, d.hash]
   );
 }
 
@@ -53,7 +53,7 @@ export function listForWallet(
   wallet: string,
   filter: "active" | "terminal" | undefined,
   cursor: Cursor | null,
-  limit: number,
+  limit: number
 ): Promise<DisputeRow[]> {
   const values: unknown[] = [deploymentId, wallet];
   const conditions = [
@@ -66,16 +66,14 @@ export function listForWallet(
   if (filter === "terminal") conditions.push("d.status IN ('RESOLVED', 'TIMED_OUT')");
   if (cursor !== null) {
     values.push(cursor.createdAt, cursor.id);
-    conditions.push(
-      `(d.created_at, d.id) < ($${values.length - 1}::timestamptz, $${values.length}::uuid)`,
-    );
+    conditions.push(`(d.created_at, d.id) < ($${values.length - 1}::timestamptz, $${values.length}::uuid)`);
   }
   values.push(limit + 1);
   return many<DisputeRow>(
     db,
     `SELECT d.* FROM disputes d JOIN orders o ON o.id = d.order_id
      WHERE ${conditions.join(" AND ")} ORDER BY d.created_at DESC, d.id DESC LIMIT $${values.length}`,
-    values,
+    values
   );
 }
 
@@ -97,20 +95,18 @@ export async function insertEvidence(
     author: string;
     body: string;
     fileId: string | null;
-  },
+  }
 ): Promise<void> {
   await db.query(
     "INSERT INTO evidence (id, deployment_id, dispute_id, author_wallet, body, file_id) VALUES ($1, $2, $3, $4, $5, $6)",
-    [e.id, e.deploymentId, e.disputeId, e.author, e.body, e.fileId],
+    [e.id, e.deploymentId, e.disputeId, e.author, e.body, e.fileId]
   );
 }
 
 export function evidenceOf(db: Db, disputeId: string): Promise<EvidenceRow[]> {
-  return many<EvidenceRow>(
-    db,
-    "SELECT * FROM evidence WHERE dispute_id = $1 ORDER BY created_at, id",
-    [disputeId],
-  );
+  return many<EvidenceRow>(db, "SELECT * FROM evidence WHERE dispute_id = $1 ORDER BY created_at, id", [
+    disputeId,
+  ]);
 }
 
 export interface ResolutionRow {
@@ -135,7 +131,7 @@ export async function insertResolution(
     buyerRefundWei: string;
     grantLicence: boolean;
     reason: string;
-  },
+  }
 ): Promise<void> {
   await db.query(
     `INSERT INTO dispute_resolutions (id, deployment_id, dispute_id, arbitrator_wallet, canonical, resolution_hash,
@@ -151,7 +147,7 @@ export async function insertResolution(
       r.buyerRefundWei,
       r.grantLicence,
       r.reason,
-    ],
+    ]
   );
 }
 
@@ -159,6 +155,6 @@ export function resolutionsOf(db: Db, disputeId: string): Promise<ResolutionRow[
   return many<ResolutionRow>(
     db,
     "SELECT * FROM dispute_resolutions WHERE dispute_id = $1 ORDER BY created_at DESC",
-    [disputeId],
+    [disputeId]
   );
 }

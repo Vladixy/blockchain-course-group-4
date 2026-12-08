@@ -19,20 +19,20 @@ export function profilesRoutes(ctx: AppContext): Router {
     API_ROUTES.profileReviews,
     validate("params", addressParamSchema),
     validate("query", paginationQuerySchema),
-    controller.listReviews,
+    controller.listReviews
   );
   router.patch(
     API_ROUTES.myProfile,
     ...requireWrite(ctx),
     validate("body", patchProfileSchema),
-    controller.patchProfile,
+    controller.patchProfile
   );
   router.get(API_ROUTES.myLegalIdentity, ...requireRead(ctx), controller.getLegalIdentity);
   router.put(
     API_ROUTES.myLegalIdentity,
     ...requireWrite(ctx),
     validate("body", legalIdentitySchema),
-    controller.putLegalIdentity,
+    controller.putLegalIdentity
   );
   return router;
 }

@@ -5,7 +5,7 @@ export function toDraftDto(
   row: DeliveryRow,
   finalFile: FileRefDto,
   previewFile: FileRefDto | null,
-  checks: CheckResultDto[],
+  checks: CheckResultDto[]
 ): DeliveryDraftDto {
   return {
     deliveryId: row.id,

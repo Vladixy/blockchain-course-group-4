@@ -15,9 +15,7 @@ const price = computed(() => priceOf(props.order));
   <KeyValueList data-testid="order-summary">
     <dt>Order</dt>
     <dd>
-      <RouterLink :to="{ name: 'order', params: { id: order.id } }">{{
-        titleOf(order)
-      }}</RouterLink>
+      <RouterLink :to="{ name: 'order', params: { id: order.id } }">{{ titleOf(order) }}</RouterLink>
     </dd>
     <dt>State</dt>
     <dd><StateTag :state="order.displayState" /></dd>

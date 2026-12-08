@@ -35,7 +35,7 @@ export async function insertOffer(
     sellerDetailsCanonical: string;
     sellerDetailsHash: string;
     partyDetailsHash: string;
-  },
+  }
 ): Promise<void> {
   await db.query(
     `INSERT INTO offers (id, deployment_id, order_id, offer_hash, terms, buyer_details_canonical, buyer_details_hash,
@@ -52,12 +52,11 @@ export async function insertOffer(
       o.sellerDetailsCanonical,
       o.sellerDetailsHash,
       o.partyDetailsHash,
-    ],
+    ]
   );
-  await db.query(
-    "UPDATE orders SET request_state = 'OFFERED', version = version + 1 WHERE id = $1",
-    [o.orderId],
-  );
+  await db.query("UPDATE orders SET request_state = 'OFFERED', version = version + 1 WHERE id = $1", [
+    o.orderId,
+  ]);
 }
 
 export function findOfferByOrder(db: Db, orderId: string): Promise<OfferRow | null> {
@@ -65,11 +64,9 @@ export function findOfferByOrder(db: Db, orderId: string): Promise<OfferRow | nu
 }
 
 export function signaturesOf(db: Db, offerId: string): Promise<SignatureRow[]> {
-  return many<SignatureRow>(
-    db,
-    "SELECT role, signer, signature FROM offer_signatures WHERE offer_id = $1",
-    [offerId],
-  );
+  return many<SignatureRow>(db, "SELECT role, signer, signature FROM offer_signatures WHERE offer_id = $1", [
+    offerId,
+  ]);
 }
 
 // first signature per role wins
@@ -78,11 +75,11 @@ export async function insertSignature(
   offerId: string,
   role: SignerRole,
   signer: string,
-  signature: string,
+  signature: string
 ) {
   await db.query(
     `INSERT INTO offer_signatures (offer_id, role, signer, signature) VALUES ($1, $2, $3, $4)
      ON CONFLICT (offer_id, role) DO NOTHING`,
-    [offerId, role, signer, signature],
+    [offerId, role, signer, signature]
   );
 }

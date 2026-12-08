@@ -21,9 +21,7 @@ const formError = ref("");
 const sent = ref(false);
 const { submitting, error, submit } = useSubmit();
 
-const visible = computed(
-  () => session.value !== null && session.value.user.wallet !== props.ownerWallet,
-);
+const visible = computed(() => session.value !== null && session.value.user.wallet !== props.ownerWallet);
 const options = computed(() => [
   { value: "", label: "Choose a category", disabled: true },
   ...REPORT_CATEGORIES.map((value) => ({ value, label: CATEGORY_LABELS[value] })),

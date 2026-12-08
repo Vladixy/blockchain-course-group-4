@@ -1,10 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type {
-  LegalIdentity,
-  LegalIdentityDto,
-  PatchProfileRequest,
-  ProfileDto,
-} from "@group4/shared";
+import type { LegalIdentity, LegalIdentityDto, PatchProfileRequest, ProfileDto } from "@group4/shared";
 import type { AppContext } from "../../context.ts";
 import type { Db } from "../../db/client.ts";
 import { errors } from "../../http/errors.ts";
@@ -33,7 +28,7 @@ export async function ensureMember(ctx: AppContext, db: Db, wallet: string, isMo
     randomUUID(),
     wallet,
     `Member ${shortWallet(wallet)}`,
-    isModerator,
+    isModerator
   );
   const row = await repo.findByWallet(db, ctx.manifest.deploymentId, wallet);
   if (row === null) throw new Error("User row missing after creation");
@@ -43,26 +38,19 @@ export async function ensureMember(ctx: AppContext, db: Db, wallet: string, isMo
 export async function getPublicProfile(ctx: AppContext, wallet: string): Promise<ProfileDto> {
   const row = await repo.findByWallet(ctx.db, ctx.manifest.deploymentId, wallet);
   if (row === null) throw errors.notFound("No member uses this wallet");
-  return toPublicProfile(
-    row,
-    isApprovedArbitrator(ctx, wallet),
-    await reviewSummaryFor(ctx, wallet),
-  );
+  return toPublicProfile(row, isApprovedArbitrator(ctx, wallet), await reviewSummaryFor(ctx, wallet));
 }
 
 export async function updateProfile(
   ctx: AppContext,
   auth: AuthContext,
-  input: PatchProfileRequest,
+  input: PatchProfileRequest
 ): Promise<ProfileDto> {
   await repo.updatePublicProfile(ctx.db, auth.userId, input.displayName, input.bio);
   return getPublicProfile(ctx, auth.wallet);
 }
 
-export async function getOwnLegalIdentity(
-  ctx: AppContext,
-  auth: AuthContext,
-): Promise<LegalIdentityDto> {
+export async function getOwnLegalIdentity(ctx: AppContext, auth: AuthContext): Promise<LegalIdentityDto> {
   const row = await repo.findByWallet(ctx.db, ctx.manifest.deploymentId, auth.wallet);
   if (row === null) throw errors.notFound();
   return toLegalIdentityDto(row);
@@ -71,7 +59,7 @@ export async function getOwnLegalIdentity(
 export async function setOwnLegalIdentity(
   ctx: AppContext,
   auth: AuthContext,
-  identity: LegalIdentity,
+  identity: LegalIdentity
 ): Promise<LegalIdentityDto> {
   await repo.updateLegalIdentity(ctx.db, auth.userId, identity);
   return { identity };
@@ -81,7 +69,7 @@ export async function setOwnLegalIdentity(
 export async function currentLegalIdentity(
   ctx: AppContext,
   db: Db,
-  wallet: string,
+  wallet: string
 ): Promise<LegalIdentity | null> {
   const row = await repo.findByWallet(db, ctx.manifest.deploymentId, wallet);
   return row === null ? null : legalIdentityOf(row);
@@ -94,11 +82,10 @@ export async function hasLegalIdentity(ctx: AppContext, db: Db, wallet: string):
 // unknown wallets get a short address
 export async function displayNames(
   ctx: AppContext,
-  wallets: Iterable<string>,
+  wallets: Iterable<string>
 ): Promise<(wallet: string) => string> {
   const unique = [...new Set(wallets)];
-  const rows =
-    unique.length === 0 ? [] : await repo.findByWallets(ctx.db, ctx.manifest.deploymentId, unique);
+  const rows = unique.length === 0 ? [] : await repo.findByWallets(ctx.db, ctx.manifest.deploymentId, unique);
   const names = new Map(rows.map((row) => [row.wallet, row.display_name]));
   return (wallet) => names.get(wallet) ?? shortWallet(wallet);
 }

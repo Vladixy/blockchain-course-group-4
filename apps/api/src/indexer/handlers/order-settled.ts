@@ -20,21 +20,12 @@ export const orderSettled: EventHandler = async (ctx, tx, event) => {
     depositWei: text(event, "depositWei"),
     settledAt: integer(event, "settledAt"),
   };
-  const order = await projections.projectSettled(
-    tx,
-    deploymentId,
-    text(event, "orderKey"),
-    settled,
-  );
+  const order = await projections.projectSettled(tx, deploymentId, text(event, "orderKey"), settled);
   await projections.addCredit(tx, deploymentId, ctx.manifest.treasury, settled.feeWei);
   if (depositRecipient !== null)
     await projections.addCredit(tx, deploymentId, depositRecipient, settled.depositWei);
   if (order === null) return;
   await projections.addCredit(tx, deploymentId, order.buyer_wallet, settled.buyerRefundWei);
   await projections.addCredit(tx, deploymentId, order.seller_wallet, settled.sellerCreditWei);
-  await projections.closeDispute(
-    tx,
-    order.id,
-    outcome === "ARBITRATION_TIMEOUT" ? "TIMED_OUT" : "RESOLVED",
-  );
+  await projections.closeDispute(tx, order.id, outcome === "ARBITRATION_TIMEOUT" ? "TIMED_OUT" : "RESOLVED");
 };

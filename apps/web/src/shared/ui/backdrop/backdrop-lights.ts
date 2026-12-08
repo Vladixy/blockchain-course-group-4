@@ -42,7 +42,7 @@ export function createLights(colours: LightColours): BackdropLights {
       key.position.set(
         KEY_POSITION.x + frame.pointerX * KEY_FOLLOW_X,
         KEY_POSITION.y + frame.pointerY * KEY_FOLLOW_Y,
-        KEY_POSITION.z,
+        KEY_POSITION.z
       );
       key.intensity = KEY_INTENSITY * (1 + frame.flare * KEY_FLARE);
     },

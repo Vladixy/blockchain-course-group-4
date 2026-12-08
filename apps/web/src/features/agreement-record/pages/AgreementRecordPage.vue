@@ -64,9 +64,7 @@ function print(): void {
     </template>
     <template v-if="record" #actions>
       <span class="no-print">
-        <AppButton kind="primary" data-testid="print-record" @click="print"
-          >Print / save as PDF</AppButton
-        >
+        <AppButton kind="primary" data-testid="print-record" @click="print">Print / save as PDF</AppButton>
       </span>
     </template>
 

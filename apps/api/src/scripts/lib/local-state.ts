@@ -100,9 +100,7 @@ export function acquireLock(config: AppConfig): () => void {
   if (existsSync(path)) {
     const holder = Number(readFileSync(path, "utf8").trim());
     if (Number.isInteger(holder) && holder !== process.pid && processIsAlive(holder)) {
-      throw new Error(
-        `Another initialisation is running (process ${holder}). Wait for it to finish.`,
-      );
+      throw new Error(`Another initialisation is running (process ${holder}). Wait for it to finish.`);
     }
     rmSync(path);
   }

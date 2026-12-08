@@ -38,12 +38,8 @@ const earlierReason = ref<string | null>(null);
 const priceWei = computed(() => BigInt(props.order.chain?.priceWei ?? "0"));
 const depositWei = computed(() => disputeDepositOf(priceWei.value));
 const depositBps = computed(() => runtimeConfig.value?.disputeDepositBps ?? 0);
-const arbitrator = computed(
-  () => props.order.chain?.arbitrator ?? props.order.offer?.terms.arbitrator ?? "",
-);
-const arbitrationSeconds = computed(() =>
-  Number(props.order.offer?.terms.arbitrationDuration ?? "0"),
-);
+const arbitrator = computed(() => props.order.chain?.arbitrator ?? props.order.offer?.terms.arbitrator ?? "");
+const arbitrationSeconds = computed(() => Number(props.order.offer?.terms.arbitrationDuration ?? "0"));
 const now = computed(() => (clock.value.time > 0 ? clock.value.time : props.order.chainTime));
 const busy = computed(() => draftSubmit.submitting.value || tx.busy.value);
 
@@ -54,7 +50,7 @@ watch(
     const existing = await disputesApi.get(dispute.id).catch(() => null);
     earlierReason.value = existing?.reason ?? null;
   },
-  { immediate: true },
+  { immediate: true }
 );
 
 async function confirm(): Promise<void> {
@@ -68,15 +64,12 @@ async function confirm(): Promise<void> {
   }
   if (draft.value === null) {
     const text = earlierReason.value ?? reason.value.trim();
-    draft.value = await draftSubmit.submit((key) =>
-      disputesApi.createDraft(props.order.id, text, key),
-    );
+    draft.value = await draftSubmit.submit((key) => disputesApi.createDraft(props.order.id, text, key));
     if (draft.value === null) return;
   }
   // api and ui deposit must match
   if (BigInt(draft.value.depositWei) !== depositWei.value) {
-    draftSubmit.error.value =
-      "The server computed a different deposit. Reload the page before paying.";
+    draftSubmit.error.value = "The server computed a different deposit. Reload the page before paying.";
     return;
   }
   const mined = await tx.run(
@@ -84,8 +77,8 @@ async function confirm(): Promise<void> {
       currentWallet.value,
       props.order.orderKey,
       draft.value.reasonHash,
-      depositWei.value,
-    ),
+      depositWei.value
+    )
   );
   if (mined === null) return;
   await waitForIndexed(mined.blockNumber, () => disputesApi.order(props.order.id));
@@ -112,10 +105,7 @@ async function confirm(): Promise<void> {
 
     <template v-else>
       <NoticeBox v-if="earlierReason !== null" tone="warn" title="A reason was already prepared">
-        <p>
-          You prepared this reason earlier. It cannot be changed; opening the dispute sends its
-          hash.
-        </p>
+        <p>You prepared this reason earlier. It cannot be changed; opening the dispute sends its hash.</p>
         <p class="reason-text">{{ earlierReason }}</p>
       </NoticeBox>
       <TextAreaField
@@ -140,9 +130,7 @@ async function confirm(): Promise<void> {
         </dd>
         <dt>Arbitrator</dt>
         <dd>
-          <span class="strong">{{ `${arbitratorName(arbitrator)} ` }}</span><HashValue
-            :value="arbitrator"
-          />
+          <span class="strong">{{ `${arbitratorName(arbitrator)} ` }}</span><HashValue :value="arbitrator" />
         </dd>
         <dt>Arbitration deadline</dt>
         <dd>
@@ -151,21 +139,16 @@ async function confirm(): Promise<void> {
         </dd>
         <dt>Send before</dt>
         <dd>
-          <DeadlineCountdown
-            v-if="order.chain?.reviewDeadline"
-            :deadline="order.chain.reviewDeadline"
-          />
+          <DeadlineCountdown v-if="order.chain?.reviewDeadline" :deadline="order.chain.reviewDeadline" />
         </dd>
       </KeyValueList>
       <ul class="rules">
         <li>The deposit goes to the arbitrator when they decide, whichever side wins.</li>
         <li>
-          If the arbitrator misses the deadline, you get the full price and the deposit back, and no
-          licence.
+          If the arbitrator misses the deadline, you get the full price and the deposit back, and no licence.
         </li>
         <li>
-          Your declared legal details are released to the seller and theirs to you, not to the
-          arbitrator.
+          Your declared legal details are released to the seller and theirs to you, not to the arbitrator.
         </li>
         <li>The dispute counts only if the transaction is mined before the review deadline.</li>
       </ul>
@@ -180,11 +163,7 @@ async function confirm(): Promise<void> {
         >
           Pay the deposit and open the dispute
         </AppButton>
-        <AppButton
-          kind="text"
-          :disabled="busy"
-          data-testid="cancel-open-dispute"
-          @click="open = false"
+        <AppButton kind="text" :disabled="busy" data-testid="cancel-open-dispute" @click="open = false"
           >Cancel</AppButton
         >
       </div>

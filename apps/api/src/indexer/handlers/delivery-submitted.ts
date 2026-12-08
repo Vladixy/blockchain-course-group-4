@@ -7,16 +7,11 @@ import * as projections from "../projections.repository.ts";
 export const deliverySubmitted: EventHandler = async (ctx, tx, event) => {
   const contentHash = text(event, "contentHash");
   const manifestHash = text(event, "manifestHash");
-  const order = await projections.projectDelivery(
-    tx,
-    ctx.manifest.deploymentId,
-    text(event, "orderKey"),
-    {
-      contentHash,
-      manifestHash,
-      reviewDeadline: integer(event, "reviewDeadline"),
-    },
-  );
+  const order = await projections.projectDelivery(tx, ctx.manifest.deploymentId, text(event, "orderKey"), {
+    contentHash,
+    manifestHash,
+    reviewDeadline: integer(event, "reviewDeadline"),
+  });
   if (order !== null)
     await confirmMatchingUpload(tx, order.id, order.seller_wallet, contentHash, manifestHash);
 };

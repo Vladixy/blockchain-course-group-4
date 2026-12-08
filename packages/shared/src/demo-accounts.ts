@@ -114,6 +114,6 @@ export function demoAccount(key: DemoAccountKey): DemoAccount {
 }
 
 export const DEMO_ARBITRATORS: readonly string[] = DEMO_ACCOUNTS.filter((a) => a.isArbitrator).map(
-  (a) => a.address,
+  (a) => a.address
 );
 export const DEMO_TREASURY: string = demoAccount("admin").address;

@@ -30,7 +30,7 @@ export function toPage<Row extends { id: string; created_at: Date }, T>(
   rows: Row[],
   limit: number,
   indexedBlock: number,
-  map: (row: Row) => T,
+  map: (row: Row) => T
 ): Page<T> {
   const visible = rows.slice(0, limit);
   const last = visible.at(-1);
@@ -47,7 +47,7 @@ export function ifMatchVersion(req: Request): number {
   if (raw === undefined)
     throw errors.badRequest(
       "This update needs an If-Match header with the version you edited",
-      "PRECONDITION_REQUIRED",
+      "PRECONDITION_REQUIRED"
     );
   const version = Number(raw.replaceAll('"', ""));
   if (!Number.isInteger(version) || version < 1)

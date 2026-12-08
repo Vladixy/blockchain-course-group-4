@@ -25,7 +25,7 @@ export function rpcGatewayRoutes(ctx: AppContext): Router {
     handler(async (req, res) => {
       res.setHeader("Cache-Control", "no-store");
       res.json(await relay(ctx, req.body));
-    }),
+    })
   );
   return router;
 }

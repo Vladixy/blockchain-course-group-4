@@ -23,9 +23,7 @@ runScript(async () => {
     await provider.send("evm_mine", []);
     const after = await provider.getBlock("latest");
     heading("demo:advance-time");
-    step(
-      `chain time moved from ${before?.timestamp ?? "?"} to ${after?.timestamp ?? "?"} (+${seconds} s)`,
-    );
+    step(`chain time moved from ${before?.timestamp ?? "?"} to ${after?.timestamp ?? "?"} (+${seconds} s)`);
   } finally {
     provider.destroy();
   }

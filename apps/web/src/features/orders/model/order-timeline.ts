@@ -42,9 +42,7 @@ export function buildTimeline(order: OrderDto, time: number): TimelineStep[] {
   const settled = eventNamed(order, "OrderSettled");
   const invalidated = eventNamed(order, "OrderInvalidated");
 
-  const signers = [signed.buyer ? "buyer" : "", signed.seller ? "seller" : ""].filter(
-    (who) => who !== "",
-  );
+  const signers = [signed.buyer ? "buyer" : "", signed.seller ? "seller" : ""].filter((who) => who !== "");
   const steps: Draft[] = [
     { key: "requested", label: "Request sent", done: true, serverTime: order.createdAt },
     {
@@ -57,8 +55,7 @@ export function buildTimeline(order: OrderDto, time: number): TimelineStep[] {
       key: "signed",
       label: "Signed by both parties",
       done: chain !== null || (signed.buyer && signed.seller),
-      note:
-        chain === null && signers.length === 1 ? `Signed by the ${signers[0] ?? ""} so far` : "",
+      note: chain === null && signers.length === 1 ? `Signed by the ${signers[0] ?? ""} so far` : "",
     },
     { key: "funded", label: "Funded", done: chain !== null, event: funded },
     {

@@ -30,7 +30,7 @@ const props = withDefaults(
     reason: "",
     busy: false,
     external: false,
-  },
+  }
 );
 
 defineEmits<{ click: [event: MouseEvent] }>();
@@ -63,11 +63,7 @@ const attributes = computed(() => {
       :is="tag"
       v-bind="attributes"
       class="button"
-      :class="[
-        `button--${kind}`,
-        `button--${size}`,
-        { 'button--disabled': blocked, 'button--busy': busy },
-      ]"
+      :class="[`button--${kind}`, `button--${size}`, { 'button--disabled': blocked, 'button--busy': busy }]"
       :aria-busy="busy || undefined"
       @click="$emit('click', $event)"
     >

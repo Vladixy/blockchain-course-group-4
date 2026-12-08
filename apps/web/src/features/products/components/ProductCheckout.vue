@@ -36,10 +36,8 @@ const blocked = computed(() => {
   if (user === undefined) return "Log in to buy this product.";
   if (props.product.isCreator || props.live.creator === user.wallet)
     return "You cannot buy your own product.";
-  if (user.isArbitrator || user.isTreasury)
-    return "Arbitrator and treasury accounts cannot buy products.";
-  if (props.product.owned || props.licensedOnChain)
-    return "You already hold a licence for this product.";
+  if (user.isArbitrator || user.isTreasury) return "Arbitrator and treasury accounts cannot buy products.";
+  if (props.product.owned || props.licensedOnChain) return "You already hold a licence for this product.";
   if (!props.live.active) return "The creator has paused sales of this product.";
   if (!props.product.fileAvailable)
     return "The server does not hold this product's file, so it is not sold here.";
@@ -62,9 +60,7 @@ async function buy(): Promise<void> {
   }
   waiting.value = true;
   try {
-    const indexed = await waitForIndexed(mined.blockNumber, () =>
-      productsApi.get(props.product.id),
-    );
+    const indexed = await waitForIndexed(mined.blockNumber, () => productsApi.get(props.product.id));
     if (indexed !== null && indexed.owned) emit("purchased", indexed, mined.hash);
     else
       notice.value =
@@ -102,22 +98,15 @@ async function buy(): Promise<void> {
         <dt>Seller</dt>
         <dd>{{ product.creatorName }} · <HashValue :value="product.creatorWallet" /></dd>
         <dt>You pay</dt>
-        <dd>
-          <EthAmount :wei="live.priceWei" strong data-testid="checkout-price" /> plus network gas
-        </dd>
+        <dd><EthAmount :wei="live.priceWei" strong data-testid="checkout-price" /> plus network gas</dd>
         <dt>Platform fee</dt>
         <dd>{{ fee }}, taken from the creator's share, not added to your price</dd>
         <dt>Licence</dt>
         <dd>Non-exclusive use, personal and commercial; no redistribution or resale of the file</dd>
         <dt>You get</dt>
-        <dd>
-          The licence recorded on-chain for your wallet, and the clean file to download from this
-          page
-        </dd>
+        <dd>The licence recorded on-chain for your wallet, and the clean file to download from this page</dd>
         <dt>File SHA-256</dt>
-        <dd>
-          <HashValue v-if="product.contentHash" :value="product.contentHash" /><span v-else>-</span>
-        </dd>
+        <dd><HashValue v-if="product.contentHash" :value="product.contentHash" /><span v-else>-</span></dd>
         <dt>Refund</dt>
         <dd>None. A product purchase settles at once and has no dispute process.</dd>
       </KeyValueList>

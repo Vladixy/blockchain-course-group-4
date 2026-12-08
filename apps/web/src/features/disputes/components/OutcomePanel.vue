@@ -10,12 +10,12 @@ import { allocationOf } from "../model/resolution";
 const props = defineProps<{ dispute: DisputeDto; outcome: NonNullable<DisputeDto["outcome"]> }>();
 
 const allocation = computed(() =>
-  allocationOf(BigInt(props.dispute.priceWei), BigInt(props.outcome.buyerRefundWei)),
+  allocationOf(BigInt(props.dispute.priceWei), BigInt(props.outcome.buyerRefundWei))
 );
 const depositTo = computed(() =>
   props.outcome.outcome === "ARBITRATED"
     ? `the arbitrator, ${arbitratorName(props.dispute.arbitrator)}`
-    : "the buyer",
+    : "the buyer"
 );
 </script>
 
@@ -37,8 +37,7 @@ const depositTo = computed(() =>
       <dt>Credit to the seller</dt>
       <dd>
         <EthAmount :wei="allocation.sellerNetWei" strong /> (gross
-        <EthAmount :wei="allocation.sellerGrossWei" />, platform fee
-        <EthAmount :wei="allocation.feeWei" />)
+        <EthAmount :wei="allocation.sellerGrossWei" />, platform fee <EthAmount :wei="allocation.feeWei" />)
       </dd>
       <dt>Licence</dt>
       <dd data-testid="dispute-outcome-licence">

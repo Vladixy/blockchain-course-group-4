@@ -22,7 +22,7 @@ export async function loadViewableOrder(
   ctx: AppContext,
   db: Db,
   wallet: string,
-  id: string,
+  id: string
 ): Promise<{ row: OrderRow; role: OrderRole }> {
   const row = await repo.findOrder(db, ctx.manifest.deploymentId, id);
   if (row === null || !canViewOrder(row, wallet)) throw errors.notFound();
@@ -31,13 +31,7 @@ export async function loadViewableOrder(
   return { row, role };
 }
 
-export async function loadPartyOrder(
-  ctx: AppContext,
-  db: Db,
-  wallet: string,
-  id: string,
-  lock = false,
-) {
+export async function loadPartyOrder(ctx: AppContext, db: Db, wallet: string, id: string, lock = false) {
   const row = lock
     ? await repo.lockOrder(db, ctx.manifest.deploymentId, id)
     : await repo.findOrder(db, ctx.manifest.deploymentId, id);
@@ -50,11 +44,7 @@ export function findOrderById(ctx: AppContext, db: Db, id: string): Promise<Orde
   return repo.findOrder(db, ctx.manifest.deploymentId, id);
 }
 
-export function findOrderByKey(
-  ctx: AppContext,
-  db: Db,
-  orderKey: string,
-): Promise<OrderRow | null> {
+export function findOrderByKey(ctx: AppContext, db: Db, orderKey: string): Promise<OrderRow | null> {
   return repo.findOrderByKey(db, ctx.manifest.deploymentId, orderKey);
 }
 
@@ -94,7 +84,7 @@ export async function getOrder(ctx: AppContext, auth: AuthContext, id: string): 
 export async function listOrders(
   ctx: AppContext,
   auth: AuthContext,
-  query: OrderListQuery,
+  query: OrderListQuery
 ): Promise<Page<OrderDto>> {
   const listRole: OrderListRole = query.role ?? "PARTY";
   const rows = await repo.listOrders(
@@ -103,7 +93,7 @@ export async function listOrders(
     auth.wallet,
     listRole,
     decodeCursor(query.cursor),
-    query.limit,
+    query.limit
   );
   const visible = rows.filter((row) => canViewOrder(row, auth.wallet));
   const dtos = new Map<string, OrderDto>();

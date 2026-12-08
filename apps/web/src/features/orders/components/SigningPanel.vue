@@ -42,7 +42,7 @@ let signatureKey = newIdempotencyKey();
 // other party may sign meanwhile
 watch(
   () => `${String(props.order.offer?.signed.buyer)}:${String(props.order.offer?.signed.seller)}`,
-  () => void payload.reload(),
+  () => void payload.reload()
 );
 
 const checks = computed(() => {
@@ -80,9 +80,7 @@ async function sign(): Promise<void> {
     signing.value = {
       ...signing.value,
       stage: "rejected",
-      message: isUserRejection(error)
-        ? "You declined to sign. Nothing was saved."
-        : errorMessage(error),
+      message: isUserRejection(error) ? "You declined to sign. Nothing was saved." : errorMessage(error),
     };
     return;
   }
@@ -137,20 +135,20 @@ async function invalidate(): Promise<void> {
       </ul>
       <NoticeBox v-if="failedChecks.length > 0" tone="danger" title="Do not sign">
         <p>
-          These terms do not match what this page expects. Signing and funding are blocked. Reload
-          the page; if it stays, contact the platform.
+          These terms do not match what this page expects. Signing and funding are blocked. Reload the page;
+          if it stays, contact the platform.
         </p>
       </NoticeBox>
     </UiPanel>
 
     <UiPanel v-if="signAction || fundAction || invalidateAction" label="Sign and fund">
       <p v-if="signAction">
-        Signing costs nothing and sends no transaction. Your wallet signature is your electronic
-        signature on these terms.
+        Signing costs nothing and sends no transaction. Your wallet signature is your electronic signature on
+        these terms.
       </p>
       <p v-if="fundAction">
-        Funding sends exactly <EthAmount :wei="payload.data.value.summary.priceWei" strong /> plus
-        gas into escrow. The delivery deadline starts at the funding block.
+        Funding sends exactly <EthAmount :wei="payload.data.value.summary.priceWei" strong /> plus gas into
+        escrow. The delivery deadline starts at the funding block.
       </p>
       <ActionRow>
         <AppButton
@@ -191,8 +189,8 @@ async function invalidate(): Promise<void> {
 
   <UiDialog :open="confirmCancel" title="Cancel the offer on-chain" @close="confirmCancel = false">
     <p>
-      This transaction permanently invalidates the offer. Nobody can fund it afterwards, even with
-      both signatures.
+      This transaction permanently invalidates the offer. Nobody can fund it afterwards, even with both
+      signatures.
     </p>
     <template #actions>
       <ActionRow>

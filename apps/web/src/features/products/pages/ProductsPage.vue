@@ -101,20 +101,14 @@ async function loadMore(): Promise<void> {
     <!-- first load only, later searches keep old results -->
     <LoadingCursor v-else-if="loader.data.value === null" label="Loading products" />
     <Transition v-else name="appear">
-      <EmptyState v-if="items.length === 0" data-testid="product-empty"
-        >No products found</EmptyState
-      >
+      <EmptyState v-if="items.length === 0" data-testid="product-empty">No products found</EmptyState>
       <CardGrid v-else data-testid="product-list">
         <ProductCard v-for="product in items" :key="product.id" :product="product" />
       </CardGrid>
     </Transition>
 
     <ActionRow v-if="nextCursor !== null" class="more">
-      <AppButton
-        :disabled="loadingMore"
-        reason="Loading"
-        data-testid="product-load-more"
-        @click="loadMore"
+      <AppButton :disabled="loadingMore" reason="Loading" data-testid="product-load-more" @click="loadMore"
         >Show more</AppButton
       >
     </ActionRow>

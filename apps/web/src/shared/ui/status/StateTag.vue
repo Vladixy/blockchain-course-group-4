@@ -4,7 +4,7 @@ import { STATE_LABELS } from "@group4/shared";
 
 const props = defineProps<{ state: string }>();
 const entry = computed(
-  () => STATE_LABELS[props.state] ?? { label: props.state.replaceAll("_", " "), tone: "neutral" },
+  () => STATE_LABELS[props.state] ?? { label: props.state.replaceAll("_", " "), tone: "neutral" }
 );
 </script>
 

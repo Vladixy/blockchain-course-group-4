@@ -7,7 +7,7 @@ export async function detectReset(
   ctx: AppContext,
   cursor: Cursor,
   head: ChainHead,
-  fullCheck: boolean,
+  fullCheck: boolean
 ): Promise<string | null> {
   if (head.number < cursor.number) {
     return `The chain height (${head.number}) is below the indexed block (${cursor.number}): the node was restarted`;

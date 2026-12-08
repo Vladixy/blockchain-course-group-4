@@ -21,8 +21,7 @@ body {
   font-weight: var(--weight-regular);
   line-height: var(--leading-text);
   /* only backdrop behind text */
-  background: radial-gradient(ellipse at top right, var(--color-bg-raised), var(--color-bg) 60%)
-    fixed;
+  background: radial-gradient(ellipse at top right, var(--color-bg-raised), var(--color-bg) 60%) fixed;
 }
 
 h1,

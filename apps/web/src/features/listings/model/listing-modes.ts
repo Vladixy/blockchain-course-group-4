@@ -39,18 +39,13 @@ export const LICENCE_EXPLANATIONS: Record<LicenceMode, { buyer: string; creator:
       "The creator keeps the copyright but may not sell the delivered work to anyone else on this platform.",
   },
   RESALE_PERMITTED: {
-    buyer:
-      "You receive a non-exclusive use licence for the delivered work, usually at a lower price.",
-    creator:
-      "The creator keeps the copyright and may sell the accepted work to other buyers as a product.",
+    buyer: "You receive a non-exclusive use licence for the delivered work, usually at a lower price.",
+    creator: "The creator keeps the copyright and may sell the accepted work to other buyers as a product.",
   },
 };
 
 // PATCH needs the full body
-export function withStatus(
-  listing: ListingDto,
-  status: PatchListingRequest["status"],
-): PatchListingRequest {
+export function withStatus(listing: ListingDto, status: PatchListingRequest["status"]): PatchListingRequest {
   return {
     title: listing.title,
     description: listing.description,

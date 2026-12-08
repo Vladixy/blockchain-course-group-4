@@ -8,7 +8,7 @@ const props = withDefaults(defineProps<{ fileId: string | null; compact?: boolea
 const failed = ref(false);
 watch(
   () => props.fileId,
-  () => (failed.value = false),
+  () => (failed.value = false)
 );
 </script>
 

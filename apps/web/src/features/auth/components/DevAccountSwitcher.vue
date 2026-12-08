@@ -10,11 +10,9 @@ const selected = ref<string>(selectedDevAccount() ?? "");
 const busy = ref(false);
 const error = ref("");
 // empty when logged out, so it can be re-picked
-const shown = computed(() =>
-  session.value === null ? "" : (selectedDevAccount() ?? selected.value),
-);
+const shown = computed(() => (session.value === null ? "" : (selectedDevAccount() ?? selected.value)));
 const options = computed(() =>
-  devAccounts().map((account) => ({ value: account.key, label: account.label })),
+  devAccounts().map((account) => ({ value: account.key, label: account.label }))
 );
 
 async function change(value: string): Promise<void> {

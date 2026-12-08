@@ -29,9 +29,6 @@ export const EVENT_HANDLERS: Readonly<Record<string, EventHandler>> = {
 // key its history is read by
 export function resourceKeyOf(event: IndexedEvent): string | null {
   const value =
-    event.args["orderKey"] ??
-    event.args["productKey"] ??
-    event.args["resourceKey"] ??
-    event.args["account"];
+    event.args["orderKey"] ?? event.args["productKey"] ?? event.args["resourceKey"] ?? event.args["account"];
   return typeof value === "string" ? value : null;
 }

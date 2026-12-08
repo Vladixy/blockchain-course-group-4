@@ -1,9 +1,4 @@
-import type {
-  ChainOrderState,
-  LicenceMode,
-  SettlementOutcome,
-  StoredRequestState,
-} from "@group4/shared";
+import type { ChainOrderState, LicenceMode, SettlementOutcome, StoredRequestState } from "@group4/shared";
 import type { Db } from "../../db/client.ts";
 import { many, one } from "../../db/client.ts";
 import { notDeleted } from "../../db/soft-delete.ts";
@@ -54,11 +49,10 @@ export interface OrderRow {
 const LIVE = notDeleted("o");
 
 export function findOrder(db: Db, deploymentId: string, id: string): Promise<OrderRow | null> {
-  return one<OrderRow>(
-    db,
-    `SELECT * FROM orders o WHERE o.deployment_id = $1 AND o.id = $2 AND ${LIVE}`,
-    [deploymentId, id],
-  );
+  return one<OrderRow>(db, `SELECT * FROM orders o WHERE o.deployment_id = $1 AND o.id = $2 AND ${LIVE}`, [
+    deploymentId,
+    id,
+  ]);
 }
 
 // one request transition wins
@@ -66,19 +60,15 @@ export function lockOrder(db: Db, deploymentId: string, id: string): Promise<Ord
   return one<OrderRow>(
     db,
     `SELECT * FROM orders o WHERE o.deployment_id = $1 AND o.id = $2 AND ${LIVE} FOR UPDATE`,
-    [deploymentId, id],
+    [deploymentId, id]
   );
 }
 
-export function findOrderByKey(
-  db: Db,
-  deploymentId: string,
-  orderKey: string,
-): Promise<OrderRow | null> {
+export function findOrderByKey(db: Db, deploymentId: string, orderKey: string): Promise<OrderRow | null> {
   return one<OrderRow>(
     db,
     `SELECT * FROM orders o WHERE o.deployment_id = $1 AND o.order_key = $2 AND ${LIVE}`,
-    [deploymentId, orderKey],
+    [deploymentId, orderKey]
   );
 }
 
@@ -91,7 +81,7 @@ export function listOrders(
   wallet: string,
   role: OrderListRole,
   cursor: Cursor | null,
-  limit: number,
+  limit: number
 ): Promise<OrderRow[]> {
   const who: Record<OrderListRole, string> = {
     BUYER: "o.buyer_wallet = $2",
@@ -110,14 +100,14 @@ export function listOrders(
     db,
     `SELECT * FROM orders o WHERE o.deployment_id = $1 AND ${who[role]} AND ${LIVE} ${page}
      ORDER BY o.created_at DESC, o.id DESC LIMIT $${values.length}`,
-    values,
+    values
   );
 }
 
 export async function markExpired(db: Db, id: string): Promise<void> {
   await db.query(
     "UPDATE orders SET request_state = 'EXPIRED', version = version + 1 WHERE id = $1 AND request_state = 'REQUESTED'",
-    [id],
+    [id]
   );
 }
 
@@ -132,12 +122,12 @@ export interface ChainEventRow {
 export function eventsForResource(
   db: Db,
   deploymentId: string,
-  resourceKey: string,
+  resourceKey: string
 ): Promise<ChainEventRow[]> {
   return many<ChainEventRow>(
     db,
     `SELECT name, tx_hash, block_number, block_time, args FROM chain_events
      WHERE deployment_id = $1 AND resource_key = $2 ORDER BY block_number, log_index`,
-    [deploymentId, resourceKey],
+    [deploymentId, resourceKey]
   );
 }

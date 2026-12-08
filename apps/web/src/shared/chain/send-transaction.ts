@@ -10,15 +10,7 @@ import { connectWallet, ensureChain, isUserRejection, walletState } from "./wall
 
 // only "mined" means it happened
 export type TransactionStage =
-  | "idle"
-  | "checking"
-  | "requested"
-  | "rejected"
-  | "sent"
-  | "mined"
-  | "reverted"
-  | "replaced"
-  | "uncertain";
+  "idle" | "checking" | "requested" | "rejected" | "sent" | "mined" | "reverted" | "replaced" | "uncertain";
 
 export interface TransactionState {
   stage: TransactionStage;
@@ -134,7 +126,7 @@ export function useTransaction(): TransactionRunner {
 
   async function waitFor(
     response: ContractTransactionResponse,
-    label: string,
+    label: string
   ): Promise<MinedTransaction | null> {
     try {
       const receipt = await response.wait(1, WAIT_TIMEOUT_MS);

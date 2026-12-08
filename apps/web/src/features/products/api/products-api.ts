@@ -22,12 +22,11 @@ export const productsApi = {
     api.get<Page<ProductDto>>(
       "products",
       {},
-      { q: input.q, sourceType: input.sourceType, creator: input.creator, cursor: input.cursor },
+      { q: input.q, sourceType: input.sourceType, creator: input.creator, cursor: input.cursor }
     ),
   get: (id: string) => api.get<ProductDto>("product", { id }),
   mine: () => api.get<{ items: ProductDto[]; indexedBlock: number }>("myProducts"),
-  create: (body: CreateProductRequest, key: string) =>
-    api.post<ProductDto>("products", {}, body, key),
+  create: (body: CreateProductRequest, key: string) => api.post<ProductDto>("products", {}, body, key),
   patch: (id: string, body: PatchProductRequest, version: number) =>
     api.patch<ProductDto>("product", { id }, body, version),
   uploadArtifacts: (id: string, final: File, preview: File | null, key: string) => {
@@ -36,8 +35,7 @@ export const productsApi = {
     if (preview !== null) form.append("preview", preview, preview.name);
     return api.upload<ProductArtifactsDto>("productArtifacts", { id }, form, key);
   },
-  finalize: (id: string, key: string) =>
-    api.post<FinalizeProductDto>("productFinalize", { id }, {}, key),
+  finalize: (id: string, key: string) => api.post<FinalizeProductDto>("productFinalize", { id }, {}, key),
   remove: (id: string) => api.remove("product", { id }),
   // source order of a commissioned resale
   sourceOrder: (id: string) => api.get<OrderDto>("order", { id }),

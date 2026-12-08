@@ -21,15 +21,12 @@ export async function idempotent<T>(
   res: Response,
   successStatus: number,
   work: (tx: Db) => Promise<T>,
-  extraDigest = "",
+  extraDigest = ""
 ): Promise<IdempotentResult<T>> {
   const auth = authOf(res);
   const key = req.get(HEADERS.idempotency);
   if (key === undefined || key.length < 8 || key.length > 128) {
-    throw errors.badRequest(
-      "This request needs an Idempotency-Key header",
-      "IDEMPOTENCY_KEY_REQUIRED",
-    );
+    throw errors.badRequest("This request needs an Idempotency-Key header", "IDEMPOTENCY_KEY_REQUIRED");
   }
   const route = `${req.method} ${req.baseUrl}${req.path}`;
   const digest = createHash("sha256")
@@ -45,7 +42,7 @@ export async function idempotent<T>(
       if (saved === null || saved.request_digest !== digest) {
         throw errors.conflict(
           "This Idempotency-Key was already used with a different request",
-          "IDEMPOTENCY_CONFLICT",
+          "IDEMPOTENCY_CONFLICT"
         );
       }
       // same handler, same body type

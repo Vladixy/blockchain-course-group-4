@@ -27,8 +27,7 @@ export async function looksLikeArchiveBomb(path: string, fileSize: number): Prom
     const entries = tail.readUInt16LE(eocd + 10);
     const directorySize = tail.readUInt32LE(eocd + 12);
     const directoryOffset = tail.readUInt32LE(eocd + 16);
-    if (entries === 0xffff || directorySize === ZIP64_MARKER || directoryOffset === ZIP64_MARKER)
-      return true;
+    if (entries === 0xffff || directorySize === ZIP64_MARKER || directoryOffset === ZIP64_MARKER) return true;
     if (entries > FILE_LIMITS.zipMaxEntries) return true;
     if (directoryOffset + directorySize > fileSize) return true;
 

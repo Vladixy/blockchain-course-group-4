@@ -117,8 +117,8 @@ function onPurchased(updated: ProductDto, hash: string): void {
         data-testid="product-hidden"
       >
         <p>
-          Hidden from public listings: its file matched a delivery of an exclusive commission, or a
-          moderator hid it after a report. Licences already bought stay valid.
+          Hidden from public listings: its file matched a delivery of an exclusive commission, or a moderator
+          hid it after a report. Licences already bought stay valid.
         </p>
       </NoticeBox>
       <NoticeBox
@@ -130,19 +130,14 @@ function onPurchased(updated: ProductDto, hash: string): void {
       </NoticeBox>
       <NoticeBox v-if="!product.metadataAvailable" tone="warn" title="Metadata unavailable">
         <p>
-          The product exists on-chain, but this server has no matching metadata. Title and
-          description may be missing.
+          The product exists on-chain, but this server has no matching metadata. Title and description may be
+          missing.
         </p>
       </NoticeBox>
-      <NoticeBox
-        v-if="purchaseHash"
-        tone="ok"
-        title="Purchase confirmed"
-        data-testid="purchase-confirmed"
-      >
+      <NoticeBox v-if="purchaseHash" tone="ok" title="Purchase confirmed" data-testid="purchase-confirmed">
         <p>
-          Your licence is recorded on-chain in transaction <HashValue :value="purchaseHash" />. You
-          can download the file below.
+          Your licence is recorded on-chain in transaction <HashValue :value="purchaseHash" />. You can
+          download the file below.
         </p>
       </NoticeBox>
 
@@ -179,11 +174,7 @@ function onPurchased(updated: ProductDto, hash: string): void {
             data-testid="download-product"
             >Download file</AppButton
           >
-          <FileHashCheck
-            v-if="product.contentHash"
-            :expected-hash="product.contentHash"
-            class="verify"
-          />
+          <FileHashCheck v-if="product.contentHash" :expected-hash="product.contentHash" class="verify" />
         </template>
         <NoticeBox v-else tone="warn" title="File unavailable"
           ><p>The server does not hold this product's file right now.</p></NoticeBox
@@ -222,21 +213,13 @@ function onPurchased(updated: ProductDto, hash: string): void {
             /><span v-else>-</span>
           </dd>
           <dt>Product key</dt>
-          <dd>
-            <HashValue v-if="product.productKey" :value="product.productKey" /><span v-else>-</span>
-          </dd>
+          <dd><HashValue v-if="product.productKey" :value="product.productKey" /><span v-else>-</span></dd>
         </KeyValueList>
       </UiPanel>
 
       <template v-if="product.status === 'PUBLISHED'">
-        <LoadingCursor
-          v-if="chain.loading.value && !chain.data.value"
-          label="Reading the contract"
-        />
-        <NoticeBox
-          v-else-if="chain.error.value"
-          tone="danger"
-          title="The contract could not be read"
+        <LoadingCursor v-if="chain.loading.value && !chain.data.value" label="Reading the contract" />
+        <NoticeBox v-else-if="chain.error.value" tone="danger" title="The contract could not be read"
           ><p>{{ chain.error.value }}</p></NoticeBox
         >
         <NoticeBox

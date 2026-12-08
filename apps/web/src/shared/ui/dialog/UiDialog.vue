@@ -12,7 +12,7 @@ watch(
     if (open && !dialog.open) dialog.showModal();
     if (!open && dialog.open) dialog.close();
   },
-  { immediate: true },
+  { immediate: true }
 );
 </script>
 

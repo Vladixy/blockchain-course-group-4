@@ -39,7 +39,7 @@ export function sanitizeFileName(raw: string): string {
 export function receiveMultipart(
   req: Request,
   storage: FileStorage,
-  limits: Record<string, number>,
+  limits: Record<string, number>
 ): Promise<ReceivedUpload> {
   const contentType = req.headers["content-type"] ?? "";
   if (!contentType.startsWith("multipart/form-data")) {
@@ -92,7 +92,7 @@ export function receiveMultipart(
             errors.tooLarge(`The ${field} file is larger than the limit of ${limit} bytes`, {
               field,
               limitBytes: limit,
-            }),
+            })
           );
           stream.unpipe(out);
           out.destroy();
@@ -121,14 +121,12 @@ export function receiveMultipart(
             fail(error);
             done();
           });
-        }),
+        })
       );
     });
 
     parser.on("filesLimit", () => fail(errors.badRequest("Too many files in the upload")));
-    parser.on("error", (error: Error) =>
-      fail(errors.badRequest(`Malformed upload: ${error.message}`)),
-    );
+    parser.on("error", (error: Error) => fail(errors.badRequest(`Malformed upload: ${error.message}`)));
     parser.on("close", () => {
       void Promise.all(writes).then(async () => {
         if (failure !== null) {

@@ -12,11 +12,7 @@ import { errors } from "../../http/errors.ts";
 import type { AuthContext } from "../../http/middleware/request-context.ts";
 import { decodeCursor, toPage } from "../../http/pagination.ts";
 import { getListing, listingTitles, setListingHidden } from "../listings/listings.service.ts";
-import {
-  productTitles,
-  reportableProduct,
-  setProductHidden,
-} from "../products/products.service.ts";
+import { productTitles, reportableProduct, setProductHidden } from "../products/products.service.ts";
 import * as repo from "./moderation.repository.ts";
 
 // no dispute or file power
@@ -29,11 +25,10 @@ export async function createReport(
   ctx: AppContext,
   tx: Db,
   auth: AuthContext,
-  input: CreateReportRequest,
+  input: CreateReportRequest
 ): Promise<{ id: string }> {
   if (input.targetType === "LISTING") await getListing(ctx, null, input.targetId);
-  else if (!(await reportableProduct(ctx, input.targetId)))
-    throw errors.notFound("No such public product");
+  else if (!(await reportableProduct(ctx, input.targetId))) throw errors.notFound("No such public product");
   const id = randomUUID();
   await repo.insertReport(tx, {
     id,
@@ -51,22 +46,22 @@ export async function createReport(
 export async function listReports(
   ctx: AppContext,
   auth: AuthContext,
-  query: { cursor?: string | undefined; limit: number },
+  query: { cursor?: string | undefined; limit: number }
 ): Promise<Page<ReportDto>> {
   requireModerator(auth);
   const rows = await repo.listReports(
     ctx.db,
     ctx.manifest.deploymentId,
     decodeCursor(query.cursor),
-    query.limit,
+    query.limit
   );
   const listings = await listingTitles(
     ctx,
-    rows.filter((r) => r.target_type === "LISTING").map((r) => r.target_id),
+    rows.filter((r) => r.target_type === "LISTING").map((r) => r.target_id)
   );
   const products = await productTitles(
     ctx,
-    rows.filter((r) => r.target_type === "PRODUCT").map((r) => r.target_id),
+    rows.filter((r) => r.target_type === "PRODUCT").map((r) => r.target_id)
   );
   return toPage(rows, query.limit, ctx.sync.indexedBlock, (row) => {
     const target = (row.target_type === "LISTING" ? listings : products).get(row.target_id);
@@ -90,7 +85,7 @@ export async function applyAction(
   ctx: AppContext,
   tx: Db,
   auth: AuthContext,
-  input: ModerationActionRequest,
+  input: ModerationActionRequest
 ): Promise<ModerationActionDto> {
   requireModerator(auth);
   const hidden = input.action === "HIDE";
@@ -129,7 +124,7 @@ export async function fileSystemReport(
   ctx: AppContext,
   tx: Db,
   productId: string,
-  reason: string,
+  reason: string
 ): Promise<void> {
   await repo.insertReport(tx, {
     id: randomUUID(),

@@ -16,10 +16,7 @@ import type { DeploymentManifest } from "../../config/manifest.ts";
 // unlocked node account, operator-only, no key held
 const OPERATOR_ACCOUNT_INDEX = 0;
 
-export async function sendDeployment(
-  provider: JsonRpcProvider,
-  deploymentId: string,
-): Promise<string> {
+export async function sendDeployment(provider: JsonRpcProvider, deploymentId: string): Promise<string> {
   const operator = await provider.getSigner(OPERATOR_ACCOUNT_INDEX);
   const factory = new ContractFactory(MARKETPLACE_ABI, MARKETPLACE_BYTECODE, operator);
   const contract = await factory.deploy(
@@ -31,7 +28,7 @@ export async function sendDeployment(
       exclusiveTemplateHash: EXCLUSIVE_TEMPLATE.hash,
       nonExclusiveTemplateHash: NON_EXCLUSIVE_TEMPLATE.hash,
     },
-    [...DEMO_ARBITRATORS],
+    [...DEMO_ARBITRATORS]
   );
   const tx = contract.deploymentTransaction();
   if (tx === null) throw new Error("The deployment produced no transaction");
@@ -47,7 +44,7 @@ export interface DeploymentResult {
 
 export async function confirmDeployment(
   provider: JsonRpcProvider,
-  txHash: string,
+  txHash: string
 ): Promise<DeploymentResult> {
   const receipt = await provider.waitForTransaction(txHash, 1, 60_000);
   if (receipt === null || receipt.status !== 1 || receipt.contractAddress === null) {
@@ -83,7 +80,7 @@ export function buildManifest(
   deploymentId: string,
   chainId: number,
   txHash: string,
-  result: DeploymentResult,
+  result: DeploymentResult
 ): DeploymentManifest {
   return {
     deploymentId,

@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+
+# own port, chain, database, data folder and web build: runs beside ./DEPLOY
+# shell env wins over .env
+export LOCAL_DIR=.local/dev
+export PORT=3001
+export NODE_RPC_PORT=8546
+export DB_PORT=54330
+export WEB_DIST=dist-dev
+export APP_DEPLOYED=false
+export USE_DEV_WALLET=true
+export PUBLIC_ORIGIN=http://localhost:$PORT
+pnpm() { corepack pnpm "$@"; }
+
+# free the port, old server keeps old code (its watcher goes with it)
+old=$(netstat -ano | grep -E "127\.0\.0\.1:$PORT\s.*LISTENING" | awk '{print $NF}' | sort -u | head -n 1 || true)
+if [ -n "$old" ]; then
+  echo "Stopping the dev server already on port $PORT (PID $old)"
+  taskkill //PID "$old" //T //F >/dev/null
+fi
+
+if [ "${1:-}" = "reset" ]; then
+  pnpm demo:reset
+  exit
+fi
+
+# keeps a live deployment, replaces one whose chain is gone
+pnpm demo:ensure
+pnpm dev

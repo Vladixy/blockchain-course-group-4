@@ -1,0 +1,19 @@
+packages:
+  - apps/*
+  - packages/*
+
+# embedded-postgres restores symlinks; esbuild not needed
+allowBuilds:
+  "@embedded-postgres/windows-x64": true
+  "@embedded-postgres/darwin-arm64": true
+  "@embedded-postgres/darwin-x64": true
+  "@embedded-postgres/linux-x64": true
+  "@embedded-postgres/linux-arm64": true
+  esbuild: false
+strictDepBuilds: false
+
+# skip releases under 3 days old, in minutes
+minimumReleaseAge: 4320
+
+engineStrict: true
+saveExact: true

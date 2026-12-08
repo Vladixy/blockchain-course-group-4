@@ -1,0 +1,20 @@
+{
+  "extends": "solhint:recommended",
+  "rules": {
+    "compiler-version": ["error", "0.8.28"],
+    "func-visibility": ["error", { "ignoreConstructors": true }],
+    "gas-custom-errors": "error",
+    "no-inline-assembly": "error",
+    "not-rely-on-time": "off",
+    "max-states-count": "off",
+    "immutable-vars-naming": "off",
+    "gas-indexed-events": "off",
+    "gas-strict-inequalities": "off",
+    "gas-increment-by-one": "off",
+    "gas-struct-packing": "off",
+    "gas-small-strings": "off",
+    "func-named-parameters": "off",
+    "use-natspec": "off",
+    "max-line-length": ["warn", 420]
+  }
+}

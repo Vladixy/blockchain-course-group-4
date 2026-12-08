@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+
+PORT=3000
+LOG=.local/logs/tunnel.log
+# dist, not ./DEV's dist-dev, so both can run at once
+export WEB_DIST=dist
+pnpm() { corepack pnpm "$@"; }
+
+stop_tunnel() {
+  [ -n "${TUNNEL_PID:-}" ] && kill "$TUNNEL_PID" 2>/dev/null || true
+  # cloudflared child outlives script on windows
+  taskkill //IM cloudflared-windows-amd64.exe //F >/dev/null 2>&1 || true
+}
+
+# free the port, old server keeps old settings
+old=$(netstat -ano | grep -E "127\.0\.0\.1:$PORT\s.*LISTENING" | awk '{print $NF}' | sort -u | head -n 1 || true)
+if [ -n "$old" ]; then
+  echo "Stopping the server already on port $PORT (PID $old)"
+  taskkill //PID "$old" //T //F >/dev/null
+fi
+
+# open tunnel, wait for its new address
+stop_tunnel
+mkdir -p "$(dirname "$LOG")"
+node apps/api/src/scripts/tunnel.ts >"$LOG" 2>&1 &
+TUNNEL_PID=$!
+trap stop_tunnel EXIT
+
+url=""
+for _ in $(seq 1 60); do
+  url=$(grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' "$LOG" | head -n 1 || true)
+  [ -n "$url" ] && break
+  kill -0 "$TUNNEL_PID" 2>/dev/null || break
+  sleep 1
+done
+if [ -z "$url" ]; then
+  echo "The tunnel did not start:" >&2
+  cat "$LOG" >&2
+  exit 1
+fi
+
+# point server at the address, keep rest of .env
+# USE_DEV_WALLET stays: true for demo accounts, unset for metamask
+touch .env
+grep -vE '^(APP_DEPLOYED|PUBLIC_ORIGIN)=' .env >.env.next || true
+printf 'APP_DEPLOYED=true\nPUBLIC_ORIGIN=%s\n' "$url" >>.env.next
+mv .env.next .env
+
+# keeps a live deployment; replaces a missing, local-mode or dead-chain one
+pnpm demo:ensure
+
+# build and serve
+pnpm --filter @group4/web build
+echo
+echo "Send this to the team: $url"
+echo
+pnpm start

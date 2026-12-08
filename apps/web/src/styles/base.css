@@ -1,0 +1,133 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: dark;
+  background: var(--color-bg);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-width: 360px;
+  color: var(--color-text);
+  font-family: var(--font);
+  font-size: var(--text-body);
+  /* digits line up without a mono font */
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-text);
+  /* only backdrop behind text */
+  background: radial-gradient(ellipse at top right, var(--color-bg-raised), var(--color-bg) 60%)
+    fixed;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  color: var(--color-text-strong);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-heading);
+}
+
+h1 {
+  font-size: var(--text-title);
+}
+
+h2 {
+  font-size: var(--text-heading);
+}
+
+h3 {
+  font-size: var(--text-body);
+}
+
+p {
+  margin: 0 0 var(--space-3);
+  max-width: var(--measure);
+}
+
+a {
+  color: var(--color-text);
+  text-decoration: none;
+  transition: color var(--duration-fast);
+}
+
+a:hover {
+  color: var(--color-text-strong);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: var(--focus-width) solid var(--color-text-strong);
+  outline-offset: var(--focus-offset);
+}
+
+/* keep surrounding typeface */
+code,
+pre,
+kbd,
+samp {
+  font: inherit;
+}
+
+.muted {
+  color: var(--color-text-muted);
+  font-size: var(--text-small);
+}
+
+.strong {
+  color: var(--color-text-strong);
+}
+
+.num {
+  text-align: right;
+}
+
+/* late content fades in; leaving is instant */
+.appear-enter-active {
+  transition:
+    opacity var(--duration-reveal) var(--ease-control),
+    translate var(--duration-reveal) var(--ease-control);
+}
+
+.appear-enter-from {
+  opacity: 0;
+  translate: 0 var(--space-2);
+}
+
+.appear-move {
+  transition: transform var(--duration-reveal) var(--ease-control);
+}
+
+.span-all {
+  grid-column: 1 / -1;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media print {
+  html,
+  body {
+    background: var(--color-print-bg);
+    color: var(--color-print-text);
+  }
+}

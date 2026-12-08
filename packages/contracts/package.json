@@ -1,0 +1,30 @@
+{
+  "name": "@group4/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "compile": "hardhat compile",
+    "build": "hardhat compile && node scripts/generate-abi.ts",
+    "test": "hardhat test",
+    "node": "hardhat node",
+    "lint:sol": "solhint \"contracts/**/*.sol\"",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "^5.4.0"
+  },
+  "devDependencies": {
+    "@group4/shared": "workspace:*",
+    "@nomicfoundation/hardhat-toolbox-mocha-ethers": "^4.0.0",
+    "@types/chai": "^5.2.0",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^24.0.0",
+    "chai": "^6.0.0",
+    "ethers": "^6.15.0",
+    "hardhat": "^3.8.0",
+    "mocha": "^12.0.0",
+    "solhint": "^6.0.0",
+    "typescript": "~6.0.2"
+  }
+}

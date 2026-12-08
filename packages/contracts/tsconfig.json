@@ -1,0 +1,5 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "types": ["node", "mocha", "chai"] },
+  "include": ["hardhat.config.ts", "scripts", "test", "types"]
+}

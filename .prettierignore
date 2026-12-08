@@ -1,0 +1,15 @@
+node_modules
+.local
+dist
+dist-*
+artifacts
+cache
+types
+pnpm-lock.yaml
+packages/shared/src/abi
+apps/web/src/assets
+docs
+reference
+source_materials
+.github
+.claude

@@ -1,0 +1,42 @@
+{
+  "name": "group4-freelance-platform",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "demo:init": "node apps/api/src/scripts/demo-init.ts",
+    "demo:deploy": "node apps/api/src/scripts/demo-deploy.ts",
+    "demo:seed": "node apps/api/src/scripts/demo-seed.ts",
+    "demo:reset": "node apps/api/src/scripts/demo-reset.ts",
+    "demo:ensure": "node apps/api/src/scripts/demo-ensure.ts",
+    "demo:stop": "node apps/api/src/scripts/demo-stop.ts",
+    "demo:advance-time": "node apps/api/src/scripts/demo-advance-time.ts",
+    "dev": "node apps/api/src/scripts/dev.ts --watch",
+    "start": "node apps/api/src/scripts/dev.ts",
+    "tunnel": "node apps/api/src/scripts/tunnel.ts",
+    "build": "corepack pnpm --filter @group4/contracts build && corepack pnpm --filter @group4/web build",
+    "test:contracts": "corepack pnpm --filter @group4/contracts test",
+    "test:api": "corepack pnpm --filter @group4/api test",
+    "test:e2e": "corepack pnpm --filter @group4/web test:e2e",
+    "test:docs": "node docs-check/check-docs.ts",
+    "lint": "eslint . && corepack pnpm --filter @group4/contracts lint:sol",
+    "typecheck": "corepack pnpm -r typecheck",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "eslint": "^10.0.0",
+    "eslint-plugin-vue": "^10.0.0",
+    "globals": "^17.0.0",
+    "prettier": "^3.6.0",
+    "prettier-plugin-solidity": "^2.0.0",
+    "typescript": "~6.0.2",
+    "typescript-eslint": "^8.50.0",
+    "vue-eslint-parser": "^10.4.0"
+  }
+}

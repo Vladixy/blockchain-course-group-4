@@ -4,6 +4,7 @@ import express from "express";
 import type { Express, RequestHandler } from "express";
 import { API_PREFIX, API_ROUTES, RPC_GATEWAY_PATH } from "@group4/shared";
 import type { AppContext } from "./context.ts";
+import { accessLog } from "./http/middleware/access-log.ts";
 import { errorHandler, notFoundHandler } from "./http/middleware/error-handler.ts";
 import { rateLimit } from "./http/middleware/rate-limit.ts";
 import { assignRequestId } from "./http/middleware/request-context.ts";
@@ -104,6 +105,7 @@ export function createApp(ctx: AppContext): Express {
   app.set("trust proxy", ctx.mode.trustProxy ? "loopback" : false);
   app.set("etag", false);
   app.use(assignRequestId);
+  app.use(accessLog(ctx));
   app.use(securityHeaders(ctx));
 
   app.use(rpcGatewayRoutes(ctx));

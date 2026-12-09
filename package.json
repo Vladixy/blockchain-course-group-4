@@ -18,6 +18,7 @@
     "dev": "node apps/api/src/scripts/dev.ts --watch",
     "start": "node apps/api/src/scripts/dev.ts",
     "tunnel": "node apps/api/src/scripts/tunnel.ts",
+    "visitors": "node apps/api/src/scripts/visitors.ts",
     "build": "corepack pnpm --filter @group4/contracts build && corepack pnpm --filter @group4/web build",
     "test:contracts": "corepack pnpm --filter @group4/contracts test",
     "test:api": "corepack pnpm --filter @group4/api test",

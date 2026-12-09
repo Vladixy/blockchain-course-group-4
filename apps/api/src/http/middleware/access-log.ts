@@ -73,6 +73,8 @@ export function accessLog(ctx: AppContext): RequestHandler {
 
   return (req, res, next) => {
     const started = process.hrtime.bigint();
+    // read now: mounted routers strip their prefix from req.path
+    const path = clip(req.path) ?? "/";
     res.once("close", () => {
       const entry: AccessLogEntry = {
         t: new Date().toISOString(),
@@ -80,7 +82,7 @@ export function accessLog(ctx: AppContext): RequestHandler {
         ip: clientAddress(req, ctx.mode),
         country: clip(req.get("cf-ipcountry")),
         method: req.method,
-        path: clip(req.path) ?? "/",
+        path,
         status: res.statusCode,
         ms: Number((process.hrtime.bigint() - started) / 1_000_000n),
         aborted: !res.writableFinished,

@@ -73,7 +73,7 @@ function failClosed(ctx: AppContext): RequestHandler {
 
 function apiRouter(ctx: AppContext): express.Router {
   const router = express.Router();
-  router.use(rateLimit(ctx.mode, { name: "api", limit: 600, windowMs: MINUTE_MS }));
+  router.use(rateLimit(ctx.mode, { name: "api", limit: ctx.config.apiRateLimit, windowMs: MINUTE_MS }));
   router.use(failClosed(ctx));
   router.use(requireSameOrigin(ctx));
   router.use(express.json({ limit: JSON_BODY_LIMIT }));

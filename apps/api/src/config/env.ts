@@ -17,6 +17,8 @@ export interface AppConfig {
   malwareScanner: MalwareScanner;
   malwareScannerPath: string | null;
   useDevWallet: boolean;
+  // requests per minute per client address under /api/v1
+  apiRateLimit: number;
   // overridable so tests run beside a demo
   port: number;
   nodePort: number;
@@ -148,6 +150,7 @@ export function loadConfig(env: EnvSource = process.env, platform: string = proc
     malwareScanner,
     malwareScannerPath,
     useDevWallet,
+    apiRateLimit: read(env, "API_RATE_LIMIT", positiveInt, 600),
     port: appPort,
     nodePort,
     dbPort,

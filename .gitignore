@@ -70,12 +70,5 @@ apps/web/test-results
 !apps/web/src/assets/models/CREDITS.md
 docs-check/
 
-# tests and test tooling
-apps/api/tests/
-apps/api/vitest.config.ts
-apps/web/tests/
-packages/contracts/test/
-packages/contracts/contracts/test-helpers/
-
 # raw assets, processed copies in apps/web/src/assets
 source_materials/

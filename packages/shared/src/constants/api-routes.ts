@@ -15,6 +15,8 @@ export const API_ROUTES = {
   listings: "/commission-listings",
   listing: "/commission-listings/:id",
   myListings: "/me/commission-listings",
+  listingMedia: "/commission-listings/:id/media",
+  listingMediaItem: "/commission-listings/:id/media/:mediaId",
   orders: "/orders",
   order: "/orders/:id",
   orderCancel: "/orders/:id/cancel-request",

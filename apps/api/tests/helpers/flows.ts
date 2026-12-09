@@ -14,7 +14,7 @@ import type {
   SigningPayloadDto,
 } from "@group4/shared";
 import { demoAccount } from "@group4/shared/demo-accounts";
-import { fileForm, TestUser } from "./client.ts";
+import { deliveryForm, fileForm, TestUser } from "./client.ts";
 import type { TestApp } from "./environment.ts";
 
 export const HOUR = 3600;
@@ -44,7 +44,7 @@ export async function randomPng(size = 64): Promise<Uint8Array> {
 export async function sellerListing(seller: TestUser, mode: LicenceMode): Promise<ListingDto> {
   const own = await seller.get<{ items: ListingDto[] }>("myListings");
   const listing = own.items.find(
-    (l) => l.status === "ACTIVE" && (mode === "EXCLUSIVE" ? l.offersExclusive : l.offersResale),
+    (l) => l.status === "ACTIVE" && (mode === "EXCLUSIVE" ? l.offersExclusive : l.offersResale)
   );
   if (listing === undefined) throw new Error(`The seller has no active listing for ${mode}`);
   return listing;
@@ -66,7 +66,7 @@ export async function createRequest(
   app: TestApp,
   buyer: TestUser,
   seller: TestUser,
-  options: OrderOptions = {},
+  options: OrderOptions = {}
 ): Promise<OrderDto> {
   const mode = options.mode ?? "EXCLUSIVE";
   const listing = await sellerListing(seller, mode);
@@ -78,11 +78,8 @@ export async function createRequest(
       listingVersion: listing.version,
       licenceMode: mode,
       brief: options.brief ?? `A test brief ${randomBytes(4).toString("hex")}`,
-      acceptedArbitrators: options.acceptedArbitrators ?? [
-        ADMIN_ARBITRATOR,
-        INDEPENDENT_ARBITRATOR,
-      ],
-    },
+      acceptedArbitrators: options.acceptedArbitrators ?? [ADMIN_ARBITRATOR, INDEPENDENT_ARBITRATOR],
+    }
   );
   return buyer.get<OrderDto>("order", { id });
 }
@@ -91,7 +88,7 @@ export async function makeOffer(
   app: TestApp,
   seller: TestUser,
   orderId: string,
-  options: OrderOptions = {},
+  options: OrderOptions = {}
 ): Promise<void> {
   await seller.post(
     "orderOffers",
@@ -103,7 +100,7 @@ export async function makeOffer(
       arbitrationDuration: options.arbitrationDuration ?? 24 * HOUR,
       fundingExpiry: (await app.chainTime()) + (options.fundingWindow ?? 24 * HOUR),
       arbitrator: options.arbitrator ?? INDEPENDENT_ARBITRATOR,
-    },
+    }
   );
 }
 
@@ -123,7 +120,7 @@ export async function fundOrder(buyer: TestUser, orderId: string): Promise<Order
     throw new Error("Both signatures are needed to fund");
   const terms = payload.typedData.message;
   await buyer.send(
-    buyer.contract.fundOrder(terms, buyerSignature, sellerSignature, { value: terms.priceWei }),
+    buyer.contract.fundOrder(terms, buyerSignature, sellerSignature, { value: terms.priceWei })
   );
   return buyer.get<OrderDto>("order", { id: orderId });
 }
@@ -133,7 +130,7 @@ export async function fundedOrder(
   app: TestApp,
   buyer: TestUser,
   seller: TestUser,
-  options: OrderOptions = {},
+  options: OrderOptions = {}
 ): Promise<OrderDto> {
   const request = await createRequest(app, buyer, seller, options);
   await makeOffer(app, seller, request.id, options);
@@ -146,19 +143,18 @@ export async function uploadDelivery(
   seller: TestUser,
   orderId: string,
   final?: Uint8Array,
-  withPreview = true,
+  withPreview = true
 ): Promise<DeliveryDraftDto> {
   const bytes = final ?? (await randomPng());
   const parts: Parameters<typeof fileForm>[0] = {
     final: { bytes, name: "final-artwork.png", type: "image/png" },
   };
-  if (withPreview)
-    parts["preview"] = { bytes: await randomPng(), name: "preview.png", type: "image/png" };
+  if (withPreview) parts["preview"] = { bytes: await randomPng(), name: "preview.png", type: "image/png" };
   return seller.call<DeliveryDraftDto>(
     "POST",
     "orderDeliveries",
     { id: orderId },
-    { form: fileForm(parts) },
+    { form: deliveryForm(parts) }
   );
 }
 
@@ -167,27 +163,25 @@ export async function deliveredOrder(
   app: TestApp,
   buyer: TestUser,
   seller: TestUser,
-  options: OrderOptions = {},
+  options: OrderOptions = {}
 ) {
   const order = await fundedOrder(app, buyer, seller, options);
   const upload = await uploadDelivery(seller, order.id);
-  await seller.send(
-    seller.contract.submitDelivery(order.orderKey, upload.contentHash, upload.manifestHash),
-  );
+  await seller.send(seller.contract.submitDelivery(order.orderKey, upload.contentHash, upload.manifestHash));
   return { order: await buyer.get<OrderDto>("order", { id: order.id }), upload };
 }
 
 export async function openDispute(
   buyer: TestUser,
   order: OrderDto,
-  reason = "The delivery does not match the brief.",
+  reason = "The delivery does not match the brief."
 ): Promise<DisputeDraftDto> {
   const draft = await buyer.post<DisputeDraftDto>("orderDisputes", { id: order.id }, { reason });
   const price = BigInt(order.chain?.priceWei ?? "0");
   await buyer.send(
     buyer.contract.openDispute(order.orderKey, draft.reasonHash, {
       value: disputeDepositOf(price),
-    }),
+    })
   );
   return draft;
 }
@@ -195,7 +189,7 @@ export async function openDispute(
 export async function resolveDispute(
   arbitrator: TestUser,
   disputeId: string,
-  resolution: { buyerRefundWei: bigint; grantLicence: boolean; reason?: string },
+  resolution: { buyerRefundWei: bigint; grantLicence: boolean; reason?: string }
 ): Promise<ResolutionPreparedDto> {
   const prepared = await arbitrator.post<ResolutionPreparedDto>(
     "disputeResolution",
@@ -204,27 +198,27 @@ export async function resolveDispute(
       buyerRefundWei: resolution.buyerRefundWei.toString(),
       grantLicence: resolution.grantLicence,
       reason: resolution.reason ?? "Decision after reading both sides.",
-    },
+    }
   );
   await arbitrator.send(
     arbitrator.contract.resolveDispute(
       prepared.orderKey,
       prepared.buyerRefundWei,
       prepared.grantLicence,
-      prepared.resolutionHash,
-    ),
+      prepared.resolutionHash
+    )
   );
   return prepared;
 }
 
 export async function listOrders(
   user: TestUser,
-  role?: "BUYER" | "SELLER" | "ARBITRATOR",
+  role?: "BUYER" | "SELLER" | "ARBITRATOR"
 ): Promise<OrderDto[]> {
   const page = await user.get<Page<OrderDto>>(
     "orders",
     {},
-    role === undefined ? { limit: 50 } : { role, limit: 50 },
+    role === undefined ? { limit: 50 } : { role, limit: 50 }
   );
   return page.items;
 }
@@ -234,7 +228,7 @@ export async function acceptedOrder(
   app: TestApp,
   buyer: TestUser,
   seller: TestUser,
-  options: OrderOptions = {},
+  options: OrderOptions = {}
 ) {
   const { order, upload } = await deliveredOrder(app, buyer, seller, options);
   await buyer.send(buyer.contract.acceptDelivery(order.orderKey));
@@ -246,7 +240,7 @@ export async function disputedOrder(
   app: TestApp,
   buyer: TestUser,
   seller: TestUser,
-  options: OrderOptions = {},
+  options: OrderOptions = {}
 ) {
   const { order, upload } = await deliveredOrder(app, buyer, seller, options);
   const draft = await openDispute(buyer, order);
@@ -272,7 +266,7 @@ export function addEvidence(user: TestUser, disputeId: string, text: string, fil
 export function tinyPdf(): Uint8Array {
   return Buffer.from(
     `%PDF-1.4\n% test ${randomBytes(4).toString("hex")}\n1 0 obj << >> endobj\ntrailer << >>\n%%EOF\n`,
-    "latin1",
+    "latin1"
   );
 }
 

@@ -29,6 +29,7 @@ import { decodeCursor, toPage } from "../../http/pagination.ts";
 import type { PreparedUpload } from "../../storage/artifact-intake.ts";
 import {
   confirmedDeliveryOf,
+  deliveryFileCount,
   findArtifactManifest,
   insertArtifactManifest,
 } from "../deliveries/deliveries.service.ts";
@@ -100,6 +101,11 @@ export async function createProduct(
     if (delivery === null) {
       throw errors.conflict(
         "The delivered file of this order is not stored here, so it cannot be offered for resale"
+      );
+    }
+    if ((await deliveryFileCount(tx, delivery)) > 1) {
+      throw errors.conflict(
+        "This delivery has several files; only single-file deliveries can be offered for resale for now"
       );
     }
     // reuses the delivery's files

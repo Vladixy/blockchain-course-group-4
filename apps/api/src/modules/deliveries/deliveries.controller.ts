@@ -2,7 +2,7 @@ import type { AppContext } from "../../context.ts";
 import { withTransaction } from "../../db/client.ts";
 import { idempotent } from "../../http/middleware/idempotency.ts";
 import { authOf, handler, validated } from "../../http/middleware/request-context.ts";
-import { intakeArtifacts } from "../../storage/artifact-intake.ts";
+import { intakeDelivery } from "../../storage/artifact-intake.ts";
 import * as service from "./deliveries.service.ts";
 
 export function deliveriesController(ctx: AppContext) {
@@ -14,7 +14,7 @@ export function deliveriesController(ctx: AppContext) {
         auth,
         validated<{ id: string }>(res, "params").id
       );
-      const upload = await intakeArtifacts(ctx, req);
+      const upload = await intakeDelivery(ctx, req);
       try {
         // hashes only after storage and commit
         const result = await idempotent(
@@ -23,7 +23,10 @@ export function deliveriesController(ctx: AppContext) {
           res,
           201,
           (tx) => service.recordUpload(ctx, tx, auth, order, upload),
-          `${upload.final?.sha256 ?? ""}:${upload.preview?.sha256 ?? ""}`
+          upload.files
+            // not the preview's hash: video encodes are not byte-reproducible across retries
+            .map((entry) => `${entry.final.sha256}:${entry.previewMode}`)
+            .join("|")
         );
         if (result.replayed) await upload.discard();
         res.status(result.status).json(result.body);

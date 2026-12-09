@@ -20,6 +20,7 @@ import { session } from "@/features/auth";
 import { ReportButton } from "@/features/moderation";
 import { listingsApi } from "../api/listings-api";
 import LicenceModeExplainer from "../components/LicenceModeExplainer.vue";
+import ListingGallery from "../components/ListingGallery.vue";
 import LicenceModePrices from "../components/LicenceModePrices.vue";
 import { offeredModes } from "../model/listing-modes";
 
@@ -77,6 +78,10 @@ const reviewLine = computed(() => {
           <template v-if="listing.data.value.hidden"> A moderator hid it.</template>
         </p>
       </NoticeBox>
+
+      <UiPanel>
+        <ListingGallery :listing="listing.data.value" />
+      </UiPanel>
 
       <UiPanel label="Description">
         <p class="description" data-testid="listing-description">

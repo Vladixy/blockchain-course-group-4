@@ -2,6 +2,7 @@ import type {
   CreateListingRequest,
   LicenceMode,
   ListingDto,
+  ListingMediaDto,
   Page,
   PatchListingRequest,
   ProfileDto,
@@ -23,6 +24,14 @@ export const listingsApi = {
   update: (id: string, body: PatchListingRequest, version: number) =>
     api.patch<ListingDto>("listing", { id }, body, version),
   remove: (id: string) => api.remove("listing", { id }),
+  addMedia: (id: string, file: File, key: string) => {
+    const form = new FormData();
+    form.append("file", file, file.name);
+    return api.upload<ListingMediaDto>("listingMedia", { id }, form, key);
+  },
+  setCover: (id: string, mediaId: string) =>
+    api.patch<undefined>("listingMediaItem", { id, mediaId }, { cover: true }),
+  removeMedia: (id: string, mediaId: string) => api.remove("listingMediaItem", { id, mediaId }),
   // for the review summary
   sellerProfile: (address: string) => api.get<ProfileDto>("profile", { address }),
 };

@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
-import { FILE_LIMITS } from "@group4/shared";
+import { deliveryContentHash, FILE_LIMITS } from "@group4/shared";
 import type { DeliveryDraftDto, DeliveryDto, OrderDto, UploadDeliveryDto } from "@group4/shared";
 import { currentWallet } from "@/features/auth";
-import { errorMessage, fileUrl } from "@/shared/api/client";
+import { errorMessage } from "@/shared/api/client";
 import { useTransaction } from "@/shared/chain";
 import { useRunning, useSubmit } from "@/shared/composables";
 import { formatBytes, formatDuration, formatTime, sha256OfFile } from "@/shared/format";
@@ -12,7 +12,6 @@ import {
   AdvisoryChecks,
   AppButton,
   DeadlineCountdown,
-  FileField,
   FormStack,
   HashValue,
   KeyValueList,
@@ -24,7 +23,11 @@ import {
 import { runtimeConfig } from "@/shared/config/runtime-config";
 import { ordersApi } from "../api/orders-api";
 import { submitDeliveryTx } from "../chain/order-chain";
+import { entryProblem } from "../model/delivery-entries";
+import type { DeliveryEntry } from "../model/delivery-entries";
 import type { ActionMap } from "../model/order-actions";
+import DeliveryFileList from "./DeliveryFileList.vue";
+import DeliveryFilesEditor from "./DeliveryFilesEditor.vue";
 import HashOnlySubmit from "./HashOnlySubmit.vue";
 
 const props = defineProps<{
@@ -40,9 +43,9 @@ const props = defineProps<{
 const limits = computed(() => runtimeConfig.value?.fileLimits);
 const maxFinal = computed(() => limits.value?.maxFinalFileBytes ?? FILE_LIMITS.defaultMaxFinalFileBytes);
 const maxPreview = computed(() => limits.value?.maxPreviewSourceBytes ?? FILE_LIMITS.maxPreviewSourceBytes);
+const maxFiles = computed(() => limits.value?.maxDeliveryFiles ?? FILE_LIMITS.maxDeliveryFiles);
 
-const finalFile = ref<File | null>(null);
-const previewFile = ref<File | null>(null);
+const entries = ref<DeliveryEntry[]>([]);
 const upload = useSubmit();
 const tx = useTransaction();
 const { running, run } = useRunning<"UPLOAD" | "SUBMIT" | "SUBMIT_HASHES" | "REMOVE">();
@@ -75,7 +78,10 @@ const selected = computed(() => drafts.value.find((draft) => draft.deliveryId ==
 const draftOptions = computed(() =>
   drafts.value.map((draft) => ({
     value: draft.deliveryId,
-    label: `${draft.finalFile.name} · ${formatBytes(draft.finalFile.sizeBytes)} · ${formatTime(draft.createdAt)}`,
+    label:
+      draft.files.length > 1
+        ? `${draft.files.length} files · ${formatBytes(draft.files.reduce((sum, f) => sum + f.file.sizeBytes, 0))} · ${formatTime(draft.createdAt)}`
+        : `${draft.finalFile.name} · ${formatBytes(draft.finalFile.sizeBytes)} · ${formatTime(draft.createdAt)}`,
   }))
 );
 const selectedBrowserHash = computed(() =>
@@ -88,15 +94,13 @@ const hashMismatch = computed(
     selectedBrowserHash.value !== selected.value.contentHash
 );
 
-const tooLarge = computed(
-  () =>
-    (finalFile.value !== null && finalFile.value.size > maxFinal.value) ||
-    (previewFile.value !== null && previewFile.value.size > maxPreview.value)
+const hasProblem = computed(() =>
+  entries.value.some((entry) => entryProblem(entry, maxFinal.value, maxPreview.value) !== "")
 );
 const uploadReason = computed(() => {
   if (uploadAction.value?.enabled === false) return uploadAction.value.reason;
-  if (finalFile.value === null) return "Choose the final file first";
-  if (tooLarge.value) return "A file is over its size limit";
+  if (entries.value.length === 0) return "Choose the files to deliver first";
+  if (hasProblem.value) return "Fix the files marked in red first";
   return "";
 });
 const submitReason = computed(() => {
@@ -113,21 +117,19 @@ const primaryIsSubmit = computed(
 const onChainMismatch = ref<string | null>(null);
 
 function send(): void {
-  const file = finalFile.value;
-  if (file === null || uploadReason.value !== "") return;
+  const picked = entries.value;
+  if (picked.length === 0 || uploadReason.value !== "") return;
   void run("UPLOAD", async () => {
-    const localHash = await sha256OfFile(file);
+    // same rule as the server: one file's SHA-256, or the SHA-256 of the list
+    const localHash = deliveryContentHash(await Promise.all(picked.map((entry) => sha256OfFile(entry.file))));
     onChainMismatch.value =
       onChain.value !== null && onChain.value.contentHash !== localHash ? localHash : null;
-    const result = await upload.submit((key) =>
-      ordersApi.uploadDelivery(props.order.id, file, previewFile.value, key)
-    );
+    const result = await upload.submit((key) => ordersApi.uploadDelivery(props.order.id, picked, key));
     if (result === null) return;
     browserHashes.value = { ...browserHashes.value, [result.deliveryId]: localHash };
     lastUpload.value = result;
     selectedId.value = result.deliveryId;
-    finalFile.value = null;
-    previewFile.value = null;
+    entries.value = [];
     await props.onChanged?.();
   });
 }
@@ -167,8 +169,8 @@ function removeDraft(draft: DeliveryDraftDto): void {
 <template>
   <UiPanel label="Your delivery" data-testid="delivery-upload">
     <template v-if="submitAction" #hint>
-      The buyer sees only a watermarked preview until they accept. Uploading changes nothing on-chain: the
-      review window of
+      The buyer sees only watermarked, low-resolution previews until they accept. Uploading changes nothing
+      on-chain: the review window of
       {{ formatDuration(reviewSeconds) }} starts when you submit the hashes.
     </template>
     <template v-if="submitAction">
@@ -185,29 +187,20 @@ function removeDraft(draft: DeliveryDraftDto): void {
     <p v-else>Delivery submitted. Only a file matching the on-chain hash counts.</p>
 
     <FormStack v-if="uploadAction" @submit="send">
-      <FileField
-        v-model="finalFile"
-        label="Final file"
-        :max-bytes="maxFinal"
-        help="PNG, JPEG, PDF, or ZIP are expected; other types are stored but flagged to the buyer."
-        data-testid="delivery-final-file"
-      />
-      <FileField
-        v-model="previewFile"
-        label="Preview source"
-        :max-bytes="maxPreview"
-        accept="image/png,image/jpeg"
-        optional
-        help="PNG or JPEG. The server makes a watermarked copy for the buyer."
-        data-testid="delivery-preview-file"
+      <DeliveryFilesEditor
+        v-model="entries"
+        :max-files="maxFiles"
+        :max-final="maxFinal"
+        :max-example="maxPreview"
+        :disabled="running !== null"
       />
       <NoticeBox v-if="upload.error.value" tone="danger" title="Upload failed"
         ><p>{{ upload.error.value }}</p></NoticeBox
       >
-      <NoticeBox v-if="onChainMismatch" tone="warn" title="This file is not the one on-chain">
+      <NoticeBox v-if="onChainMismatch" tone="warn" title="These files are not the ones on-chain">
         <p>
-          Its SHA-256 <HashValue :value="onChainMismatch" /> differs from the submitted content hash, so it
-          will not clear the warning.
+          Their content hash <HashValue :value="onChainMismatch" /> differs from the submitted content hash,
+          so they will not clear the warning.
         </p>
       </NoticeBox>
       <template #actions>
@@ -234,20 +227,10 @@ function removeDraft(draft: DeliveryDraftDto): void {
       data-testid="delivery-draft"
     />
     <template v-if="selected">
-      <p v-if="selected.previewFile" class="preview">
-        <img
-          :src="fileUrl('preview', selected.previewFile.id)"
-          :alt="`Watermarked preview of ${selected.finalFile.name}`"
-          class="preview__image"
-        />
-      </p>
-      <AdvisoryChecks :checks="selected.checks" />
+      <p class="muted note">This is what the buyer will see before accepting.</p>
+      <DeliveryFileList :files="selected.files" />
+      <AdvisoryChecks v-if="selected.files.length === 1" :checks="selected.checks" />
       <KeyValueList>
-        <dt>File</dt>
-        <dd>
-          {{ selected.finalFile.name }} · {{ selected.finalFile.mime }} ·
-          {{ formatBytes(selected.finalFile.sizeBytes) }}
-        </dd>
         <dt>Content hash (server)</dt>
         <dd><HashValue :value="selected.contentHash" /></dd>
         <dt>Your browser's SHA-256</dt>
@@ -318,14 +301,9 @@ function removeDraft(draft: DeliveryDraftDto): void {
 </template>
 
 <style scoped>
-.preview {
-  margin: 0 0 var(--space-4);
-}
-
-.preview__image {
-  display: block;
-  max-width: 100%;
-  border-radius: var(--radius-panel);
+.note {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-small);
 }
 
 .consequence {

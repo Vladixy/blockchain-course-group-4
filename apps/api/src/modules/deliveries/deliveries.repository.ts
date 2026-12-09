@@ -1,3 +1,4 @@
+import type { PreviewMode } from "@group4/shared";
 import type { Db } from "../../db/client.ts";
 import { many, one } from "../../db/client.ts";
 import { notDeleted } from "../../db/soft-delete.ts";
@@ -122,4 +123,46 @@ export async function confirmMatchingUpload(
      )`,
     [orderId, seller, contentHash, manifestHash]
   );
+}
+
+export interface DeliveryFileRow {
+  delivery_id: string;
+  position: number;
+  file_id: string;
+  preview_file_id: string | null;
+  preview_mode: PreviewMode;
+}
+
+export async function insertDeliveryFiles(
+  db: Db,
+  deliveryId: string,
+  files: { fileId: string; previewFileId: string | null; previewMode: PreviewMode }[]
+): Promise<void> {
+  for (const [position, file] of files.entries()) {
+    await db.query(
+      `INSERT INTO delivery_files (delivery_id, position, file_id, preview_file_id, preview_mode)
+       VALUES ($1, $2, $3, $4, $5)`,
+      [deliveryId, position, file.fileId, file.previewFileId, file.previewMode]
+    );
+  }
+}
+
+// grouped by delivery, in position order
+export async function filesOfDeliveries(
+  db: Db,
+  deliveryIds: string[]
+): Promise<Map<string, DeliveryFileRow[]>> {
+  const result = new Map<string, DeliveryFileRow[]>();
+  if (deliveryIds.length === 0) return result;
+  const rows = await many<DeliveryFileRow>(
+    db,
+    "SELECT * FROM delivery_files WHERE delivery_id = ANY($1::uuid[]) ORDER BY delivery_id, position",
+    [deliveryIds]
+  );
+  for (const row of rows) {
+    const list = result.get(row.delivery_id) ?? [];
+    list.push(row);
+    result.set(row.delivery_id, list);
+  }
+  return result;
 }

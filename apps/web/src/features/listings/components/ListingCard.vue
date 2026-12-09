@@ -2,6 +2,7 @@
 import { RouterLink } from "vue-router";
 import type { ListingDto } from "@group4/shared";
 import { UiPanel } from "@/shared/ui";
+import ListingCover from "./ListingCover.vue";
 import LicenceModePrices from "./LicenceModePrices.vue";
 
 defineProps<{ listing: ListingDto }>();
@@ -9,6 +10,9 @@ defineProps<{ listing: ListingDto }>();
 
 <template>
   <UiPanel interactive class="card" data-testid="listing-card">
+    <RouterLink :to="{ name: 'listing', params: { id: listing.id } }" tabindex="-1" aria-hidden="true">
+      <ListingCover :listing="listing" />
+    </RouterLink>
     <h2 class="card__title">
       <RouterLink :to="{ name: 'listing', params: { id: listing.id } }" data-testid="listing-card-link">{{
         listing.title

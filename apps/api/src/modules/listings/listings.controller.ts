@@ -3,6 +3,7 @@ import type { AppContext } from "../../context.ts";
 import { idempotent } from "../../http/middleware/idempotency.ts";
 import { authOf, handler, optionalAuth, validated } from "../../http/middleware/request-context.ts";
 import { ifMatchVersion } from "../../http/pagination.ts";
+import * as media from "./listing-media.service.ts";
 import * as service from "./listings.service.ts";
 
 const idOf = (res: Parameters<typeof authOf>[0]) => validated<{ id: string }>(res, "params").id;
@@ -31,6 +32,19 @@ export function listingsController(ctx: AppContext) {
     }),
     remove: handler(async (_req, res) => {
       await service.deleteListing(ctx, authOf(res), idOf(res));
+      res.status(204).end();
+    }),
+    addMedia: handler(async (req, res) => {
+      res.status(201).json(await media.addMedia(ctx, authOf(res), idOf(res), req));
+    }),
+    setCover: handler(async (_req, res) => {
+      const { id, mediaId } = validated<{ id: string; mediaId: string }>(res, "params");
+      await media.setCover(ctx, authOf(res), id, mediaId);
+      res.status(204).end();
+    }),
+    removeMedia: handler(async (_req, res) => {
+      const { id, mediaId } = validated<{ id: string; mediaId: string }>(res, "params");
+      await media.removeMedia(ctx, authOf(res), id, mediaId);
       res.status(204).end();
     }),
   };

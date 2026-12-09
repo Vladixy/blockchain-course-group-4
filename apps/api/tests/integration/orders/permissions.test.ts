@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { apiPath } from "@group4/shared";
 import type { DeliveryDto, OrderDto } from "@group4/shared";
 import { expectError, expectNoneOf } from "../../helpers/assertions.ts";
-import { fileForm, TestUser } from "../../helpers/client.ts";
+import { deliveryForm, TestUser } from "../../helpers/client.ts";
 import { startTestApp } from "../../helpers/environment.ts";
 import type { TestApp } from "../../helpers/environment.ts";
 import {
@@ -46,12 +46,7 @@ describe("order access across accounts", () => {
 
   it("answers 404 to another member for the order, its brief, delivery, signing payload, and agreement record", async () => {
     const id = delivered.order.id;
-    for (const route of [
-      "order",
-      "orderDelivery",
-      "orderSigningPayload",
-      "orderAgreementRecord",
-    ] as const) {
+    for (const route of ["order", "orderDelivery", "orderSigningPayload", "orderAgreementRecord"] as const) {
       const response = await stranger.request("GET", apiPath(route, { id }));
       expectError(response, 404, "NOT_FOUND");
       expectNoneOf(response.body, ["fox in a red scarf", delivered.order.orderKey]);
@@ -62,14 +57,8 @@ describe("order access across accounts", () => {
     const visitor = TestUser.demo(app, "buyer2");
     for (const viewer of [stranger, visitor, moderator]) {
       expectError(await viewer.request("GET", apiPath("file", { id: delivered.finalId })), 404);
-      expectError(
-        await viewer.request("GET", apiPath("fileDownload", { id: delivered.finalId })),
-        404,
-      );
-      expectError(
-        await viewer.request("GET", apiPath("filePreview", { id: delivered.previewId })),
-        404,
-      );
+      expectError(await viewer.request("GET", apiPath("fileDownload", { id: delivered.finalId })), 404);
+      expectError(await viewer.request("GET", apiPath("filePreview", { id: delivered.previewId })), 404);
       expectError(await viewer.request("GET", apiPath("file", { id: delivered.previewId })), 404);
     }
   });
@@ -88,15 +77,9 @@ describe("order access across accounts", () => {
       const ids = (await listOrders(stranger, role)).map((order) => order.id);
       expect(ids).not.toContain(delivered.order.id);
     }
-    expect((await listOrders(buyer, "BUYER")).map((order) => order.id)).toContain(
-      delivered.order.id,
-    );
-    expect((await listOrders(buyer, "SELLER")).map((order) => order.id)).not.toContain(
-      delivered.order.id,
-    );
-    expect((await listOrders(seller, "SELLER")).map((order) => order.id)).toContain(
-      delivered.order.id,
-    );
+    expect((await listOrders(buyer, "BUYER")).map((order) => order.id)).toContain(delivered.order.id);
+    expect((await listOrders(buyer, "SELLER")).map((order) => order.id)).not.toContain(delivered.order.id);
+    expect((await listOrders(seller, "SELLER")).map((order) => order.id)).toContain(delivered.order.id);
   });
 
   it("does not let another member make an offer, sign, cancel, reject, or dispute on someone else's order", async () => {
@@ -113,46 +96,46 @@ describe("order access across accounts", () => {
           arbitrator: request.acceptedArbitrators[0],
         },
       }),
-      404,
+      404
     );
     expectError(await stranger.request("POST", apiPath("orderCancel", { id }), { body: {} }), 404);
     expectError(
       await stranger.request("POST", apiPath("orderReject", { id }), { body: { reason: "no" } }),
-      404,
+      404
     );
     await makeOffer(app, seller, id);
     expectError(
       await stranger.request("POST", apiPath("orderSignatures", { id }), {
         body: { offerHash: `0x${"22".repeat(32)}`, signature: `0x${"33".repeat(65)}` },
       }),
-      404,
+      404
     );
     expectError(
       await stranger.request("POST", apiPath("orderDisputes", { id: delivered.order.id }), {
         body: { reason: "mine now" },
       }),
-      404,
+      404
     );
     expectError(
       await stranger.request("POST", apiPath("orderReviews", { id: delivered.order.id }), {
         body: { rating: 1, text: "" },
       }),
-      404,
+      404
     );
   });
 
   it("does not let another member, or the buyer, upload a delivery to someone else's order", async () => {
     const order = await fundedOrder(app, buyer, seller);
-    const form = () => fileForm({ final: { bytes: Buffer.from("not yours"), name: "final.png" } });
+    const form = () => deliveryForm({ final: { bytes: Buffer.from("not yours"), name: "final.png" } });
     expectError(
       await stranger.request("POST", apiPath("orderDeliveries", { id: order.id }), {
         form: form(),
       }),
-      404,
+      404
     );
     expectError(
       await buyer.request("POST", apiPath("orderDeliveries", { id: order.id }), { form: form() }),
-      403,
+      403
     );
     expect((await seller.get<DeliveryDto>("orderDelivery", { id: order.id })).drafts).toEqual([]);
   });
@@ -161,17 +144,13 @@ describe("order access across accounts", () => {
     const request = await createRequest(app, buyer, seller);
     await makeOffer(app, seller, request.id);
     const response = await seller.request("POST", apiPath("orderDeliveries", { id: request.id }), {
-      form: fileForm({ final: { bytes: await randomPng(), name: "early.png", type: "image/png" } }),
+      form: deliveryForm({ final: { bytes: await randomPng(), name: "early.png", type: "image/png" } }),
     });
     expectError(response, 409, "ORDER_STATE_CONFLICT");
   });
 
   it("derives each caller's role from the session, never from the request", async () => {
-    const asBuyer = await buyer.get<OrderDto>(
-      "order",
-      { id: delivered.order.id },
-      { role: "SELLER" },
-    );
+    const asBuyer = await buyer.get<OrderDto>("order", { id: delivered.order.id }, { role: "SELLER" });
     expect(asBuyer.role).toBe("BUYER");
     expect(asBuyer.allowedActions).not.toContain("SUBMIT_DELIVERY");
     const asSeller = await seller.get<OrderDto>("order", { id: delivered.order.id });
@@ -182,7 +161,7 @@ describe("order access across accounts", () => {
       await seller.request("POST", apiPath("orderDisputes", { id: delivered.order.id }), {
         body: { reason: "seller tries" },
       }),
-      403,
+      403
     );
   });
 

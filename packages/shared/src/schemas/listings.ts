@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { LICENCE_MODES, TEXT_LIMITS } from "../constants-and-enums.ts";
 import { LISTING_STATUSES } from "../enums/index.ts";
-import type { ListingStatus } from "../enums/index.ts";
+import type { ListingStatus, MediaKind } from "../enums/index.ts";
 import { addressSchema, boundedText, paginationQuerySchema, positiveWeiSchema } from "./primitives.ts";
 
 const listingFields = {
@@ -45,6 +45,22 @@ export const listingSearchSchema = paginationQuerySchema.extend({
 });
 export type ListingSearch = z.infer<typeof listingSearchSchema>;
 
+export const patchListingMediaSchema = z.object({ cover: z.literal(true) });
+export type PatchListingMediaRequest = z.infer<typeof patchListingMediaSchema>;
+
+export interface ListingMediaDto {
+  id: string;
+  kind: MediaKind;
+  // image/jpeg, or video/mp4 for videos
+  displayFileId: string;
+  // always image/jpeg: the image itself or a video frame, for cards
+  thumbFileId: string;
+  originalName: string;
+  isCover: boolean;
+  width: number;
+  height: number;
+}
+
 export interface ListingDto {
   id: string;
   creatorWallet: string;
@@ -60,4 +76,7 @@ export interface ListingDto {
   version: number;
   createdAt: string;
   updatedAt: string;
+  // in upload order
+  media: ListingMediaDto[];
+  cover: ListingMediaDto | null;
 }

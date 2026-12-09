@@ -61,6 +61,10 @@ export const FILE_LIMITS = {
   defaultStorageQuotaBytes: 1024 * MIB,
   maxPreviewSourceBytes: 5 * MIB,
   maxPreviewPixels: 20_000_000,
+  // per delivery; each file has the final-file limit
+  maxDeliveryFiles: 10,
+  maxListingMedia: 12,
+  maxListingMediaBytes: 20 * MIB,
   maxEvidenceBytes: 5 * MIB,
   uploadsPerHour: 20,
   zipMaxEntries: 10_000,

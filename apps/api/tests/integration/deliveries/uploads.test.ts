@@ -6,7 +6,8 @@ import { apiPath, FILE_LIMITS } from "@group4/shared";
 import type { ConfigDto, DeliveryDraftDto, DeliveryDto, FileRefDto } from "@group4/shared";
 import { deploymentFilesDir, localPaths } from "../../../src/config/paths.ts";
 import { expectError } from "../../helpers/assertions.ts";
-import { fileForm, TestUser } from "../../helpers/client.ts";
+import type { fileForm } from "../../helpers/client.ts";
+import { deliveryForm, TestUser } from "../../helpers/client.ts";
 import { startTestApp } from "../../helpers/environment.ts";
 import type { TestApp } from "../../helpers/environment.ts";
 import { fundedOrder, randomPng, uploadDelivery } from "../../helpers/flows.ts";
@@ -16,7 +17,7 @@ type Parts = Parameters<typeof fileForm>[0];
 
 function upload(seller: TestUser, orderId: string, parts: Parts, key?: string) {
   return seller.request<DeliveryDraftDto>("POST", apiPath("orderDeliveries", { id: orderId }), {
-    form: fileForm(parts),
+    form: deliveryForm(parts),
     ...(key === undefined ? {} : { key }),
   });
 }
@@ -34,10 +35,9 @@ function diskState(app: TestApp) {
 }
 
 async function fileRowsOf(app: TestApp, wallet: string): Promise<number> {
-  const result = await app.ctx.db.query(
-    "SELECT count(*)::int AS n FROM files WHERE owner_wallet = $1",
-    [wallet],
-  );
+  const result = await app.ctx.db.query("SELECT count(*)::int AS n FROM files WHERE owner_wallet = $1", [
+    wallet,
+  ]);
   return Number(result.rows[0]?.["n"]);
 }
 
@@ -54,10 +54,7 @@ describe("delivery uploads", () => {
   it("accepts a final file exactly at MAX_FINAL_FILE_BYTES and refuses one byte more with 413, storing nothing", async () => {
     const small = await startTestApp({ MAX_FINAL_FILE_BYTES: "4096" });
     try {
-      const config = await TestUser.demo(small, "buyer1").request<ConfigDto>(
-        "GET",
-        apiPath("config"),
-      );
+      const config = await TestUser.demo(small, "buyer1").request<ConfigDto>("GET", apiPath("config"));
       expect(config.body.fileLimits.maxFinalFileBytes).toBe(4096);
 
       const { buyer, seller } = await freshPair(app);
@@ -81,8 +78,7 @@ describe("delivery uploads", () => {
       expect(exact.body.finalFile.sizeBytes).toBe(4096);
       // The default instance keeps its own, larger limit: the setting is configuration, not code.
       expect(
-        (await upload(seller, order.id, { final: { bytes: randomBytes(4097), name: "fine.bin" } }))
-          .status,
+        (await upload(seller, order.id, { final: { bytes: randomBytes(4097), name: "fine.bin" } })).status
       ).toBe(201);
     } finally {
       await small.stop();
@@ -102,12 +98,12 @@ describe("delivery uploads", () => {
       },
     });
     expectError(response, 413, "FILE_TOO_LARGE");
-    expect(response.error?.details["field"]).toBe("preview");
+    expect(response.error?.details["field"]).toBe("example0");
     expect(await fileRowsOf(app, seller.address)).toBe(rowsBefore);
     expect(diskState(app).tmp).toBe(0);
   });
 
-  it("refuses a preview source that is not a PNG or JPEG image with 415 and stores nothing", async () => {
+  it("refuses an example image that is not a decodable image with 415 and stores nothing", async () => {
     const { buyer, seller } = await freshPair(app);
     const order = await fundedOrder(app, buyer, seller);
     const rowsBefore = await fileRowsOf(app, seller.address);
@@ -141,18 +137,18 @@ describe("delivery uploads", () => {
     expectError(
       await upload(seller, order.id, { final: { bytes: new Uint8Array(0), name: "empty.png" } }),
       422,
-      "UPLOAD_REJECTED",
+      "UPLOAD_REJECTED"
     );
     expectError(
       await upload(seller, order.id, { preview: { bytes: await randomPng(), name: "p.png" } }),
-      400,
+      400
     );
     expectError(
       await seller.request("POST", apiPath("orderDeliveries", { id: order.id }), {
         body: { final: "json is not an upload" },
       }),
       415,
-      "UNSUPPORTED_FILE",
+      "UNSUPPORTED_FILE"
     );
   });
 
@@ -171,10 +167,7 @@ describe("delivery uploads", () => {
       });
       expect(response.status, raw).toBe(201);
       expect(response.body.finalFile.name, raw).toBe(expected);
-      const got = await seller.request(
-        "GET",
-        apiPath("fileDownload", { id: response.body.finalFile.id }),
-      );
+      const got = await seller.request("GET", apiPath("fileDownload", { id: response.body.finalFile.id }));
       expect(got.status).toBe(200);
       expect(got.headers.get("content-disposition")).toContain(`filename="${expected}"`);
     }
@@ -198,14 +191,9 @@ describe("delivery uploads", () => {
     expect(await fileRowsOf(app, seller.address)).toBe(rowsBefore + 1);
     // A different file under the same key is a conflict.
     expectError(
-      await upload(
-        seller,
-        order.id,
-        { final: { bytes: await randomPng(), name: "other.png" } },
-        key,
-      ),
+      await upload(seller, order.id, { final: { bytes: await randomPng(), name: "other.png" } }, key),
       409,
-      "IDEMPOTENCY_CONFLICT",
+      "IDEMPOTENCY_CONFLICT"
     );
     expect(await fileRowsOf(app, seller.address)).toBe(rowsBefore + 1);
   });
@@ -216,38 +204,34 @@ describe("delivery uploads", () => {
     const draftA = await uploadDelivery(seller, order.id);
     const deliveryB = await uploadDelivery(seller, order.id);
     await seller.send(
-      seller.contract.submitDelivery(order.orderKey, deliveryB.contentHash, deliveryB.manifestHash),
+      seller.contract.submitDelivery(order.orderKey, deliveryB.contentHash, deliveryB.manifestHash)
     );
 
     const seen = await buyer.get<DeliveryDto>("orderDelivery", { id: order.id });
     expect(seen.confirmed?.deliveryId).toBe(deliveryB.deliveryId);
     expect(seen.drafts).toEqual([]);
     expect(
-      (await buyer.request("GET", apiPath("filePreview", { id: deliveryB.previewFile?.id ?? "" })))
-        .status,
+      (await buyer.request("GET", apiPath("filePreview", { id: deliveryB.previewFile?.id ?? "" }))).status
     ).toBe(200);
     expectError(
       await buyer.request("GET", apiPath("filePreview", { id: draftA.previewFile?.id ?? "" })),
-      404,
+      404
     );
     expectError(await buyer.request("GET", apiPath("file", { id: draftA.finalFile.id })), 404);
     await buyer.send(buyer.contract.acceptDelivery(order.orderKey));
     // Even with the licence, the unused draft is not part of what the buyer bought.
-    expectError(
-      await buyer.request("GET", apiPath("fileDownload", { id: draftA.finalFile.id })),
-      404,
+    expectError(await buyer.request("GET", apiPath("fileDownload", { id: draftA.finalFile.id })), 404);
+    expect((await buyer.request("GET", apiPath("fileDownload", { id: deliveryB.finalFile.id }))).status).toBe(
+      200
     );
-    expect(
-      (await buyer.request("GET", apiPath("fileDownload", { id: deliveryB.finalFile.id }))).status,
-    ).toBe(200);
 
     const sellerView = await seller.get<DeliveryDto>("orderDelivery", { id: order.id });
     expect(sellerView.drafts.map((draft) => draft.deliveryId).sort()).toEqual(
-      [draftA.deliveryId, deliveryB.deliveryId].sort(),
+      [draftA.deliveryId, deliveryB.deliveryId].sort()
     );
-    expect(
-      sellerView.drafts.find((draft) => draft.deliveryId === deliveryB.deliveryId)?.confirmed,
-    ).toBe(true);
+    expect(sellerView.drafts.find((draft) => draft.deliveryId === deliveryB.deliveryId)?.confirmed).toBe(
+      true
+    );
   });
 });
 
@@ -265,16 +249,11 @@ describe("deleting delivery drafts", () => {
     seller.request("DELETE", apiPath("orderDeliveryDraft", { id: orderId, deliveryId }));
 
   async function fileRow(id: string) {
-    const result = await app.ctx.db.query(
-      "SELECT storage_name, deleted_at FROM files WHERE id = $1",
-      [id],
-    );
+    const result = await app.ctx.db.query("SELECT storage_name, deleted_at FROM files WHERE id = $1", [id]);
     return result.rows[0] as { storage_name: string; deleted_at: Date | null } | undefined;
   }
   const bytesOnDisk = (storageName: string) =>
-    existsSync(
-      join(deploymentFilesDir(app.config, app.ctx.manifest.deploymentId), "private", storageName),
-    );
+    existsSync(join(deploymentFilesDir(app.config, app.ctx.manifest.deploymentId), "private", storageName));
 
   it("with USE_SOFT_DELETE=true hides a deleted draft from every response but keeps its row and bytes", async () => {
     const { buyer, seller } = await freshPair(app);
@@ -285,10 +264,7 @@ describe("deleting delivery drafts", () => {
     const view = await seller.get<DeliveryDto>("orderDelivery", { id: order.id });
     expect(view.drafts).toEqual([]);
     expectError(await seller.request("GET", apiPath("file", { id: draft.finalFile.id })), 404);
-    expectError(
-      await seller.request("GET", apiPath("fileDownload", { id: draft.finalFile.id })),
-      404,
-    );
+    expectError(await seller.request("GET", apiPath("fileDownload", { id: draft.finalFile.id })), 404);
     const row = await fileRow(draft.finalFile.id);
     expect(row?.deleted_at).toBeInstanceOf(Date);
     expect(bytesOnDisk(row?.storage_name ?? "")).toBe(true);
@@ -305,17 +281,14 @@ describe("deleting delivery drafts", () => {
       const used = async () =>
         Number(
           (
-            await app.ctx.db.query(
-              "SELECT storage_used_bytes FROM deployments WHERE deployment_id = $1",
-              [app.ctx.manifest.deploymentId],
-            )
-          ).rows[0]?.["storage_used_bytes"],
+            await app.ctx.db.query("SELECT storage_used_bytes FROM deployments WHERE deployment_id = $1", [
+              app.ctx.manifest.deploymentId,
+            ])
+          ).rows[0]?.["storage_used_bytes"]
         );
       const before = await used();
 
-      expect((await removeDraft(seller.withApp(hard), order.id, draft.deliveryId)).status).toBe(
-        204,
-      );
+      expect((await removeDraft(seller.withApp(hard), order.id, draft.deliveryId)).status).toBe(204);
       expect(await fileRow(draft.finalFile.id)).toBeUndefined();
       expect(bytesOnDisk(storageName)).toBe(false);
       expect(await used()).toBeLessThan(before);
@@ -331,17 +304,13 @@ describe("deleting delivery drafts", () => {
       const order = await fundedOrder(app, buyer, seller);
       const submitted = await uploadDelivery(seller, order.id);
       await seller.send(
-        seller.contract.submitDelivery(
-          order.orderKey,
-          submitted.contentHash,
-          submitted.manifestHash,
-        ),
+        seller.contract.submitDelivery(order.orderKey, submitted.contentHash, submitted.manifestHash)
       );
       expectError(await removeDraft(seller, order.id, submitted.deliveryId), 409, "NOT_DELETABLE");
       expectError(
         await removeDraft(seller.withApp(hard), order.id, submitted.deliveryId),
         409,
-        "NOT_DELETABLE",
+        "NOT_DELETABLE"
       );
       expect((await fileRow(submitted.finalFile.id))?.deleted_at).toBeNull();
       // The buyer can still delete nothing of the seller's.

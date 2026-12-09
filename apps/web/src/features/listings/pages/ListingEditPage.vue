@@ -20,6 +20,7 @@ import {
 } from "@/shared/ui";
 import { session } from "@/features/auth";
 import { listingsApi } from "../api/listings-api";
+import ListingMediaManager from "../components/ListingMediaManager.vue";
 import { LICENCE_EXPLANATIONS } from "../model/listing-modes";
 
 const route = useRoute();
@@ -29,6 +30,7 @@ const editId = computed(() =>
   route.name === "listing-edit" && typeof route.params["id"] === "string" ? route.params["id"] : null
 );
 const isNew = computed(() => editId.value === null);
+const justCreated = computed(() => route.query["created"] === "1");
 
 interface ListingForm {
   title: string;
@@ -153,8 +155,17 @@ function save(): void {
         throw caught;
       }
     });
-    if (saved !== null) await router.push({ name: "my-listings" });
+    if (saved === null) return;
+    // a new listing continues to its edit page, where images and videos can be added
+    if (editId.value === null) {
+      await router.replace({ name: "listing-edit", params: { id: saved.id }, query: { created: "1" } });
+    } else await router.push({ name: "my-listings" });
   });
+}
+
+// media changes keep the form as typed
+async function reloadMedia(): Promise<void> {
+  await existing.reload();
 }
 
 const blockedReason = computed(() => {
@@ -183,6 +194,10 @@ const blockedReason = computed(() => {
     <template v-else>
       <NoticeBox v-if="isReserved" tone="warn" title="This account cannot sell">
         <p>Arbitrator and treasury wallets cannot publish listings.</p>
+      </NoticeBox>
+
+      <NoticeBox v-if="justCreated" tone="ok" title="Listing created">
+        <p>Add images and videos below, and choose which one is the cover on the market card.</p>
       </NoticeBox>
 
       <UiPanel>
@@ -268,6 +283,17 @@ const blockedReason = computed(() => {
           </template>
         </FormStack>
       </UiPanel>
+
+      <UiPanel label="Images and videos">
+        <ListingMediaManager
+          v-if="!isNew && existing.data.value"
+          :listing="existing.data.value"
+          @changed="reloadMedia"
+        />
+        <p v-else class="muted media-note">
+          Create the listing first; you can then add images and videos and choose the cover.
+        </p>
+      </UiPanel>
     </template>
   </PageLayout>
 </template>
@@ -294,6 +320,11 @@ const blockedReason = computed(() => {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
+}
+
+.media-note {
+  margin: 0;
+  font-size: var(--text-small);
 }
 
 .modes__error {

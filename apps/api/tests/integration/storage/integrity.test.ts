@@ -6,7 +6,7 @@ import { apiPath } from "@group4/shared";
 import type { DeliveryDraftDto, PurchaseDto } from "@group4/shared";
 import { deploymentFilesDir, localPaths } from "../../../src/config/paths.ts";
 import { expectError, sha256Hex } from "../../helpers/assertions.ts";
-import { fileForm } from "../../helpers/client.ts";
+import { deliveryForm } from "../../helpers/client.ts";
 import type { TestUser } from "../../helpers/client.ts";
 import { startTestApp } from "../../helpers/environment.ts";
 import type { TestApp } from "../../helpers/environment.ts";
@@ -29,19 +29,13 @@ describe("stored file integrity", () => {
     return join(deploymentFilesDir(app.config, app.ctx.manifest.deploymentId), "private", name);
   }
 
-  const tmpFiles = () =>
-    readdirSync(join(localPaths(app.config).tmp, app.ctx.manifest.deploymentId)).length;
+  const tmpFiles = () => readdirSync(join(localPaths(app.config).tmp, app.ctx.manifest.deploymentId)).length;
 
   it("encrypts final files at rest: the stored bytes are not the plaintext", async () => {
     const { buyer, seller } = await freshPair(app);
     const order = await fundedOrder(app, buyer, seller);
     const marker = Buffer.from(`PLAINTEXT-MARKER-${randomBytes(8).toString("hex")}`);
-    const draft = await uploadDelivery(
-      seller,
-      order.id,
-      Buffer.concat([marker, randomBytes(256)]),
-      false,
-    );
+    const draft = await uploadDelivery(seller, order.id, Buffer.concat([marker, randomBytes(256)]), false);
     const stored = readFileSync(await storedPath(draft.finalFile.id));
     expect(stored.includes(marker)).toBe(false);
     expect(stored.length).toBe(marker.length + 256);
@@ -56,10 +50,7 @@ describe("stored file integrity", () => {
     writeFileSync(path, bytes);
 
     for (const user of [buyer, seller]) {
-      const response = await user.request(
-        "GET",
-        apiPath("fileDownload", { id: upload.finalFile.id }),
-      );
+      const response = await user.request("GET", apiPath("fileDownload", { id: upload.finalFile.id }));
       expectError(response, 503, "FILE_UNAVAILABLE");
       expect(response.headers.get("content-type")).toMatch(/application\/json/);
       expect(response.headers.get("content-disposition")).toBeNull();
@@ -79,7 +70,7 @@ describe("stored file integrity", () => {
     expectError(
       await buyer.request("GET", apiPath("fileDownload", { id: upload.finalFile.id })),
       503,
-      "FILE_UNAVAILABLE",
+      "FILE_UNAVAILABLE"
     );
     expect(tmpFiles()).toBe(0);
   });
@@ -91,7 +82,7 @@ describe("stored file integrity", () => {
     expectError(
       await buyer.request("GET", apiPath("fileDownload", { id: upload.finalFile.id })),
       503,
-      "FILE_UNAVAILABLE",
+      "FILE_UNAVAILABLE"
     );
     const purchases = await buyer.get<{ items: PurchaseDto[] }>("myPurchases");
     const entry = purchases.items.find((item) => item.resourceId === order.id);
@@ -113,7 +104,7 @@ describe("storage quota", () => {
   async function storageUsed(): Promise<number> {
     const result = await app.ctx.db.query(
       "SELECT storage_used_bytes FROM deployments WHERE deployment_id = $1",
-      [app.ctx.manifest.deploymentId],
+      [app.ctx.manifest.deploymentId]
     );
     return Number(result.rows[0]?.["storage_used_bytes"]);
   }
@@ -125,7 +116,7 @@ describe("storage quota", () => {
 
   function finalOnly(seller: TestUser, orderId: string, size: number) {
     return seller.request<DeliveryDraftDto>("POST", apiPath("orderDeliveries", { id: orderId }), {
-      form: fileForm({ final: { bytes: randomBytes(size), name: "data.bin" } }),
+      form: deliveryForm({ final: { bytes: randomBytes(size), name: "data.bin" } }),
     });
   }
 
@@ -158,10 +149,7 @@ describe("storage quota", () => {
     try {
       const filesBefore = privateFiles();
       const twin = seller.withApp(quota);
-      const results = await Promise.all([
-        finalOnly(twin, order.id, size),
-        finalOnly(twin, order.id, size),
-      ]);
+      const results = await Promise.all([finalOnly(twin, order.id, size), finalOnly(twin, order.id, size)]);
       expect(results.map((r) => r.status).sort()).toEqual([201, 413]);
       const refused = results.find((r) => r.status === 413);
       expect(refused?.error?.code).toBe("QUOTA_EXCEEDED");
@@ -170,7 +158,7 @@ describe("storage quota", () => {
       const stored = results.find((r) => r.status === 201)?.body;
       const got = await seller.request<Buffer>(
         "GET",
-        apiPath("fileDownload", { id: stored?.finalFile.id ?? "" }),
+        apiPath("fileDownload", { id: stored?.finalFile.id ?? "" })
       );
       expect(sha256Hex(got.body)).toBe(stored?.contentHash);
     } finally {

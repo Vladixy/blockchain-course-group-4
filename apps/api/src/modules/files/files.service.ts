@@ -1,5 +1,5 @@
 import { FILE_LIMITS } from "@group4/shared";
-import type { FileRefDto } from "@group4/shared";
+import type { FilePurpose, FileRefDto } from "@group4/shared";
 import type { AppContext } from "../../context.ts";
 import type { Db } from "../../db/client.ts";
 import type { DeleteOutcome } from "../../db/soft-delete.ts";
@@ -38,7 +38,7 @@ export async function persistPreparedFiles(
 // hard deletes only; soft deletes erase nothing
 export async function eraseDeleted(ctx: AppContext, outcome: DeleteOutcome): Promise<void> {
   for (const file of outcome.erasedFiles) {
-    await ctx.storage.erase(file.purpose === "PREVIEW" ? "PREVIEW" : "FINAL", file.storageName);
+    await ctx.storage.erase(file.purpose as FilePurpose, file.storageName);
     await releaseQuota(ctx.db, ctx.manifest.deploymentId, file.storedBytes);
   }
 }
@@ -77,14 +77,17 @@ export async function authorizeFile(
   ctx.sync.assertServing();
   const file = await repo.findFile(ctx.db, ctx.manifest.deploymentId, fileId);
   if (file === null) throw errors.notFound();
-  if (kind === "preview" && file.purpose !== "PREVIEW") throw errors.notFound();
-  if (kind === "download" && file.purpose === "PREVIEW") throw errors.notFound();
-  const [deliveries, products, evidence] = await Promise.all([
+  const isPublicKind = file.purpose === "PREVIEW" || file.purpose === "MEDIA";
+  if (kind === "preview" && !isPublicKind) throw errors.notFound();
+  // previews and media are view-only, never offered as a download
+  if (kind === "download" && isPublicKind) throw errors.notFound();
+  const [deliveries, products, evidence, listings] = await Promise.all([
     repo.deliveryLinks(ctx.db, file.id),
     repo.productLinks(ctx.db, file.id),
     repo.evidenceLinks(ctx.db, file.id),
+    repo.listingMediaLinks(ctx.db, file.id),
   ]);
-  const grant = await grantFor(ctx, file, { deliveries, products, evidence }, viewer);
+  const grant = await grantFor(ctx, file, { deliveries, products, evidence, listings }, viewer);
   if (grant === null) throw errors.notFound();
   return { file, grant };
 }

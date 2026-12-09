@@ -2,13 +2,14 @@ packages:
   - apps/*
   - packages/*
 
-# embedded-postgres restores symlinks; esbuild not needed
+# embedded-postgres restores symlinks; ffmpeg-static downloads its binary; esbuild not needed
 allowBuilds:
   "@embedded-postgres/windows-x64": true
   "@embedded-postgres/darwin-arm64": true
   "@embedded-postgres/darwin-x64": true
   "@embedded-postgres/linux-x64": true
   "@embedded-postgres/linux-arm64": true
+  ffmpeg-static: true
   esbuild: false
 strictDepBuilds: false
 

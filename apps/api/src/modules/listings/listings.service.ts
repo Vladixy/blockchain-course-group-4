@@ -12,7 +12,9 @@ import { deleteRecord } from "../../db/soft-delete.ts";
 import { errors } from "../../http/errors.ts";
 import type { AuthContext } from "../../http/middleware/request-context.ts";
 import { decodeCursor, toPage } from "../../http/pagination.ts";
+import { eraseDeleted } from "../files/files.service.ts";
 import { displayNames, isReservedWallet } from "../profiles/profiles.service.ts";
+import { mediaByListing, mediaFileIds } from "./listing-media.service.ts";
 import * as repo from "./listings.repository.ts";
 import type { ListingRow } from "./listings.repository.ts";
 import { toListingDto } from "./listings.serializer.ts";
@@ -22,7 +24,11 @@ async function serialize(ctx: AppContext, rows: ListingRow[]): Promise<ListingDt
     ctx,
     rows.map((row) => row.creator_wallet)
   );
-  return rows.map((row) => toListingDto(row, nameOf(row.creator_wallet)));
+  const media = await mediaByListing(
+    ctx.db,
+    rows.map((row) => row.id)
+  );
+  return rows.map((row) => toListingDto(row, nameOf(row.creator_wallet), media.get(row.id)));
 }
 
 async function ownListing(ctx: AppContext, db: Db, auth: AuthContext, id: string): Promise<ListingRow> {
@@ -87,8 +93,12 @@ export async function searchListings(ctx: AppContext, query: ListingSearch): Pro
     ctx,
     rows.map((row) => row.creator_wallet)
   );
+  const media = await mediaByListing(
+    ctx.db,
+    rows.map((row) => row.id)
+  );
   return toPage(rows, query.limit, ctx.sync.indexedBlock, (row) =>
-    toListingDto(row, nameOf(row.creator_wallet))
+    toListingDto(row, nameOf(row.creator_wallet), media.get(row.id))
   );
 }
 
@@ -101,7 +111,14 @@ export async function deleteListing(ctx: AppContext, auth: AuthContext, id: stri
   if (row.was_published) {
     throw errors.conflict("A published listing cannot be deleted; deactivate it instead", "NOT_DELETABLE");
   }
-  await deleteRecord(ctx.db, ctx.config.useSoftDelete, "commission_listings", id, []);
+  const outcome = await deleteRecord(
+    ctx.db,
+    ctx.config.useSoftDelete,
+    "commission_listings",
+    id,
+    await mediaFileIds(ctx.db, id)
+  );
+  await eraseDeleted(ctx, outcome);
 }
 
 // locked for the caller's transaction

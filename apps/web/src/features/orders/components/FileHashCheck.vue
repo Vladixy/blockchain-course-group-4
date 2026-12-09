@@ -6,7 +6,11 @@ import { sha256OfFile } from "@/shared/format";
 import { FileField, HashValue, NoticeBox } from "@/shared/ui";
 
 // hashed locally, never uploaded
-const props = defineProps<{ expected: string; label?: string }>();
+// against: what the expected hash is, in the result text
+const props = withDefaults(defineProps<{ expected: string; label?: string; against?: string }>(), {
+  label: undefined,
+  against: "the content hash on-chain",
+});
 const file = ref<File | null>(null);
 const computing = ref(false);
 const actual = ref<string | null>(null);
@@ -32,7 +36,7 @@ watch(file, async (picked) => {
       v-model="file"
       :label="label ?? 'Check a downloaded file'"
       :max-bytes="maxBytes"
-      help="Pick the file; its SHA-256 is computed here and compared with the hash on-chain."
+      :help="`Pick the file; its SHA-256 is computed here and compared with ${against}.`"
     />
     <p v-if="computing" class="muted">Computing SHA-256…</p>
     <template v-else-if="actual">
@@ -43,7 +47,7 @@ watch(file, async (picked) => {
         data-testid="verify-result"
         data-result="match"
       >
-        <p>SHA-256 <HashValue :value="actual" /> equals the content hash on-chain.</p>
+        <p>SHA-256 <HashValue :value="actual" /> equals {{ against }}.</p>
       </NoticeBox>
       <NoticeBox
         v-else
@@ -53,8 +57,7 @@ watch(file, async (picked) => {
         data-result="mismatch"
       >
         <p>
-          SHA-256 <HashValue :value="actual" /> differs from the content hash on-chain
-          <HashValue :value="expected" />.
+          SHA-256 <HashValue :value="actual" /> differs from {{ against }} <HashValue :value="expected" />.
         </p>
       </NoticeBox>
     </template>

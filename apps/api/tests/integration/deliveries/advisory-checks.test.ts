@@ -4,7 +4,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { apiPath } from "@group4/shared";
 import type { CheckCode, ConfigDto, DeliveryDraftDto, DeliveryDto, OrderDto } from "@group4/shared";
 import { sha256Hex } from "../../helpers/assertions.ts";
-import { fileForm, TestUser } from "../../helpers/client.ts";
+import type { fileForm } from "../../helpers/client.ts";
+import { deliveryForm, TestUser } from "../../helpers/client.ts";
 import { startTestApp } from "../../helpers/environment.ts";
 import type { TestApp } from "../../helpers/environment.ts";
 import { fundedOrder, openDispute, randomPng, tinyPdf } from "../../helpers/flows.ts";
@@ -14,7 +15,7 @@ type Parts = Parameters<typeof fileForm>[0];
 
 function upload(seller: TestUser, orderId: string, parts: Parts) {
   return seller.request<DeliveryDraftDto>("POST", apiPath("orderDeliveries", { id: orderId }), {
-    form: fileForm(parts),
+    form: deliveryForm(parts),
   });
 }
 
@@ -70,11 +71,9 @@ async function submitAndView(
   buyer: TestUser,
   seller: TestUser,
   order: OrderDto,
-  draft: DeliveryDraftDto,
+  draft: DeliveryDraftDto
 ): Promise<DeliveryDto> {
-  await seller.send(
-    seller.contract.submitDelivery(order.orderKey, draft.contentHash, draft.manifestHash),
-  );
+  await seller.send(seller.contract.submitDelivery(order.orderKey, draft.contentHash, draft.manifestHash));
   return buyer.get<DeliveryDto>("orderDelivery", { id: order.id });
 }
 
@@ -109,9 +108,9 @@ describe("advisory file checks", () => {
       final: { bytes: await randomPng(), name: "other.png" },
     });
     expect(unrelated.status).toBe(201);
-    expect(codes((await buyer.get<DeliveryDto>("orderDelivery", { id: order.id })).checks)).toEqual(
-      ["FILE_MISSING"],
-    );
+    expect(codes((await buyer.get<DeliveryDto>("orderDelivery", { id: order.id })).checks)).toEqual([
+      "FILE_MISSING",
+    ]);
 
     const matching = await upload(seller, order.id, {
       final: { bytes, name: "late.png", type: "image/png" },
@@ -147,7 +146,7 @@ describe("advisory file checks", () => {
     await buyer.send(buyer.contract.acceptDelivery(order.orderKey));
     const got = await buyer.request<Buffer>(
       "GET",
-      apiPath("fileDownload", { id: response.body.finalFile.id }),
+      apiPath("fileDownload", { id: response.body.finalFile.id })
     );
     expect(got.status).toBe(200);
     expect(sha256Hex(got.body)).toBe(response.body.contentHash);
@@ -165,9 +164,7 @@ describe("advisory file checks", () => {
     });
     expect(pdf.body.finalFile.mime).toBe("application/pdf");
     expect(codes(pdf.body.checks)).not.toContain("UNEXPECTED_TYPE");
-    const zip = zipArchive([
-      { name: "readme.txt", data: Buffer.from("hello from a small archive") },
-    ]);
+    const zip = zipArchive([{ name: "readme.txt", data: Buffer.from("hello from a small archive") }]);
     const plainZip = await upload(seller, order.id, { final: { bytes: zip, name: "bundle.zip" } });
     expect(plainZip.body.finalFile.mime).toBe("application/zip");
     expect(codes(plainZip.body.checks)).not.toContain("UNEXPECTED_TYPE");
@@ -189,7 +186,7 @@ describe("advisory file checks", () => {
     // The stored bytes are exactly the uploaded archive.
     const got = await seller.request<Buffer>(
       "GET",
-      apiPath("fileDownload", { id: response.body.finalFile.id }),
+      apiPath("fileDownload", { id: response.body.finalFile.id })
     );
     expect(Buffer.compare(got.body, bomb)).toBe(0);
   });
@@ -231,11 +228,7 @@ describe("advisory file checks", () => {
       final: { bytes: Buffer.from("plain text, not art"), name: "art.png" },
     });
     await seller.send(
-      seller.contract.submitDelivery(
-        order.orderKey,
-        response.body.contentHash,
-        response.body.manifestHash,
-      ),
+      seller.contract.submitDelivery(order.orderKey, response.body.contentHash, response.body.manifestHash)
     );
     const submitted = await buyer.get<OrderDto>("order", { id: order.id });
     await openDispute(buyer, submitted);
@@ -261,7 +254,7 @@ describe("advisory file checks", () => {
       expect(codes(response.body.checks)).toContain("NOT_SCANNED");
       expect(
         (await TestUser.demo(missing, "buyer1").request<ConfigDto>("GET", apiPath("config"))).body
-          .malwareScanner,
+          .malwareScanner
       ).toBe("none");
     } finally {
       await missing.stop();

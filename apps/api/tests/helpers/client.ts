@@ -61,7 +61,7 @@ function exchange(
   method: string,
   headers: Record<string, string>,
   body: Buffer | undefined,
-  localAddress: string,
+  localAddress: string
 ) {
   return new Promise<RawResponse>((resolve, reject) => {
     const request = httpRequest(
@@ -91,7 +91,7 @@ function exchange(
             body: Buffer.concat(chunks),
           });
         });
-      },
+      }
     );
     request.on("error", reject);
     request.end(body);
@@ -119,7 +119,7 @@ export class TestUser {
     this.contract = new Contract(
       app.ctx.manifest.contractAddress,
       MARKETPLACE_ABI,
-      this.wallet,
+      this.wallet
     ) as unknown as FreelanceMarketplace;
   }
 
@@ -170,15 +170,14 @@ export class TestUser {
   async request<T = unknown>(
     method: string,
     path: string,
-    options: RequestOptions = {},
+    options: RequestOptions = {}
   ): Promise<ApiResponse<T>> {
     const url = new URL(path, this.app.baseUrl);
     for (const [name, value] of Object.entries(options.query ?? {}))
       url.searchParams.set(name, String(value));
     const headers: Record<string, string> = { accept: options.accept ?? "application/json" };
     if (options.origin !== null) headers["origin"] = options.origin ?? this.app.origin;
-    if (this.cookies.size > 0)
-      headers["cookie"] = [...this.cookies].map(([n, v]) => `${n}=${v}`).join("; ");
+    if (this.cookies.size > 0) headers["cookie"] = [...this.cookies].map(([n, v]) => `${n}=${v}`).join("; ");
     if (!options.omit?.includes("deployment"))
       headers[HEADERS.deployment] = this.app.ctx.manifest.deploymentId;
     if (this.session !== null && !options.omit?.includes("csrf"))
@@ -200,7 +199,7 @@ export class TestUser {
       method,
       { ...headers, ...options.headers },
       body,
-      this.clientAddress,
+      this.clientAddress
     );
     this.storeCookies(response.headers);
     const type = response.headers.get("content-type") ?? "";
@@ -223,16 +222,14 @@ export class TestUser {
     method: string,
     route: ApiRouteName,
     params: Record<string, string> = {},
-    options: RequestOptions & { expect?: number } = {},
+    options: RequestOptions & { expect?: number } = {}
   ): Promise<T> {
     const response = await this.request<T>(method, apiPath(route, params), options);
     const expected = options.expect ?? (method === "POST" ? [200, 201, 204] : [200, 204]);
-    const ok = Array.isArray(expected)
-      ? expected.includes(response.status)
-      : response.status === expected;
+    const ok = Array.isArray(expected) ? expected.includes(response.status) : response.status === expected;
     if (!ok) {
       throw new Error(
-        `${method} ${API_ROUTES[route]} answered ${response.status} ${response.error?.code ?? ""}: ${response.error?.message ?? ""}`,
+        `${method} ${API_ROUTES[route]} answered ${response.status} ${response.error?.code ?? ""}: ${response.error?.message ?? ""}`
       );
     }
     return response.body;
@@ -241,7 +238,7 @@ export class TestUser {
   get<T = unknown>(
     route: ApiRouteName,
     params: Record<string, string> = {},
-    query: Record<string, string | number> = {},
+    query: Record<string, string | number> = {}
   ) {
     return this.call<T>("GET", route, params, { query });
   }
@@ -257,7 +254,7 @@ export class TestUser {
       "POST",
       "authChallenges",
       {},
-      { body: { address: this.address, chainId } },
+      { body: { address: this.address, chainId } }
     );
     const signature = await this.wallet.signMessage(challenge.message);
     this.session = await this.call<SessionDto>(
@@ -266,7 +263,7 @@ export class TestUser {
       {},
       {
         body: { challengeId: challenge.challengeId, message: challenge.message, signature },
-      },
+      }
     );
     return this.session;
   }
@@ -286,17 +283,31 @@ export class TestUser {
 }
 
 export function fileForm(
-  parts: Record<string, { bytes: Uint8Array; name: string; type?: string } | string>,
+  parts: Record<string, { bytes: Uint8Array; name: string; type?: string } | string>
 ): FormData {
   const form = new FormData();
   for (const [field, part] of Object.entries(parts)) {
     if (typeof part === "string") form.set(field, part);
     else
-      form.set(
-        field,
-        new Blob([part.bytes], { type: part.type ?? "application/octet-stream" }),
-        part.name,
-      );
+      form.set(field, new Blob([part.bytes], { type: part.type ?? "application/octet-stream" }), part.name);
   }
   return form;
+}
+
+/**
+ * A delivery upload form from a single final file and an optional preview source:
+ * `final` becomes `file0`, `preview` becomes the seller's example image `example0`
+ * (preview mode CUSTOM), and without one the file has no preview (mode NONE).
+ * Any other part passes through unchanged.
+ */
+export function deliveryForm(
+  parts: Record<string, { bytes: Uint8Array; name: string; type?: string } | string>
+): FormData {
+  const { final, preview, ...rest } = parts;
+  const mapped: Parameters<typeof fileForm>[0] = { ...rest };
+  if (final !== undefined) mapped["file0"] = final;
+  if (preview !== undefined) mapped["example0"] = preview;
+  if (final !== undefined && !("previewModes" in rest))
+    mapped["previewModes"] = JSON.stringify([preview === undefined ? "NONE" : "CUSTOM"]);
+  return fileForm(mapped);
 }

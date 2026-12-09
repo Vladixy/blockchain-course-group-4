@@ -9,6 +9,7 @@ import type {
 } from "@group4/shared";
 import { PAGINATION } from "@group4/shared";
 import { api } from "@/shared/api/client";
+import type { DeliveryEntry } from "../model/delivery-entries";
 
 // wallet actions live in ../chain
 export const ordersApi = {
@@ -23,10 +24,16 @@ export const ordersApi = {
   submitSignature: (id: string, offerHash: string, signature: string, key: string) =>
     api.post<SignatureResultDto>("orderSignatures", { id }, { offerHash, signature }, key),
   delivery: (id: string) => api.get<DeliveryDto>("orderDelivery", { id }),
-  uploadDelivery: (id: string, final: File, preview: File | null, key: string) => {
+  // fields: file0..N, example0..N, previewModes (JSON, one per file)
+  uploadDelivery: (id: string, entries: DeliveryEntry[], key: string) => {
     const form = new FormData();
-    form.append("final", final, final.name);
-    if (preview !== null) form.append("preview", preview, preview.name);
+    form.append("previewModes", JSON.stringify(entries.map((entry) => entry.mode)));
+    entries.forEach((entry, i) => {
+      form.append(`file${i}`, entry.file, entry.file.name);
+      if (entry.mode === "CUSTOM" && entry.example !== null) {
+        form.append(`example${i}`, entry.example, entry.example.name);
+      }
+    });
     return api.upload<UploadDeliveryDto>("orderDeliveries", { id }, form, key);
   },
   removeDraft: (id: string, deliveryId: string) => api.remove("orderDeliveryDraft", { id, deliveryId }),

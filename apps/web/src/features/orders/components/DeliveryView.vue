@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import type { DeliveryDto, OrderDto } from "@group4/shared";
-import { fileUrl } from "@/shared/api/client";
-import { formatBytes } from "@/shared/format";
 import {
   ActionRow,
   AdvisoryChecks,
@@ -14,6 +12,7 @@ import {
   UiPanel,
 } from "@/shared/ui";
 import type { ActionMap } from "../model/order-actions";
+import DeliveryFileList from "./DeliveryFileList.vue";
 import FileHashCheck from "./FileHashCheck.vue";
 
 const props = defineProps<{
@@ -28,6 +27,11 @@ const confirmed = computed(() => props.delivery.confirmed);
 const fileMissing = computed(() => props.delivery.checks.some((check) => check.code === "FILE_MISSING"));
 const download = computed(() => props.actions.DOWNLOAD_FINAL);
 const showDownload = computed(() => confirmed.value !== null && props.delivery.canDownloadFinal);
+const files = computed(() => confirmed.value?.files ?? []);
+const several = computed(() => files.value.length > 1);
+const canSeeDownloads = computed(
+  () => showDownload.value && (props.order.role !== "BUYER" || download.value !== undefined)
+);
 </script>
 
 <template>
@@ -51,90 +55,63 @@ const showDownload = computed(() => confirmed.value !== null && props.delivery.c
     </NoticeBox>
 
     <template v-if="confirmed">
-      <figure v-if="confirmed.previewFile" class="preview">
-        <img
-          :src="fileUrl('preview', confirmed.previewFile.id)"
-          :alt="`Watermarked preview of ${confirmed.finalFile.name}`"
-          class="preview__image"
-          data-testid="delivery-preview"
-        />
-        <figcaption class="muted">
-          Watermarked preview. It is not the delivered file and may not show everything in it.
-          <InfoTip
-            label="About the preview"
-            text="The server makes the preview from the seller's preview image. It may leave out parts of the file, for example pages of a PDF or the contents of a ZIP. The clean file can be downloaded once a licence is granted."
-          />
-        </figcaption>
-      </figure>
-      <p v-else class="muted">No preview available.</p>
+      <p v-if="!showDownload" class="muted note">
+        Previews are low resolution and watermarked. The clean files can be downloaded once a licence is
+        granted.
+      </p>
+      <DeliveryFileList
+        :files="files"
+        :can-download="canSeeDownloads"
+        :hash-check="order.role === 'BUYER' && download?.enabled === true"
+        :primary="primary"
+      />
     </template>
 
-    <KeyValueList>
-      <template v-if="confirmed">
-        <dt>File</dt>
-        <dd data-testid="delivery-file">
-          {{ confirmed.finalFile.name }} · {{ confirmed.finalFile.mime }} ·
-          {{ formatBytes(confirmed.finalFile.sizeBytes) }}
-        </dd>
-      </template>
-      <template v-if="onChain">
-        <dt>
-          Content hash (on-chain)
-          <InfoTip
-            label="About the content hash"
-            text="SHA-256 of the file. A hash proves which bytes were delivered. It does not prove quality or that they match the preview."
-          />
-        </dt>
-        <dd><HashValue :value="onChain.contentHash" /></dd>
-        <dt>Manifest hash (on-chain)</dt>
-        <dd>
-          <HashValue :value="onChain.manifestHash" />
-          <span v-if="confirmed && !confirmed.manifestMatchesChain" class="warn">
-            · differs from the stored manifest</span
-          >
-        </dd>
-      </template>
+    <KeyValueList v-if="onChain">
+      <dt>
+        Content hash (on-chain)
+        <InfoTip
+          label="About the content hash"
+          :text="
+            several
+              ? 'SHA-256 of the list of the files\' SHA-256s, in order. Each file\'s own SHA-256 is in the manifest. A hash proves which bytes were delivered, not their quality.'
+              : 'SHA-256 of the file. A hash proves which bytes were delivered. It does not prove quality or that they match the preview.'
+          "
+        />
+      </dt>
+      <dd><HashValue :value="onChain.contentHash" /></dd>
+      <dt>Manifest hash (on-chain)</dt>
+      <dd>
+        <HashValue :value="onChain.manifestHash" />
+        <span v-if="confirmed && !confirmed.manifestMatchesChain" class="warn">
+          · differs from the stored manifest</span
+        >
+      </dd>
     </KeyValueList>
 
-    <template v-if="download || (order.role !== 'BUYER' && showDownload)">
+    <template v-if="download && !showDownload">
       <ActionRow class="actions">
         <AppButton
-          v-if="showDownload && confirmed"
-          :kind="primary ? 'primary' : 'secondary'"
-          :href="fileUrl('download', confirmed.finalFile.id)"
-          :download="confirmed.finalFile.name"
-          data-testid="download-final"
-        >
-          Download the clean file
-        </AppButton>
-        <AppButton
-          v-else-if="download"
           kind="secondary"
           disabled
           :reason="download.enabled ? 'No uploaded file matches the hash on-chain' : download.reason"
           data-testid="download-final"
         >
-          Download the clean file
+          Download the clean {{ several ? "files" : "file" }}
         </AppButton>
       </ActionRow>
-      <FileHashCheck
-        v-if="onChain && order.role === 'BUYER' && download?.enabled"
-        :expected="onChain.contentHash"
-      />
     </template>
+    <FileHashCheck
+      v-if="onChain && order.role === 'BUYER' && download?.enabled && !several"
+      :expected="onChain.contentHash"
+    />
   </UiPanel>
 </template>
 
 <style scoped>
-.preview {
+.note {
   margin: 0 0 var(--space-4);
-}
-
-.preview__image {
-  display: block;
-  max-width: 100%;
-  margin-bottom: var(--space-2);
-  border-radius: var(--radius-panel);
+  font-size: var(--text-small);
 }
 
 .actions {

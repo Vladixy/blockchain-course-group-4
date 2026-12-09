@@ -43,7 +43,18 @@ export async function deleteRecord(
   }
 
   await db.query(`DELETE FROM ${table} WHERE id = $1`, [id]);
+  return deleteFiles(db, false, fileIds);
+}
+
+// for files whose owning row is already gone
+export async function deleteFiles(db: Db, useSoftDelete: boolean, fileIds: string[]): Promise<DeleteOutcome> {
   if (fileIds.length === 0) return { erasedFiles: [] };
+  if (useSoftDelete) {
+    await db.query("UPDATE files SET deleted_at = now() WHERE id = ANY($1::uuid[]) AND deleted_at IS NULL", [
+      fileIds,
+    ]);
+    return { erasedFiles: [] };
+  }
   await db.query("DELETE FROM artifact_manifests WHERE final_file_id = ANY($1::uuid[])", [fileIds]);
   const removed = await db.query<{
     id: string;

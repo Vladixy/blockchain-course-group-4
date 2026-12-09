@@ -53,6 +53,9 @@ export interface ConfigDto {
     maxPreviewPixels: number;
     maxEvidenceBytes: number;
     storageQuotaBytes: number;
+    maxDeliveryFiles: number;
+    maxListingMedia: number;
+    maxListingMediaBytes: number;
   };
   malwareScanner: MalwareScanner;
   contactEmail: string;

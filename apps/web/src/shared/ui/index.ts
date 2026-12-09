@@ -5,6 +5,7 @@ export * from "./field";
 export * from "./icon";
 export * from "./layout";
 export * from "./logo";
+export * from "./media";
 export * from "./panel";
 export * from "./status";
 export * from "./table";

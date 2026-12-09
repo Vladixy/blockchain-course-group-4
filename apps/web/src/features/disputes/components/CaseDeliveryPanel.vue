@@ -1,16 +1,8 @@
 <script setup lang="ts">
 import type { DeliveryDto } from "@group4/shared";
-import { fileUrl } from "@/shared/api/client";
-import { formatBytes, formatTime } from "@/shared/format";
-import {
-  AdvisoryChecks,
-  AppButton,
-  EmptyState,
-  HashValue,
-  KeyValueList,
-  NoticeBox,
-  UiPanel,
-} from "@/shared/ui";
+import { formatTime } from "@/shared/format";
+import { AdvisoryChecks, EmptyState, HashValue, KeyValueList, NoticeBox, UiPanel } from "@/shared/ui";
+import { DeliveryFileList } from "@/features/orders";
 
 defineProps<{ delivery: DeliveryDto | null }>();
 </script>
@@ -27,11 +19,8 @@ defineProps<{ delivery: DeliveryDto | null }>();
         <dt>Review deadline was</dt>
         <dd>{{ formatTime(delivery.onChain.reviewDeadline) }}</dd>
         <template v-if="delivery.confirmed">
-          <dt>File</dt>
-          <dd>
-            {{ delivery.confirmed.finalFile.name }} · {{ delivery.confirmed.finalFile.mime }} ·
-            {{ formatBytes(delivery.confirmed.finalFile.sizeBytes) }}
-          </dd>
+          <dt>Files</dt>
+          <dd>{{ delivery.confirmed.files.length }}</dd>
           <dt>Manifest matches the chain</dt>
           <dd>{{ delivery.confirmed.manifestMatchesChain ? "Yes" : "No" }}</dd>
         </template>
@@ -40,46 +29,17 @@ defineProps<{ delivery: DeliveryDto | null }>();
 
       <AdvisoryChecks :checks="delivery.checks" />
 
-      <figure v-if="delivery.confirmed?.previewFile" class="preview">
-        <img
-          :src="fileUrl('preview', delivery.confirmed.previewFile.id)"
-          alt="Watermarked preview of the delivery"
-        />
-        <figcaption class="muted">Watermarked preview</figcaption>
-      </figure>
-
       <div v-if="delivery.confirmed" class="files">
-        <AppButton
-          v-if="delivery.canDownloadFinal"
-          kind="secondary"
-          :href="fileUrl('download', delivery.confirmed.finalFile.id)"
-          :download="delivery.confirmed.finalFile.name"
-          data-testid="case-download-final"
+        <DeliveryFileList :files="delivery.confirmed.files" :can-download="delivery.canDownloadFinal" />
+        <NoticeBox v-if="!delivery.canDownloadFinal" tone="neutral"
+          ><p>The clean files are not available in this state.</p></NoticeBox
         >
-          Download the final file
-        </AppButton>
-        <NoticeBox v-else tone="neutral"><p>Final file not available in this state.</p></NoticeBox>
       </div>
     </template>
   </UiPanel>
 </template>
 
 <style scoped>
-.preview {
-  margin: var(--space-4) 0 0;
-}
-
-.preview img {
-  display: block;
-  max-width: 100%;
-  border-radius: var(--radius-panel);
-}
-
-.preview figcaption {
-  margin-top: var(--space-1);
-  font-size: var(--text-small);
-}
-
 .files {
   margin-top: var(--space-4);
 }

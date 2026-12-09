@@ -1,10 +1,13 @@
 import { Router } from "express";
+import { z } from "zod";
 import {
   API_ROUTES,
   createListingSchema,
   idParamSchema,
   listingSearchSchema,
+  patchListingMediaSchema,
   patchListingSchema,
+  uuidSchema,
 } from "@group4/shared";
 import type { AppContext } from "../../context.ts";
 import { validate } from "../../http/middleware/request-context.ts";
@@ -32,5 +35,15 @@ export function listingsRoutes(ctx: AppContext): Router {
     controller.patch
   );
   router.delete(API_ROUTES.listing, ...requireWrite(ctx), id, controller.remove);
+  const mediaItem = validate("params", z.object({ id: uuidSchema, mediaId: uuidSchema }));
+  router.post(API_ROUTES.listingMedia, ...requireWrite(ctx), id, controller.addMedia);
+  router.patch(
+    API_ROUTES.listingMediaItem,
+    ...requireWrite(ctx),
+    mediaItem,
+    validate("body", patchListingMediaSchema),
+    controller.setCover
+  );
+  router.delete(API_ROUTES.listingMediaItem, ...requireWrite(ctx), mediaItem, controller.removeMedia);
   return router;
 }

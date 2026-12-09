@@ -1,5 +1,11 @@
 import type { AppContext } from "../../context.ts";
-import type { DeliveryLink, EvidenceLink, FileRow, ProductLink } from "./files.repository.ts";
+import type {
+  DeliveryLink,
+  EvidenceLink,
+  FileRow,
+  ListingMediaLink,
+  ProductLink,
+} from "./files.repository.ts";
 
 export type FileAccessKind = "meta" | "preview" | "download";
 
@@ -67,10 +73,18 @@ function viaEvidence(file: FileRow, link: EvidenceLink, viewer: string): FileGra
   return isParty || isArbitrator ? { downloadName: file.original_name } : null;
 }
 
+// public while the listing is shown in the market; always for its creator
+function viaListing(file: FileRow, link: ListingMediaLink, viewer: string | null): FileGrant | null {
+  const grant: FileGrant = { downloadName: file.original_name };
+  if (viewer !== null && viewer === link.creator_wallet) return grant;
+  return link.status === "ACTIVE" && !link.hidden ? grant : null;
+}
+
 export interface FileLinks {
   deliveries: DeliveryLink[];
   products: ProductLink[];
   evidence: EvidenceLink[];
+  listings: ListingMediaLink[];
 }
 
 // never from file ownership or moderator role
@@ -83,6 +97,13 @@ export async function grantFor(
   for (const link of links.products) {
     const grant = await viaProduct(ctx, file, link, viewer);
     if (grant !== null) return grant;
+  }
+  if (file.purpose === "MEDIA") {
+    for (const link of links.listings) {
+      const grant = viaListing(file, link, viewer);
+      if (grant !== null) return grant;
+    }
+    return null;
   }
   if (viewer === null) return null;
   for (const link of links.deliveries) {

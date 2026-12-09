@@ -10,6 +10,7 @@ import type { AppContext } from "./context.ts";
 import { createPool } from "./db/client.ts";
 import type { DbConnectionConfig } from "./db/client.ts";
 import { findDeployment } from "./db/deployments.repository.ts";
+import { migrate } from "./db/migrate.ts";
 import { IndexerWorker } from "./indexer/worker.ts";
 import { SyncMonitor } from "./indexer/sync-monitor.ts";
 import { createApp } from "./server.ts";
@@ -17,7 +18,7 @@ import { createScanner } from "./storage/advisory-checks/malware-scan.ts";
 import { loadMasterKey, verifyKeyCheck } from "./storage/encryption/master-key.ts";
 import { FileStorage } from "./storage/file-store.ts";
 
-// creates nothing; bad master key stops startup
+// creates nothing but pending migrations; bad master key stops startup
 export async function buildContext(
   config: AppConfig,
   manifest: DeploymentManifest,
@@ -25,6 +26,9 @@ export async function buildContext(
 ): Promise<AppContext> {
   const db = createPool(connection);
   try {
+    // a kept deployment still gets migrations added since it was created
+    const applied = await migrate(db);
+    if (applied.length > 0) console.log(`[startup] applied migrations: ${applied.join(", ")}`);
     const deployment = await findDeployment(db, manifest.deploymentId);
     if (deployment === null || !deployment.active) {
       throw new ConfigError(

@@ -1,18 +1,21 @@
-import type { CheckResultDto, DeliveryDraftDto, FileRefDto } from "@group4/shared";
+import type { CheckResultDto, DeliveryDraftDto, DeliveryFileDto } from "@group4/shared";
 import type { DeliveryRow } from "./deliveries.repository.ts";
 
+// files is never empty
 export function toDraftDto(
   row: DeliveryRow,
-  finalFile: FileRefDto,
-  previewFile: FileRefDto | null,
+  files: DeliveryFileDto[],
   checks: CheckResultDto[]
 ): DeliveryDraftDto {
+  const first = files[0];
+  if (first === undefined) throw new Error("A delivery has at least one file");
   return {
     deliveryId: row.id,
     contentHash: row.content_hash,
     manifestHash: row.manifest_hash,
-    finalFile,
-    previewFile,
+    finalFile: first.file,
+    previewFile: first.preview,
+    files,
     checks,
     createdAt: row.created_at.toISOString(),
     confirmed: row.submitted,

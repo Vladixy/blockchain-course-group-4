@@ -11,7 +11,7 @@ import type { MasterKey } from "./encryption/master-key.ts";
 import type { FileScanner } from "./advisory-checks/malware-scan.ts";
 import { errors } from "../http/errors.ts";
 
-const STORAGE_NAME = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(bin|jpg)$/;
+const STORAGE_NAME = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(bin|jpg|mp4)$/;
 const MAX_CONCURRENT_DECRYPTIONS = 2;
 
 export interface StoredFileMeta {
@@ -65,7 +65,9 @@ export class FileStorage {
 
   private pathOf(purpose: FilePurpose, storageName: string): string {
     if (!STORAGE_NAME.test(storageName)) throw new Error("Invalid storage name");
-    return join(purpose === "PREVIEW" ? this.previewDir : this.privateDir, storageName);
+    // previews and listing media are re-encoded server output, so stored in the clear
+    const isPublicKind = purpose === "PREVIEW" || purpose === "MEDIA";
+    return join(isPublicKind ? this.previewDir : this.privateDir, storageName);
   }
 
   async storeEncrypted(tempPath: string): Promise<EncryptedFileMeta & { storageName: string }> {
@@ -74,13 +76,16 @@ export class FileStorage {
     return { ...meta, storageName };
   }
 
-  async storePreview(image: Buffer): Promise<{ storageName: string; sha256: string; sizeBytes: number }> {
-    const storageName = `${randomUUID()}.jpg`;
-    await writeFile(this.pathOf("PREVIEW", storageName), image, { flag: "wx" });
+  async storePreview(
+    data: Buffer,
+    extension: "jpg" | "mp4" = "jpg"
+  ): Promise<{ storageName: string; sha256: string; sizeBytes: number }> {
+    const storageName = `${randomUUID()}.${extension}`;
+    await writeFile(this.pathOf("PREVIEW", storageName), data, { flag: "wx" });
     return {
       storageName,
-      sha256: createHash("sha256").update(image).digest("hex"),
-      sizeBytes: image.length,
+      sha256: createHash("sha256").update(data).digest("hex"),
+      sizeBytes: data.length,
     };
   }
 

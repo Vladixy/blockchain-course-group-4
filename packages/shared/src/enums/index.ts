@@ -55,8 +55,16 @@ export type ProductStatus = (typeof PRODUCT_STATUSES)[number];
 export const DISPUTE_STATUSES = ["DRAFT", "ACTIVE", "RESOLVED", "TIMED_OUT", "ABANDONED"] as const;
 export type DisputeStatus = (typeof DISPUTE_STATUSES)[number];
 
-export const FILE_PURPOSES = ["FINAL", "PREVIEW", "EVIDENCE"] as const;
+// MEDIA: public listing images/videos, stored re-encoded and unencrypted
+export const FILE_PURPOSES = ["FINAL", "PREVIEW", "EVIDENCE", "MEDIA"] as const;
 export type FilePurpose = (typeof FILE_PURPOSES)[number];
+
+// AUTO: made by the server from the delivered image/video; CUSTOM: from an example image the seller chose
+export const PREVIEW_MODES = ["AUTO", "CUSTOM", "NONE"] as const;
+export type PreviewMode = (typeof PREVIEW_MODES)[number];
+
+export const MEDIA_KINDS = ["IMAGE", "VIDEO"] as const;
+export type MediaKind = (typeof MEDIA_KINDS)[number];
 
 export const CHECK_CODES = [
   "FILE_MISSING",
@@ -71,11 +79,12 @@ export type CheckCode = (typeof CHECK_CODES)[number];
 export const CHECK_MESSAGES: Record<CheckCode, string> = {
   FILE_MISSING: "It seems no file was uploaded: nothing the seller uploaded matches the hash on-chain.",
   UNEXPECTED_TYPE:
-    "Unexpected file type: not a PNG, JPEG, PDF, or ZIP, or the content does not match the extension.",
+    "Unexpected file type: not a common image, video, PDF, or ZIP, or the content does not match the extension.",
   ARCHIVE_BOMB: "Possible archive bomb: the ZIP declares an extreme number of entries or uncompressed size.",
   MALWARE: "Possible malware: the scanner flagged this file.",
   NOT_SCANNED: "Not scanned: no malware scan result is available for this file.",
-  NO_PREVIEW: "No preview: the preview source was missing or not a valid image.",
+  NO_PREVIEW:
+    "No preview: the seller chose no preview, or the preview source was not a valid image or video.",
 };
 
 export const REPORT_TARGET_TYPES = ["LISTING", "PRODUCT"] as const;

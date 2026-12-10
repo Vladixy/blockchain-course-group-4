@@ -20,6 +20,7 @@ import {
   EthField,
   FormStack,
   HashValue,
+  InfoTip,
   KeyValueList,
   NoticeBox,
   SelectField,
@@ -104,7 +105,6 @@ function send(): void {
 
 <template>
   <UiPanel label="Make the offer" data-testid="offer-form">
-    <p>Final quote: once sent it cannot be edited. Both of you then sign exactly these terms.</p>
     <NoticeBox v-if="!hasIdentity" tone="warn" title="Legal identity needed">
       <p>
         Declare your legal name, country, and contact email in your
@@ -164,15 +164,18 @@ function send(): void {
           {{ LICENCE_MODE_LABELS[order.licenceMode] }} · template version {{ template.version }}
           <HashValue :value="template.hash" />
         </dd>
-        <dt>Platform fee</dt>
-        <dd><EthAmount :wei="fee" /> <span class="muted">deducted from your share</span></dd>
+        <dt>
+          Platform fee
+          <InfoTip label="About the platform fee" text="Deducted from your share, not added to the price." />
+        </dt>
+        <dd><EthAmount :wei="fee" /></dd>
         <dt>You receive on acceptance</dt>
         <dd><EthAmount :wei="net" strong /></dd>
-        <dt>Dispute deposit</dt>
-        <dd>
-          <EthAmount :wei="deposit" />
-          <span class="muted"> · paid by the buyer only if they dispute</span>
-        </dd>
+        <dt>
+          Dispute deposit
+          <InfoTip label="About the dispute deposit" text="Paid by the buyer only if they open a dispute." />
+        </dt>
+        <dd><EthAmount :wei="deposit" /></dd>
         <dt>Funding expires about</dt>
         <dd>{{ chainClock.time > 0 ? formatTime(chainClock.time + fundingWindow) : "-" }}</dd>
       </KeyValueList>
@@ -191,6 +194,10 @@ function send(): void {
         >
           Send the offer
         </AppButton>
+        <InfoTip
+          label="About sending the offer"
+          text="This is your final quote: once sent it cannot be edited. Both of you then sign exactly these terms."
+        />
       </template>
     </FormStack>
   </UiPanel>

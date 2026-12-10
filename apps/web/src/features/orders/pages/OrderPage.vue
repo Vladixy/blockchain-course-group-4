@@ -5,7 +5,7 @@ import { DisputePanel } from "@/features/disputes";
 import { ReviewPanel } from "@/features/reviews";
 import { useChainClock } from "@/shared/chain";
 import { useLoader, waitForIndexed } from "@/shared/composables";
-import { HashValue, LoadingCursor, NoticeBox, PageLayout, UiPanel } from "@/shared/ui";
+import { HashValue, LoadingCursor, NoticeBox, PageLayout } from "@/shared/ui";
 import { ordersApi } from "../api/orders-api";
 import AcceptPanel from "../components/AcceptPanel.vue";
 import BriefPanel from "../components/BriefPanel.vue";
@@ -199,9 +199,6 @@ onBeforeUnmount(() => {
             @changed="delivery.reload"
             @mined="onMined"
           />
-          <UiPanel v-else label="Delivery">
-            <p>The price is held in escrow. The seller has until the delivery deadline to submit the work.</p>
-          </UiPanel>
         </template>
 
         <template v-if="delivered">

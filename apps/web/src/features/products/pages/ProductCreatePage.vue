@@ -166,8 +166,9 @@ async function create(): Promise<void> {
             <AppButton
               kind="primary"
               type="submit"
-              :disabled="submitting || blocked !== ''"
-              :reason="submitting ? 'Creating' : blocked"
+              :busy="submitting"
+              :disabled="blocked !== ''"
+              :reason="blocked"
               data-testid="create-product"
             >
               Create draft

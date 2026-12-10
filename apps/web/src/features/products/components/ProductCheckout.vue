@@ -5,13 +5,13 @@ import { currentWallet, session } from "@/features/auth";
 import { errorMessage } from "@/shared/api/client";
 import { useTransaction } from "@/shared/chain";
 import { useRunning, waitForIndexed } from "@/shared/composables";
-import { runtimeConfig } from "@/shared/config/runtime-config";
-import { formatEth, formatPercentBps } from "@/shared/format";
+import { formatEth } from "@/shared/format";
 import {
   ActionRow,
   AppButton,
   EthAmount,
   HashValue,
+  InfoTip,
   KeyValueList,
   NoticeBox,
   TransactionProgress,
@@ -28,7 +28,6 @@ const tx = useTransaction();
 const { running, run } = useRunning<"BUY">();
 const open = ref(false);
 const notice = ref("");
-const fee = computed(() => formatPercentBps(runtimeConfig.value?.feeBps ?? 0));
 
 // empty when buying is allowed
 const blocked = computed(() => {
@@ -98,27 +97,22 @@ async function purchase(productKey: string): Promise<string> {
     >
 
     <div v-else class="summary" data-testid="checkout-summary">
-      <p>Nothing is sent until your wallet asks you to confirm.</p>
       <KeyValueList>
         <dt>Seller</dt>
         <dd>{{ product.creatorName }} · <HashValue :value="product.creatorWallet" /></dd>
         <dt>You pay</dt>
         <dd><EthAmount :wei="live.priceWei" strong data-testid="checkout-price" /> plus network gas</dd>
-        <dt>Platform fee</dt>
-        <dd>{{ fee }}, taken from the creator's share, not added to your price</dd>
-        <dt>Licence</dt>
-        <dd>Non-exclusive use, personal and commercial; no redistribution or resale of the file</dd>
-        <dt>You get</dt>
-        <dd>The licence recorded on-chain for your wallet, and the clean file to download from this page</dd>
         <dt>File SHA-256</dt>
         <dd><HashValue v-if="product.contentHash" :value="product.contentHash" /><span v-else>-</span></dd>
-        <dt>Refund</dt>
-        <dd>None. A product purchase settles at once and has no dispute process.</dd>
       </KeyValueList>
       <ActionRow>
         <AppButton kind="primary" :busy="running !== null" data-testid="confirm-purchase" @click="buy">
           Pay {{ formatEth(live.priceWei) }}
         </AppButton>
+        <InfoTip label="What you get">
+          The licence is recorded on-chain for your wallet, and the clean file can be downloaded from this
+          page. There is no refund: a product purchase settles at once and has no dispute process.
+        </InfoTip>
         <AppButton
           kind="text"
           :disabled="running !== null"

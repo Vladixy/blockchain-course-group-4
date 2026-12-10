@@ -11,6 +11,7 @@ import {
   ActionRow,
   AppButton,
   EthAmount,
+  InfoTip,
   LoadingCursor,
   NoticeBox,
   TransactionProgress,
@@ -151,14 +152,6 @@ function invalidate(): void {
     </UiPanel>
 
     <UiPanel v-if="signAction || fundAction || invalidateAction" label="Sign and fund">
-      <p v-if="signAction">
-        Signing costs nothing and sends no transaction. Your wallet signature is your electronic signature on
-        these terms.
-      </p>
-      <p v-if="fundAction">
-        Funding sends exactly <EthAmount :wei="payload.data.value.summary.priceWei" strong /> plus gas into
-        escrow. The delivery deadline starts at the funding block.
-      </p>
       <ActionRow>
         <AppButton
           v-if="signAction"
@@ -171,6 +164,11 @@ function invalidate(): void {
         >
           Sign the offer
         </AppButton>
+        <InfoTip
+          v-if="signAction"
+          label="About signing"
+          text="Signing costs nothing and sends no transaction. Your wallet signature is your electronic signature on these terms."
+        />
         <AppButton
           v-if="fundAction"
           :kind="kindOf('FUND')"
@@ -182,6 +180,10 @@ function invalidate(): void {
         >
           Fund the order
         </AppButton>
+        <InfoTip v-if="fundAction" label="About funding">
+          Funding sends exactly <EthAmount :wei="payload.data.value.summary.priceWei" strong /> plus gas into
+          escrow. The delivery deadline starts at the funding block.
+        </InfoTip>
         <AppButton
           v-if="invalidateAction"
           kind="danger"

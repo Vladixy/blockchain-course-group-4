@@ -78,7 +78,7 @@ async function confirmDelete(): Promise<void> {
 <template>
   <PageLayout
     title="My listings"
-    hint="Changes apply to future requests only; a request already sent keeps the listing as it was."
+    hint="Changes apply to future requests only; a request already sent keeps the listing as it was. A published listing cannot be deleted or made a draft again: deactivate it to stop new requests."
   >
     <template #actions>
       <AppButton
@@ -172,9 +172,6 @@ async function confirmDelete(): Promise<void> {
           </ActionRow>
         </template>
       </DataTable>
-      <p v-if="listings.data.value.length > 0" class="muted">
-        A published listing cannot be deleted or made a draft again. Deactivate it to stop new requests.
-      </p>
     </template>
 
     <UiDialog :open="deleting !== null" title="Delete this draft?" @close="deleting = null">

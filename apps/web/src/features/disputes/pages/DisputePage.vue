@@ -190,9 +190,6 @@ function evidenceAdded(dispute: DisputeDto): void {
         :record="view.record"
         :unavailable="view.recordProblem"
       />
-      <UiPanel v-else label="Legal details of the parties">
-        <p class="muted">Released only to the parties, not to the arbitrator.</p>
-      </UiPanel>
     </template>
 
     <template v-if="view" #side>

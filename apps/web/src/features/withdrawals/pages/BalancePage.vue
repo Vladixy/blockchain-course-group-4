@@ -12,9 +12,9 @@ import {
   ActionRow,
   AppButton,
   DataTable,
-  EmptyState,
   EthAmount,
   HashValue,
+  InfoTip,
   KeyValueList,
   LoadingCursor,
   NoticeBox,
@@ -101,7 +101,7 @@ const PENDING_COLUMNS: Column[] = [
   { key: "dismiss", label: "" },
 ];
 const pendingKey = (row: PendingTransaction) => row.hash;
-const OUTCOME_TEXT = { mined: "Mined", reverted: "Reverted: it did not happen" } as const;
+const OUTCOME_TEXT = { mined: "Mined", reverted: "Reverted" } as const;
 </script>
 
 <template>
@@ -121,12 +121,6 @@ const OUTCOME_TEXT = { mined: "Mined", reverted: "Reverted: it did not happen" }
         </NoticeBox>
         <template v-else>
           <p class="amount" data-testid="balance-credit"><EthAmount :wei="credit" strong /></p>
-          <KeyValueList>
-            <dt>Recipient</dt>
-            <dd><HashValue v-if="currentWallet" :value="currentWallet" /> (your wallet)</dd>
-            <dt>What happens</dt>
-            <dd>The whole credit moves to your wallet in one transaction. You pay the network gas.</dd>
-          </KeyValueList>
           <ActionRow class="actions">
             <AppButton
               kind="primary"
@@ -138,6 +132,12 @@ const OUTCOME_TEXT = { mined: "Mined", reverted: "Reverted: it did not happen" }
             >
               {{ withdrawLabel }}
             </AppButton>
+            <InfoTip label="About withdrawing">
+              The whole credit moves to your wallet
+              <HashValue v-if="currentWallet" :value="currentWallet" /> in one transaction. 
+              
+              <p>You pay thenetwork gas.</p>
+            </InfoTip>
           </ActionRow>
         </template>
         <TransactionProgress class="progress-gap" :state="tx.state.value" :busy="running !== null" />
@@ -182,6 +182,7 @@ const OUTCOME_TEXT = { mined: "Mined", reverted: "Reverted: it did not happen" }
       </UiPanel>
 
       <UiPanel
+        v-if="pendingTransactions.length > 0"
         label="Transactions not yet confirmed"
         hint="Transactions this browser sent from your wallet and has not yet seen mined, for example because the tab was closed. They are checked against the chain whenever you load the application."
         data-testid="pending-transactions"
@@ -192,9 +193,7 @@ const OUTCOME_TEXT = { mined: "Mined", reverted: "Reverted: it did not happen" }
           >
         </template>
 
-        <EmptyState v-if="pendingTransactions.length === 0">No pending transactions</EmptyState>
         <DataTable
-          v-else
           :columns="PENDING_COLUMNS"
           :rows="pendingTransactions"
           :row-key="pendingKey"
@@ -206,6 +205,11 @@ const OUTCOME_TEXT = { mined: "Mined", reverted: "Reverted: it did not happen" }
           <template #cell-outcome="{ row }">
             <span :data-testid="`pending-outcome-${row.hash}`" :data-outcome="row.outcome ?? 'pending'">
               {{ row.outcome ? OUTCOME_TEXT[row.outcome] : "No receipt yet" }}
+              <InfoTip
+                v-if="row.outcome === 'reverted'"
+                label="About a reverted transaction"
+                text="It did not happen: the chain rejected it and nothing changed."
+              />
             </span>
           </template>
           <template #cell-dismiss="{ row }">
@@ -230,7 +234,7 @@ const OUTCOME_TEXT = { mined: "Mined", reverted: "Reverted: it did not happen" }
 }
 
 .amount {
-  margin: 0 0 var(--space-4);
+  margin: 0;
   font-size: var(--text-title);
 }
 

@@ -91,23 +91,24 @@ async function publishTerms(terms: FinalizeProductDto): Promise<string> {
 <template>
   <div class="publish">
     <template v-if="finalized === null">
-      <p>
-        Finalizing stores an immutable snapshot of the title, description, file, and preview. Once published,
-        only the price and whether the product is for sale can change. If you edit the draft after finalizing,
-        finalize again.
-      </p>
       <NoticeBox v-if="error" tone="danger" title="Not finalized"
         ><p>{{ error }}</p></NoticeBox
       >
-      <AppButton
-        :busy="running === 'FINALIZE'"
-        :disabled="blockedReason !== ''"
-        :reason="blockedReason"
-        data-testid="finalize-product"
-        @click="finalize"
-      >
-        Finalize draft
-      </AppButton>
+      <ActionRow>
+        <AppButton
+          :busy="running === 'FINALIZE'"
+          :disabled="blockedReason !== ''"
+          :reason="blockedReason"
+          data-testid="finalize-product"
+          @click="finalize"
+        >
+          Finalize draft
+        </AppButton>
+        <InfoTip
+          label="About finalizing"
+          text="Finalizing stores an immutable snapshot of the title, description, file, and preview. Once published, only the price and whether the product is for sale can change. If you edit the draft after finalizing, finalize again."
+        />
+      </ActionRow>
     </template>
 
     <template v-else>

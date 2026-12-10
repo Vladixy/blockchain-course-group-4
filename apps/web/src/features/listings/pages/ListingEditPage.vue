@@ -30,7 +30,17 @@ const editId = computed(() =>
   route.name === "listing-edit" && typeof route.params["id"] === "string" ? route.params["id"] : null
 );
 const isNew = computed(() => editId.value === null);
-const justCreated = computed(() => route.query["created"] === "1");
+// one-off hint after creating: dropped from the URL so a reload does not show it again
+const createdNote = ref(false);
+watch(
+  () => route.query["created"],
+  (created) => {
+    if (created !== "1") return;
+    createdNote.value = true;
+    void router.replace({ query: {} });
+  },
+  { immediate: true }
+);
 
 interface ListingForm {
   title: string;
@@ -165,6 +175,7 @@ function save(): void {
 
 // media changes keep the form as typed
 async function reloadMedia(): Promise<void> {
+  createdNote.value = false;
   await existing.reload();
 }
 
@@ -194,10 +205,6 @@ const blockedReason = computed(() => {
     <template v-else>
       <NoticeBox v-if="isReserved" tone="warn" title="This account cannot sell">
         <p>Arbitrator and treasury wallets cannot publish listings.</p>
-      </NoticeBox>
-
-      <NoticeBox v-if="justCreated" tone="ok" title="Listing created">
-        <p>Add images and videos below, and choose which one is the cover on the market card.</p>
       </NoticeBox>
 
       <UiPanel>
@@ -285,14 +292,18 @@ const blockedReason = computed(() => {
       </UiPanel>
 
       <UiPanel label="Images and videos">
+        <NoticeBox v-if="createdNote" tone="ok" title="Listing created" class="created-note">
+          <p>
+            Add images and videos here, and choose which one is the cover on the market card.
+            <AppButton kind="text" @click="createdNote = false">dismiss</AppButton>
+          </p>
+        </NoticeBox>
         <ListingMediaManager
           v-if="!isNew && existing.data.value"
           :listing="existing.data.value"
           @changed="reloadMedia"
         />
-        <p v-else class="muted media-note">
-          Create the listing first; you can then add images and videos and choose the cover.
-        </p>
+        <p v-else class="muted media-note">Available after the listing is created.</p>
       </UiPanel>
     </template>
   </PageLayout>
@@ -320,6 +331,10 @@ const blockedReason = computed(() => {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
+}
+
+.created-note {
+  margin-bottom: var(--space-4);
 }
 
 .media-note {

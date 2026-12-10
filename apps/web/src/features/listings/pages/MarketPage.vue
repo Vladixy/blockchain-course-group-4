@@ -174,9 +174,7 @@ const canSell = computed(
         </CardGrid>
       </Transition>
       <ActionRow v-if="nextCursor !== null">
-        <AppButton :disabled="loadingMore" reason="Loading" data-testid="market-more" @click="load(true)"
-          >Show more</AppButton
-        >
+        <AppButton :busy="loadingMore" data-testid="market-more" @click="load(true)">Show more</AppButton>
       </ActionRow>
     </template>
   </PageLayout>

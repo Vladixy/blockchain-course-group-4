@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref, useId, watch } from "vue";
 import { RouterLink } from "vue-router";
 import type { RouteLocationRaw } from "vue-router";
+import { TipBody, useTip } from "../tip";
 import CornerFrame from "./CornerFrame.vue";
 
 const props = withDefaults(
@@ -10,7 +11,7 @@ const props = withDefaults(
     size?: "default" | "table";
     type?: "button" | "submit";
     disabled?: boolean;
-    // why disabled, shown beside it; never while busy
+    // why disabled, shown as a tip on hover, focus or press; never while busy
     reason?: string;
     // running: animates, not pressable, overrides disabled; outcome is shown by the caller
     busy?: boolean;
@@ -38,6 +39,16 @@ const emit = defineEmits<{ click: [event: MouseEvent] }>();
 const blocked = computed(() => props.disabled || props.busy);
 // busy looks working, not disabled
 const dimmed = computed(() => props.disabled && !props.busy);
+// stays focusable so the reason can be reached without a pointer
+const explained = computed(() => dimmed.value && props.reason !== "");
+const tipId = useId();
+const wrap = ref<HTMLElement | null>(null);
+const tipPart = ref<InstanceType<typeof TipBody> | null>(null);
+const tipBody = computed<HTMLElement | null>(() => (tipPart.value?.$el as HTMLElement | undefined) ?? null);
+const tip = useTip(wrap, tipBody);
+watch(explained, (now) => {
+  if (!now) tip.hide();
+});
 
 const tag = computed(() => {
   if (blocked.value) return "button";
@@ -49,7 +60,12 @@ const tag = computed(() => {
 // busy keeps focus: aria-disabled, not the attribute, and clicks swallowed here
 const attributes = computed(() => {
   if (tag.value === "button")
-    return { type: props.type, disabled: dimmed.value, "aria-disabled": props.busy || undefined };
+    return {
+      type: props.type,
+      disabled: dimmed.value && !explained.value,
+      "aria-disabled": props.busy || explained.value || undefined,
+      "aria-describedby": explained.value ? tipId : undefined,
+    };
   if (tag.value === "a") {
     return {
       href: props.href,
@@ -66,12 +82,25 @@ function onClick(event: MouseEvent): void {
     event.preventDefault();
     return;
   }
+  if (explained.value) {
+    event.preventDefault();
+    tip.press();
+    return;
+  }
   emit("click", event);
 }
 </script>
 
 <template>
-  <span class="wrap" :class="{ 'wrap--busy': busy }">
+  <span
+    ref="wrap"
+    class="wrap"
+    :class="{ 'wrap--busy': busy }"
+    @pointerenter="explained && tip.enter($event)"
+    @pointerleave="explained && tip.leave()"
+    @focusin="explained && tip.focus(($event.target as Element).matches(':focus-visible'))"
+    @focusout="explained && tip.blur()"
+  >
     <component
       :is="tag"
       v-bind="attributes"
@@ -93,7 +122,9 @@ function onClick(event: MouseEvent): void {
         <span class="label label--framed"><slot /></span>
       </CornerFrame>
     </component>
-    <span v-if="dimmed && reason" class="reason">{{ reason }}</span>
+    <TipBody v-if="explained" :id="tipId" ref="tipPart" :open="tip.open.value" :above="tip.above.value">{{
+      reason
+    }}</TipBody>
   </span>
 </template>
 
@@ -312,10 +343,5 @@ function onClick(event: MouseEvent): void {
   .button--danger.button--busy {
     --frame-fill: var(--button-fill-danger);
   }
-}
-
-.reason {
-  color: var(--color-text-muted);
-  font-size: var(--text-small);
 }
 </style>

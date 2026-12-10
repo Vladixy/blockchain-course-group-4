@@ -139,8 +139,7 @@ function listingPrice(listing: ListingDto): string | null {
         <div v-if="view.reviewsCursor !== null" class="more">
           <AppButton
             kind="secondary"
-            :disabled="moreLoading"
-            reason="Loading"
+            :busy="moreLoading"
             data-testid="profile-reviews-more"
             @click="moreReviews"
             >Show more</AppButton

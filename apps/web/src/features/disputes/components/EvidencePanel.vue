@@ -13,6 +13,7 @@ import {
   FileField,
   FormStack,
   HashValue,
+  InfoTip,
   NoticeBox,
   TextAreaField,
   UiPanel,
@@ -119,11 +120,11 @@ async function add(): Promise<void> {
           :disabled="submitting"
           data-testid="evidence-file-input"
         />
-        <p class="muted">Evidence cannot be edited or removed.</p>
         <template #actions>
           <AppButton type="submit" kind="secondary" :busy="submitting" data-testid="add-evidence"
             >Add evidence</AppButton
           >
+          <InfoTip label="About evidence" text="Evidence cannot be edited or removed." />
         </template>
       </FormStack>
       <NoticeBox v-if="error" tone="danger" title="Not added"

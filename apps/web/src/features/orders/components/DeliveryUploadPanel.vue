@@ -14,6 +14,7 @@ import {
   DeadlineCountdown,
   FormStack,
   HashValue,
+  InfoTip,
   KeyValueList,
   NoticeBox,
   SelectField,
@@ -249,10 +250,6 @@ function removeDraft(draft: DeliveryDraftDto): void {
         <dt>Manifest hash</dt>
         <dd><HashValue :value="selected.manifestHash" /></dd>
       </KeyValueList>
-      <p class="consequence">
-        Submitting records these two hashes permanently and starts the buyer's
-        {{ formatDuration(reviewSeconds) }} review window. One submission per order.
-      </p>
     </template>
     <ActionRow>
       <AppButton
@@ -265,6 +262,11 @@ function removeDraft(draft: DeliveryDraftDto): void {
       >
         Submit the delivery
       </AppButton>
+      <InfoTip
+        v-if="selected"
+        label="About submitting the delivery"
+        :text="`Submitting records these two hashes permanently and starts the buyer's ${formatDuration(reviewSeconds)} review window. One submission per order.`"
+      />
       <AppButton
         v-if="selected && !selected.confirmed"
         kind="text"
@@ -304,10 +306,6 @@ function removeDraft(draft: DeliveryDraftDto): void {
 .note {
   margin: 0 0 var(--space-3);
   font-size: var(--text-small);
-}
-
-.consequence {
-  margin-top: var(--space-4);
 }
 
 .good {

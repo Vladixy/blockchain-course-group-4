@@ -10,6 +10,7 @@ import {
   AppButton,
   EthAmount,
   HashValue,
+  InfoTip,
   KeyValueList,
   LoadingCursor,
   NoticeBox,
@@ -134,9 +135,11 @@ const draftFingerprint = computed(() => {
         data-testid="product-hidden"
       >
         <p>
-          Hidden from public listings: its file matches a commission delivery without a resale-permitted
-          licence, or a moderator hid it after a report. Buyers who hold a licence keep it. Contact the
-          moderator if you think this is wrong.
+          Buyers who hold a licence keep it.
+          <InfoTip
+            label="Why it is hidden"
+            text="Its file matches a commission delivery without a resale-permitted licence, or a moderator hid it after a report. Contact the moderator if you think this is wrong."
+          />
         </p>
       </NoticeBox>
 
@@ -242,12 +245,7 @@ const draftFingerprint = computed(() => {
         ><p>{{ deleteError }}</p></NoticeBox
       >
       <template #actions>
-        <AppButton
-          kind="danger"
-          :disabled="deleting"
-          reason="Deleting"
-          data-testid="confirm-delete-draft"
-          @click="remove"
+        <AppButton kind="danger" :busy="deleting" data-testid="confirm-delete-draft" @click="remove"
           >Delete draft</AppButton
         >
         <AppButton kind="text" @click="confirmDelete = false">Keep it</AppButton>

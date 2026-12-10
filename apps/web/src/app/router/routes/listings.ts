@@ -29,6 +29,7 @@ export const listingRoutes: RouteRecordRaw[] = [
     path: "/me/listings/:id/edit",
     name: "listing-edit",
     component: () => import("@/features/listings/pages/ListingEditPage.vue"),
-    meta: { title: "Edit listing", access: "member" },
+    // the page drops its one-off ?created=1 itself; that must not remount it
+    meta: { title: "Edit listing", access: "member", keepOnQuery: true },
   },
 ];

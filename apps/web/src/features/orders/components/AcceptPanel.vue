@@ -41,18 +41,20 @@ function acceptDelivery(): void {
 
 <template>
   <UiPanel v-if="accept && order.chain" label="Accept the delivery">
-    <p>Accepting settles the order now. It cannot be undone, and you can no longer open a dispute.</p>
+    <p>Final: settles the order now and ends your right to dispute.</p>
     <KeyValueList>
       <dt>Released to the seller</dt>
       <dd><EthAmount :wei="price - fee" strong /></dd>
       <dt>Platform fee</dt>
       <dd><EthAmount :wei="fee" strong /></dd>
-      <dt>Refund to you</dt>
-      <dd><EthAmount :wei="0n" strong /></dd>
-      <dt>Your licence</dt>
-      <dd>
-        {{ LICENCE_MODE_LABELS[order.licenceMode] }}, recorded on-chain. The clean file becomes downloadable.
-      </dd>
+      <dt>
+        Your licence
+        <InfoTip
+          label="About your licence"
+          text="Recorded on-chain on acceptance. The clean file becomes downloadable."
+        />
+      </dt>
+      <dd>{{ LICENCE_MODE_LABELS[order.licenceMode] }}</dd>
       <dt v-if="order.chain.reviewDeadline">
         Review deadline
         <InfoTip

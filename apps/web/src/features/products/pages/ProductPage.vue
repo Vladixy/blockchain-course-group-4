@@ -147,7 +147,6 @@ function onPurchased(updated: ProductDto, hash: string): void {
       >
         <AdvisoryChecks :checks="product.checks" data-testid="product-checks" />
         <ProductPreview :file-id="product.previewFileId" />
-        <p class="note">Watermarked preview, not the file you buy.</p>
       </UiPanel>
 
       <UiPanel label="Description">
@@ -253,13 +252,6 @@ function onPurchased(updated: ProductDto, hash: string): void {
 .stack {
   display: grid;
   gap: var(--space-6);
-}
-
-.note {
-  margin: var(--space-3) 0 0;
-  max-width: var(--measure);
-  font-size: var(--text-small);
-  color: var(--color-text-muted);
 }
 
 .description {

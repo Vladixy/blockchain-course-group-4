@@ -3,7 +3,6 @@ import { computed, ref, watch } from "vue";
 import type { ListingDto } from "@group4/shared";
 import { fileUrl } from "@/shared/api/client";
 import { ProtectedMedia } from "@/shared/ui";
-import ListingCover from "./ListingCover.vue";
 
 const props = defineProps<{ listing: ListingDto }>();
 
@@ -25,33 +24,31 @@ const selected = computed(
 </script>
 
 <template>
-  <div class="gallery" data-testid="listing-gallery">
-    <ListingCover v-if="selected === null" :listing="listing" />
-    <template v-else>
-      <ProtectedMedia
-        :key="selected.id"
-        class="gallery__stage"
-        :src="fileUrl('preview', selected.displayFileId)"
-        :kind="selected.kind === 'VIDEO' ? 'video' : 'image'"
-        :alt="selected.originalName"
-        data-testid="listing-gallery-stage"
-      />
-      <ul v-if="ordered.length > 1" class="gallery__strip">
-        <li v-for="item in ordered" :key="item.id">
-          <button
-            type="button"
-            class="gallery__thumb"
-            :class="{ 'gallery__thumb--active': item.id === selected.id }"
-            :aria-label="`Show ${item.originalName}`"
-            :aria-pressed="item.id === selected.id"
-            @click="selectedId = item.id"
-          >
-            <img :src="fileUrl('preview', item.thumbFileId)" alt="" loading="lazy" />
-            <span v-if="item.kind === 'VIDEO'" class="gallery__badge">video</span>
-          </button>
-        </li>
-      </ul>
-    </template>
+  <!-- nothing without media: the page hides the panel, the default cover is only for cards -->
+  <div v-if="selected !== null" class="gallery" data-testid="listing-gallery">
+    <ProtectedMedia
+      :key="selected.id"
+      class="gallery__stage"
+      :src="fileUrl('preview', selected.displayFileId)"
+      :kind="selected.kind === 'VIDEO' ? 'video' : 'image'"
+      :alt="selected.originalName"
+      data-testid="listing-gallery-stage"
+    />
+    <ul v-if="ordered.length > 1" class="gallery__strip">
+      <li v-for="item in ordered" :key="item.id">
+        <button
+          type="button"
+          class="gallery__thumb"
+          :class="{ 'gallery__thumb--active': item.id === selected.id }"
+          :aria-label="`Show ${item.originalName}`"
+          :aria-pressed="item.id === selected.id"
+          @click="selectedId = item.id"
+        >
+          <img :src="fileUrl('preview', item.thumbFileId)" alt="" loading="lazy" />
+          <span v-if="item.kind === 'VIDEO'" class="gallery__badge">video</span>
+        </button>
+      </li>
+    </ul>
   </div>
 </template>
 
@@ -60,6 +57,20 @@ const selected = computed(
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
+}
+
+/* fixed-height stage: wide columns letterbox instead of growing; contain never crops the work */
+.gallery__stage {
+  display: grid;
+  place-items: center;
+  height: clamp(16rem, 45vh, 28rem);
+}
+
+.gallery__stage :deep(.media__item) {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: contain;
 }
 
 .gallery__strip {

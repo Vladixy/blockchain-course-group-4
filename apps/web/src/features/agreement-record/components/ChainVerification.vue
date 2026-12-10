@@ -50,13 +50,7 @@ async function verify(): Promise<void> {
     hint="Reads the order straight from the contract through your browser's connection to the node, asks the contract for the digest of the printed terms, recovers both signers, and recomputes the printed hashes here."
     data-testid="verify-chain"
   >
-    <AppButton
-      kind="secondary"
-      :disabled="busy"
-      reason="Reading the chain"
-      data-testid="verify-chain-run"
-      @click="verify"
-    >
+    <AppButton kind="secondary" :busy="busy" data-testid="verify-chain-run" @click="verify">
       {{ rows === null ? "Verify now" : "Verify again" }}
     </AppButton>
     <NoticeBox v-if="error" tone="danger" title="Not verified"

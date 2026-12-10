@@ -37,8 +37,11 @@ function reject(): void {
 </script>
 
 <template>
-  <UiPanel v-if="actions.CANCEL_REQUEST" label="Your request">
-    <p>No answer yet. You can cancel until the seller makes an offer.</p>
+  <UiPanel
+    v-if="actions.CANCEL_REQUEST"
+    label="Your request"
+    hint="No answer yet. You can cancel until the seller makes an offer."
+  >
     <AppButton
       kind="danger"
       :busy="running === 'CANCEL'"

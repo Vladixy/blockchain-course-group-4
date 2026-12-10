@@ -195,24 +195,17 @@ async function saveLegal(): Promise<void> {
       </UiPanel>
 
       <UiPanel label="Private: declared legal identity" tone="raised" data-testid="legal-identity-form">
-        <div class="private-note">
-          <p class="strong">
-            Private: never on your profile, never on-chain, not visible to moderators or arbitrators.
-            Self-declared and not verified.
-          </p>
-          <details>
-            <summary>How it is used</summary>
-            <ul>
-              <li>Needed before you send a commission request or make an offer.</li>
-              <li>
-                Each offer seals a snapshot of both parties' details under a hash that both of you sign.
-              </li>
-              <li>The other party can read your snapshot only if a dispute is opened on that order.</li>
-              <li>Changes apply to future offers only.</li>
-              <li>Deleted with the deployment at reset.</li>
-            </ul>
-          </details>
-        </div>
+        <template #hint>
+          <p>Not visible to moderators or arbitrators. Self-declared and not verified.</p>
+          <ul>
+            <li>Needed before you send a commission request or make an offer.</li>
+            <li>Each offer seals a snapshot of both parties' details under a hash that both of you sign.</li>
+            <li>The other party can read your snapshot only if a dispute is opened on that order.</li>
+            <li>Changes apply to future offers only.</li>
+            <li>Deleted with the deployment at reset.</li>
+          </ul>
+        </template>
+        <p class="private-note">Never shown on your profile and never put on-chain.</p>
         <FormStack @submit="saveLegal">
           <TextField
             v-model="legalName"
@@ -263,22 +256,7 @@ async function saveLegal(): Promise<void> {
 
 <style scoped>
 .private-note {
-  margin-bottom: var(--space-6);
+  margin: 0 0 var(--space-6);
   max-width: var(--measure);
-}
-
-.private-note p {
-  margin: 0 0 var(--space-2);
-}
-
-.private-note summary {
-  cursor: pointer;
-  color: var(--color-text-muted);
-  font-size: var(--text-small);
-}
-
-.private-note ul {
-  margin: var(--space-2) 0 0;
-  padding-left: var(--space-6);
 }
 </style>

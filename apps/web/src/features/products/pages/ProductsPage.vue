@@ -108,9 +108,7 @@ async function loadMore(): Promise<void> {
     </Transition>
 
     <ActionRow v-if="nextCursor !== null" class="more">
-      <AppButton :disabled="loadingMore" reason="Loading" data-testid="product-load-more" @click="loadMore"
-        >Show more</AppButton
-      >
+      <AppButton :busy="loadingMore" data-testid="product-load-more" @click="loadMore">Show more</AppButton>
     </ActionRow>
     <NoticeBox v-if="moreError" tone="danger" title="More products could not be loaded"
       ><p>{{ moreError }}</p></NoticeBox

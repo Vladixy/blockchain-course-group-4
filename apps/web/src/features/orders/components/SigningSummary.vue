@@ -3,7 +3,7 @@ import { computed } from "vue";
 import { LICENCE_MODE_LABELS, templateForMode } from "@group4/shared";
 import type { OrderDto, SigningPayloadDto } from "@group4/shared";
 import { formatDuration, formatPercentBps, formatTime } from "@/shared/format";
-import { DeadlineCountdown, EthAmount, HashValue, KeyValueList, UiPanel } from "@/shared/ui";
+import { DeadlineCountdown, EthAmount, HashValue, InfoTip, KeyValueList, UiPanel } from "@/shared/ui";
 import { ownDetailsOf } from "../model/verify-signing-payload";
 
 // other party's details only as hash
@@ -42,23 +42,24 @@ const signed = computed(() => ({
 
       <dt>Price paid into escrow</dt>
       <dd data-testid="summary-price"><EthAmount :wei="summary.priceWei" strong /></dd>
-      <dt>Platform fee</dt>
-      <dd>
-        <EthAmount :wei="summary.feeWei" strong />
-        <span class="muted">
-          · {{ formatPercentBps(terms.feeBps) }} of the seller's share, none on a full refund</span
-        >
-      </dd>
+      <dt>
+        Platform fee
+        <InfoTip
+          label="About the platform fee"
+          :text="`${formatPercentBps(terms.feeBps)} of the seller's share. None is taken on a full refund.`"
+        />
+      </dt>
+      <dd><EthAmount :wei="summary.feeWei" strong /></dd>
       <dt>Seller receives on acceptance</dt>
       <dd><EthAmount :wei="summary.sellerNetWei" strong /></dd>
-      <dt>Dispute deposit</dt>
-      <dd>
-        <EthAmount :wei="summary.disputeDepositWei" strong />
-        <span class="muted">
-          · paid by the buyer only when opening a dispute; goes to the arbitrator for any timely
-          decision</span
-        >
-      </dd>
+      <dt>
+        Dispute deposit
+        <InfoTip
+          label="About the dispute deposit"
+          text="Paid by the buyer only when opening a dispute. It goes to the arbitrator for any timely decision."
+        />
+      </dt>
+      <dd><EthAmount :wei="summary.disputeDepositWei" strong /></dd>
 
       <dt>Licence</dt>
       <dd>

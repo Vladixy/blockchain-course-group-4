@@ -3,7 +3,15 @@ import { computed } from "vue";
 import { disputeDepositOf, feeOf, LICENCE_MODE_LABELS } from "@group4/shared";
 import type { OrderDto } from "@group4/shared";
 import { formatTime } from "@/shared/format";
-import { AppButton, DeadlineCountdown, EthAmount, KeyValueList, StateTag, UiPanel } from "@/shared/ui";
+import {
+  AppButton,
+  DeadlineCountdown,
+  EthAmount,
+  InfoTip,
+  KeyValueList,
+  StateTag,
+  UiPanel,
+} from "@/shared/ui";
 import { nextDeadline, priceOf, turnOf } from "../model/order-actions";
 import OrderTimeline from "./OrderTimeline.vue";
 
@@ -55,10 +63,16 @@ const bothSigned = computed(
       <dt>Price</dt>
       <dd><EthAmount :wei="price" strong /></dd>
       <template v-if="order.chain === null || order.chain.outcome === null">
-        <dt>Platform fee</dt>
-        <dd><EthAmount :wei="fee" /> <span class="muted">from the seller's share</span></dd>
-        <dt>Dispute deposit</dt>
-        <dd><EthAmount :wei="deposit" /> <span class="muted">paid only if the buyer disputes</span></dd>
+        <dt>
+          Platform fee
+          <InfoTip label="About the platform fee" text="Taken from the seller's share." />
+        </dt>
+        <dd><EthAmount :wei="fee" /></dd>
+        <dt>
+          Dispute deposit
+          <InfoTip label="About the dispute deposit" text="Paid only if the buyer opens a dispute." />
+        </dt>
+        <dd><EthAmount :wei="deposit" /></dd>
       </template>
       <template v-else>
         <dt>Buyer refund</dt>

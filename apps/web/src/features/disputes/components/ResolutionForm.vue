@@ -181,8 +181,11 @@ function sign(): void {
 <template>
   <UiPanel label="Resolution" data-testid="resolution-form">
     <p v-if="dispute.arbitrationDeadline !== null" class="deadline">
-      Decide before <DeadlineCountdown :deadline="dispute.arbitrationDeadline" />. After it, anyone can settle
-      with a full refund and the deposit returns to the buyer.
+      Decide before <DeadlineCountdown :deadline="dispute.arbitrationDeadline" />
+      <InfoTip
+        label="After the arbitration deadline"
+        text="After it, anyone can settle with a full refund and the deposit returns to the buyer."
+      />
     </p>
 
     <FormStack v-if="!reviewing" @submit="review">
@@ -256,10 +259,6 @@ function sign(): void {
         <dt>Reasoning</dt>
         <dd class="reason">{{ reason.trim() }}</dd>
       </KeyValueList>
-      <p class="muted">
-        The decision is final once mined. All amounts become withdrawal credit; nobody's wallet is paid
-        directly.
-      </p>
       <div class="actions">
         <AppButton
           kind="primary"
@@ -271,6 +270,10 @@ function sign(): void {
         >
           Sign and send the resolution
         </AppButton>
+        <InfoTip
+          label="About sending the resolution"
+          text="The decision is final once mined. All amounts become withdrawal credit; nobody's wallet is paid directly."
+        />
         <AppButton kind="text" :disabled="busy" data-testid="change-resolution" @click="reviewing = false"
           >change</AppButton
         >

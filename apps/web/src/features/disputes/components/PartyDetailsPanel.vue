@@ -12,7 +12,17 @@ const parties = (record: AgreementRecordDto): { label: string; party: PartyRecor
 </script>
 
 <template>
-  <UiPanel label="Legal details of the parties" data-testid="party-details">
+  <UiPanel
+    label="Legal details of the parties"
+    :hint="
+      record === null
+        ? ''
+        : record.detailsReleased
+          ? 'Self-declared and unverified. Released to both parties because a dispute was opened; the arbitrator does not see them.'
+          : 'The other party\'s details stay sealed until the dispute is opened on-chain. The arbitrator never sees them.'
+    "
+    data-testid="party-details"
+  >
     <template #actions>
       <AppButton kind="text" :to="{ name: 'agreement-record', params: { id: orderId } }"
         >agreement record</AppButton
@@ -22,14 +32,6 @@ const parties = (record: AgreementRecordDto): { label: string; party: PartyRecor
       <p>{{ unavailable || "The agreement record could not be read." }}</p>
     </NoticeBox>
     <template v-else>
-      <p v-if="record.detailsReleased" class="muted intro" data-testid="details-released">
-        Self-declared and unverified. Released to both parties because a dispute was opened; the arbitrator
-        does not see them.
-      </p>
-      <p v-else class="muted intro">
-        The other party's details stay sealed until the dispute is opened on-chain. The arbitrator never sees
-        them.
-      </p>
       <div class="parties">
         <section
           v-for="entry in parties(record)"
@@ -63,11 +65,6 @@ const parties = (record: AgreementRecordDto): { label: string; party: PartyRecor
 </template>
 
 <style scoped>
-.intro {
-  margin: 0 0 var(--space-4);
-  max-width: var(--measure);
-}
-
 .parties {
   display: grid;
   gap: var(--space-6);

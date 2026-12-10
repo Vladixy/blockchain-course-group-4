@@ -21,8 +21,9 @@ const props = withDefaults(
 const several = computed(() => props.files.length > 1);
 
 const PREVIEW_NOTES: Record<string, string> = {
-  AUTO: "Made by the server from this file: low resolution, watermarked",
-  CUSTOM: "Made from an example image the seller chose; it may not show everything in the file",
+  AUTO: "Made by the server from this file: low resolution, watermarked. The clean file can be downloaded once a licence is granted.",
+  CUSTOM:
+    "Made from an example image the seller chose; it may not show everything in the file. The clean file can be downloaded once a licence is granted.",
 };
 </script>
 

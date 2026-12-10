@@ -9,9 +9,8 @@ import { runtimeConfig } from "@/shared/config/runtime-config";
 import { formatDuration } from "@/shared/format";
 import {
   AppButton,
-  EthAmount,
   FormStack,
-  KeyValueList,
+  InfoTip,
   LoadingCursor,
   NoticeBox,
   PageLayout,
@@ -75,9 +74,6 @@ const modeOptions = computed(() => [
 ]);
 const chosenMode = computed<LicenceMode | undefined>(() =>
   LICENCE_MODES.find((entry) => entry === mode.value)
-);
-const chosenPrice = computed(
-  () => modes.value.find((entry) => entry.mode === chosenMode.value)?.priceWei ?? null
 );
 
 function validate() {
@@ -171,8 +167,11 @@ const blockedReason = computed(() => {
         data-testid="request-identity-required"
       >
         <p>
-          A request needs your legal name, country, and contact email. They never go on-chain; the creator
-          sees them only if a dispute is opened.
+          A request needs your legal name, country, and contact email.
+          <InfoTip
+            label="Who sees your legal identity"
+            text="It never goes on-chain. The creator sees it only if a dispute is opened."
+          />
         </p>
         <AppButton
           :to="{ name: 'my-profile', query: { next: route.fullPath } }"
@@ -198,7 +197,7 @@ const blockedReason = computed(() => {
             :rows="10"
             :maxlength="TEXT_LIMITS.brief"
             :error="errors['brief']"
-            :help="`What you need, in which format, and anything the creator must know. ${brief.length} of ${TEXT_LIMITS.brief} characters. The brief is hashed into the signed terms; changing it later needs a new request.`"
+            :help="`What you need, in which format, and anything the creator must know. The brief is hashed into the signed terms; changing it later needs a new request.`"
             data-testid="request-brief"
           />
 
@@ -241,21 +240,6 @@ const blockedReason = computed(() => {
 
     <template v-if="listing.data.value" #side>
       <ListingSummary :listing="listing.data.value" />
-
-      <UiPanel label="What you are sending">
-        <KeyValueList>
-          <dt>Licence mode</dt>
-          <dd data-testid="request-summary-mode">
-            {{ modes.find((entry) => entry.mode === chosenMode)?.label ?? "Not chosen" }}
-          </dd>
-          <dt>Indicative price</dt>
-          <dd><EthAmount :wei="chosenPrice" /></dd>
-          <dt>Arbitrators</dt>
-          <dd data-testid="request-summary-arbitrators">
-            {{ accepted.length === 0 ? "None ticked" : `${accepted.length} of ${arbitrators.length}` }}
-          </dd>
-        </KeyValueList>
-      </UiPanel>
     </template>
   </PageLayout>
 </template>

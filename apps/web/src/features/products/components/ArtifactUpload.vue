@@ -10,6 +10,7 @@ import {
   FileField,
   FormStack,
   HashValue,
+  InfoTip,
   KeyValueList,
   NoticeBox,
 } from "@/shared/ui";
@@ -63,7 +64,6 @@ async function upload(): Promise<void> {
         <dd>{{ product.previewFileId ? "Generated with a watermark" : "None" }}</dd>
       </KeyValueList>
       <AdvisoryChecks :checks="product.checks" />
-      <p class="muted">Uploading again replaces both files in this draft.</p>
     </template>
 
     <FormStack @submit="upload">
@@ -96,6 +96,11 @@ async function upload(): Promise<void> {
         >
           Upload and check
         </AppButton>
+        <InfoTip
+          v-if="product.finalFile"
+          label="About uploading again"
+          text="Uploading again replaces both files in this draft."
+        />
       </template>
     </FormStack>
 

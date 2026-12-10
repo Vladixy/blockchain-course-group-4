@@ -12,6 +12,7 @@ import {
   DeadlineCountdown,
   EthAmount,
   HashValue,
+  InfoTip,
   KeyValueList,
   NoticeBox,
   TextAreaField,
@@ -96,9 +97,6 @@ function confirm(): void {
 <template>
   <div class="open-dispute">
     <template v-if="!open">
-      <p class="muted">
-        If the delivery does not match the terms, the arbitrator decides how the escrow is divided.
-      </p>
       <AppButton
         kind="danger"
         :disabled="!action.enabled"
@@ -108,6 +106,10 @@ function confirm(): void {
       >
         Open dispute
       </AppButton>
+      <InfoTip
+        label="About disputes"
+        text="If the delivery does not match the terms, the arbitrator decides how the escrow is divided."
+      />
     </template>
 
     <template v-else>
@@ -130,7 +132,13 @@ function confirm(): void {
       <KeyValueList data-testid="dispute-summary">
         <dt>Escrow held</dt>
         <dd><EthAmount :wei="priceWei" /> stays locked until the dispute ends</dd>
-        <dt>Dispute deposit</dt>
+        <dt>
+          Dispute deposit
+          <InfoTip
+            label="Where the deposit goes"
+            text="The deposit goes to the arbitrator when they decide, whichever side wins."
+          />
+        </dt>
         <dd>
           <EthAmount :wei="depositWei" strong data-testid="dispute-deposit" />
           ({{ formatPercentBps(depositBps) }} of the price), paid now from your wallet, plus gas
@@ -139,26 +147,31 @@ function confirm(): void {
         <dd>
           <span class="strong">{{ `${arbitratorName(arbitrator)} ` }}</span><HashValue :value="arbitrator" />
         </dd>
-        <dt>Arbitration deadline</dt>
+        <dt>
+          Arbitration deadline
+          <InfoTip
+            label="If the arbitrator misses the deadline"
+            text="If the arbitrator misses the deadline, you get the full price and the deposit back, and no licence."
+          />
+        </dt>
         <dd>
           {{ formatDuration(arbitrationSeconds) }} after the opening block, about
           <span>{{ formatTime(now + arbitrationSeconds) }}</span>
         </dd>
-        <dt>Send before</dt>
+        <dt>
+          Send before
+          <InfoTip
+            label="About the review deadline"
+            text="The dispute counts only if the transaction is mined before the review deadline."
+          />
+        </dt>
         <dd>
           <DeadlineCountdown v-if="order.chain?.reviewDeadline" :deadline="order.chain.reviewDeadline" />
         </dd>
       </KeyValueList>
-      <ul class="rules">
-        <li>The deposit goes to the arbitrator when they decide, whichever side wins.</li>
-        <li>
-          If the arbitrator misses the deadline, you get the full price and the deposit back, and no licence.
-        </li>
-        <li>
-          Your declared legal details are released to the seller and theirs to you, not to the arbitrator.
-        </li>
-        <li>The dispute counts only if the transaction is mined before the review deadline.</li>
-      </ul>
+      <p class="rules">
+        Your declared legal details are released to the seller and theirs to you, not to the arbitrator.
+      </p>
 
       <div class="actions">
         <AppButton
@@ -204,7 +217,6 @@ function confirm(): void {
 
 .rules {
   margin: 0;
-  padding-left: var(--space-6);
   max-width: var(--measure);
 }
 

@@ -44,6 +44,11 @@ watch(
   { immediate: true }
 );
 
+// the default cover says nothing on the detail page, so no media means no gallery panel
+const hasMedia = computed(
+  () =>
+    listing.data.value !== null && (listing.data.value.cover !== null || listing.data.value.media.length > 0)
+);
 const modes = computed(() => (listing.data.value === null ? [] : offeredModes(listing.data.value)));
 const isOwner = computed(
   () => listing.data.value !== null && session.value?.user.wallet === listing.data.value.creatorWallet
@@ -79,7 +84,7 @@ const reviewLine = computed(() => {
         </p>
       </NoticeBox>
 
-      <UiPanel>
+      <UiPanel v-if="hasMedia">
         <ListingGallery :listing="listing.data.value" />
       </UiPanel>
 

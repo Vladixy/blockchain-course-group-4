@@ -4,14 +4,7 @@ import type { OrderDto } from "@group4/shared";
 import { currentWallet } from "@/features/auth";
 import { useTransaction } from "@/shared/chain";
 import { useRunning } from "@/shared/composables";
-import {
-  ActionRow,
-  AppButton,
-  DeadlineCountdown,
-  EthAmount,
-  TransactionProgress,
-  UiPanel,
-} from "@/shared/ui";
+import { ActionRow, AppButton, EthAmount, InfoTip, TransactionProgress, UiPanel } from "@/shared/ui";
 import { claimNonDeliveryTx, settleAfterReviewTx } from "../chain/order-chain";
 import type { ActionMap } from "../model/order-actions";
 
@@ -45,24 +38,6 @@ function runSettle(): void {
 
 <template>
   <UiPanel v-if="(claim || settle) && order.chain" label="After the deadline">
-    <template v-if="claim">
-      <p>
-        After the delivery deadline anyone can trigger the refund: the buyer is credited the full
-        <EthAmount :wei="order.chain.priceWei" />, no fee is taken, and no licence is granted.
-      </p>
-      <p>
-        <DeadlineCountdown :deadline="order.chain.deliveryDeadline" label="Delivery deadline" />
-      </p>
-    </template>
-    <template v-if="settle">
-      <p>
-        After the review deadline anyone can settle the order as accepted: the seller is paid and the buyer's
-        licence is recorded.
-      </p>
-      <p v-if="order.chain.reviewDeadline">
-        <DeadlineCountdown :deadline="order.chain.reviewDeadline" label="Review deadline" />
-      </p>
-    </template>
     <ActionRow>
       <AppButton
         v-if="claim"
@@ -75,6 +50,10 @@ function runSettle(): void {
       >
         Claim the non-delivery refund
       </AppButton>
+      <InfoTip v-if="claim" label="About the non-delivery refund">
+        After the delivery deadline anyone can trigger the refund: the buyer is credited the full
+        <EthAmount :wei="order.chain.priceWei" />, no fee is taken, and no licence is granted.
+      </InfoTip>
       <AppButton
         v-if="settle"
         :kind="primary === 'SETTLE_AFTER_REVIEW' ? 'primary' : 'secondary'"
@@ -86,6 +65,11 @@ function runSettle(): void {
       >
         Settle after the review deadline
       </AppButton>
+      <InfoTip
+        v-if="settle"
+        label="About settling after the review deadline"
+        text="After the review deadline anyone can settle the order as accepted: the seller is paid and the buyer's licence is recorded."
+      />
     </ActionRow>
     <TransactionProgress class="progress-gap" :state="tx.state.value" :busy="running !== null" />
   </UiPanel>

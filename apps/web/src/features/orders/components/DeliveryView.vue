@@ -55,10 +55,6 @@ const canSeeDownloads = computed(
     </NoticeBox>
 
     <template v-if="confirmed">
-      <p v-if="!showDownload" class="muted note">
-        Previews are low resolution and watermarked. The clean files can be downloaded once a licence is
-        granted.
-      </p>
       <DeliveryFileList
         :files="files"
         :can-download="canSeeDownloads"
@@ -109,11 +105,6 @@ const canSeeDownloads = computed(
 </template>
 
 <style scoped>
-.note {
-  margin: 0 0 var(--space-4);
-  font-size: var(--text-small);
-}
-
 .actions {
   margin-top: var(--space-3);
 }

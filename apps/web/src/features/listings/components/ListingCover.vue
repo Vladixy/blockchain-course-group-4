@@ -12,8 +12,9 @@ watch(
   () => (failed.value = false)
 );
 // cover thumbnail, or the static default when there is none or it fails to load
+const isDefault = computed(() => props.listing.cover === null || failed.value);
 const src = computed(() =>
-  props.listing.cover === null || failed.value
+  isDefault.value || props.listing.cover === null
     ? defaultCoverUrl
     : fileUrl("preview", props.listing.cover.thumbFileId)
 );
@@ -21,7 +22,7 @@ const isVideo = computed(() => props.listing.cover?.kind === "VIDEO" && !failed.
 </script>
 
 <template>
-  <div class="cover" data-testid="listing-cover">
+  <div class="cover" :class="{ 'cover--default': isDefault }" data-testid="listing-cover">
     <img
       :src="src"
       :alt="listing.cover === null ? '' : `Cover of ${listing.title}`"
@@ -47,6 +48,12 @@ const isVideo = computed(() => props.listing.cover?.kind === "VIDEO" && !failed.
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+/* the default is the portal backdrop: tame its bright highlights so it doesn't stand out */
+.cover--default img {
+  opacity: 0.85;
+  filter: contrast(0.75) brightness(0.85);
 }
 
 .cover__badge {
